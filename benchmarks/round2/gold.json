@@ -1,0 +1,29 @@
+{
+  "protocol": "Two previously unseen articles, two preselected PDF physical pages. Score each criterion separately. Use the same Python interpreter, Poppler binaries, UTF-8 files, OCR off, one physical page and a real raster preview in each arm. Do not add claims based on developer access to these papers. Canonical text for layout equality is NFKC, case-folded, with whitespace, punctuation and soft line end hyphens ignored. A reported monetary/numeric table result must retain its printed decimal representation.",
+  "inputs": {
+    "positive": {"page":5,"pdf":"https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.0020124&type=printable","source":"https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.0020124&type=manuscript"},
+    "compiler": {"page":2,"pdf":"https://raw.githubusercontent.com/scipy-conference/scipy_proceedings_archive/d015f3f70567a517b23c1c3f559c31792e464dfa/scipy2010/papers/bergstra/bergstra.pdf","source":"https://raw.githubusercontent.com/scipy-conference/scipy_proceedings_archive/d015f3f70567a517b23c1c3f559c31792e464dfa/scipy2010/papers/bergstra/paper.rst"}
+  },
+  "headings": [
+    ["positive","Claimed Research Findings May Often Be Simply Accurate Measures of the Prevailing Bias"],
+    ["positive","How Can We Improve the Situation?"],
+    ["compiler","Case Study: Logistic Regression"]
+  ],
+  "heading_rule":"Correct only for an individual typed section heading with exact normalized text, an actual page/block and bbox. Report all extra typed headings on these pages as well.",
+  "seams":[
+    ["positive","for the comparison of the upper to","lower intake tertiles"],
+    ["positive","that the whole field in which they have","spent their careers is a null field"]
+  ],
+  "seam_rule":"Author JATS and visual page order. Both neighboring text fragments must be contiguous in the editable Markdown after removing HTML anchors/comments and whitespace/punctuation, in the printed order; separate fragment presence is reported separately.",
+  "table":[
+    ["Underpowered, but well-performed phase I/II RCT", "PPV", "0.23"],
+    ["Underpowered, poorly performed phase I/II RCT", "PPV", "0.17"],
+    ["Discovery-oriented exploratory research with massive testing", "PPV", "0.0010"]
+  ],
+  "table_rule":"PLOS Table 4. JATS retains caption and notes but embeds this table as a graphic; values were transcribed directly from the printed page PNG. Query the exact row label and column header using the documented CLI. Require the exact printed value and real page/block boxes for row label, column label and value. Report separately if a raw page contains the strings or if user could recover them manually.",
+  "footnote":{"paper":"compiler","prefix":"Taking the mean in this fashion decouples the choice of the regularization coefficient","mark":"4"},
+  "footnote_rule":"An actual typed footnote block on physical page 2 must contain the text prefix and physical source bbox. Record marker presence separately.",
+  "math":{"paper":"compiler","label":"(1)","expected":"P(Y=1|x^{(i)}) = p^{(i)} = frac {e^{Wx^{(i)}+b}} {1+e^{Wx^{(i)}+b}}"},
+  "math_rule":"Author RST first numbered equation at lines 164–169 and printed PDF. Compare number on the same formula block, four (i) superscripts and explicit two-dimensional numerator/denominator structure. Isolated OCR or plain ordered text is insufficient. Report an explicit unresolved region separately from a structured reconstruction.",
+  "publication_rule":"No score aggregation across unrelated categories. An externally unknown venue score cannot be inferred from this test."
+}

@@ -18,10 +18,11 @@ import time
 import xml.etree.ElementTree as ET
 
 from layout import (join_words, line_fragments, make_blocks, margin_signature, middle_y,
-                    repeated_margins)
+                    order_furniture, repeated_margins)
 from pdf_elements import open_geometry, visual_elements
 from document_structure import FURNITURE, check_words, document_structure, word_inventory
 from table_series import export_tables
+from math_review import flag_display_math
 
 
 def write(path, content):
@@ -338,11 +339,16 @@ def parse_page(opts, n, out, geom, langs, deadline):
                     issues.append("ocr_no_words")
             except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
                 issues.append("ocr_failed: "+str(exc)[:200])
-    if (not any(e["kind"] == "table" for e in elements) and shutil.which("pdftocairo")
-            and any(re.match(r"^(?:Table|Tab\.|表|续表)\s*(?:[A-Z][.\-]?)?(?:\d|[IVX]+\b|[一二三四五六七八九十Ⅰ-Ⅻ])", ln["text"], re.I) for ln in lines)):
+    horizontal_rules, equation_rules = [], []
+    has_table_label = any(re.match(r"^(?:Table|Tab\.|表|续表)\s*(?:[A-Z][.\-]?)?(?:\d|[IVX]+\b|[一二三四五六七八九十Ⅰ-Ⅻ])",
+                                   ln["text"], re.I) for ln in lines)
+    has_equation_label = any(re.search(r"[（(]\d+(?:[.\-]\d+)*[)）]\s*$",ln["text"]) for ln in lines)
+    if shutil.which("pdftocairo") and (has_table_label or has_equation_label):
         try:
             from ruled_grid import read_grids
-            elements.extend(read_grids(opts.pdf, n, size, lines, run, left(18)))
+            elements.extend(read_grids(opts.pdf, n, size, lines, run, left(18), rule_sink=horizontal_rules,
+                                       equation_rules=equation_rules if has_equation_label else None,
+                                       detect_grids=has_table_label and not any(e["kind"] == "table" for e in elements)))
         except (OSError, ValueError, ET.ParseError, subprocess.TimeoutExpired):
             hints.append("vector_grid_unavailable")
     if not lines:
@@ -358,10 +364,13 @@ def parse_page(opts, n, out, geom, langs, deadline):
         issues.append("word_inventory_mismatch")
     for i, b in enumerate(blocks, 1):
         b["id"] = f"{opts.doc_id}:p{n:04d}:b{i:04d}"
+    flag_display_math(blocks, equation_rules)
     page = {"physical_page": n, "size_pt": size, "text_method": method, "gutters_x_pt": cuts,
             "blocks": blocks, "issues": issues, "observations": hints, "ocr": ocr, "word_audit": coverage}
     if source_lines:
         page["alternate_native_lines"] = source_lines
+    if horizontal_rules:
+        page["horizontal_rules_y_x0_x1"] = horizontal_rules
     if backdrops:
         page["raster_backgrounds"] = backdrops
     nearby_tables(page)
@@ -378,6 +387,11 @@ def parse_page(opts, n, out, geom, langs, deadline):
 
 
 def markdown(pages):
+    def operand_text(operand):
+        if operand.get("html_candidate"):
+            return operand["html_candidate"]
+        raw = " ".join(w["text"] for w in operand.get("words",[]))
+        return html.escape(raw) + "（原始词形，层级待核）"
     rows = []
     for p in pages:
         rows += [f"## PDF page {p['physical_page']}", ""]
@@ -408,6 +422,14 @@ def markdown(pages):
                 rows.append(f"[Image region, PDF page {p['physical_page']}, box {b['bbox']}]")
             elif kind == "heading":
                 rows.append("#"*min(6,2+b.get("level",1))+" "+b["text"])
+            elif b.get("equation_review"):
+                review = b["equation_review"]
+                rows.extend([b["text"], "", f"[二维公式须对照原页；见本页块 {loc} 的 equation_review 框与相关区块。]"])
+                if review.get("prefix"):
+                    rows.extend(["", "分数左侧 · "+operand_text(review["prefix"])])
+                for fraction in review.get("fractions", []):
+                    rows.extend(["", "分子 · "+operand_text(fraction["numerator"]),
+                                 "", "分母 · "+operand_text(fraction["denominator"])])
             elif kind == "equation" and b["lines"][0].get("math_markup_candidate"):
                 rows.append(b["lines"][0]["math_markup_candidate"])
             else:
@@ -522,6 +544,7 @@ def main_doc(opts):
                     b["level"] = level
                     headings = [pair for pair in headings if pair[0] < level] + [(level,b["id"])]
                 b["section_path"] = [v for _,v in headings]
+            page["blocks"] = order_furniture(page["blocks"], page["size_pt"][1])
             write_json(f, page)
         write(out/"document.md", markdown(records()))
         write_json(out/"structure.json", document_structure(records()))

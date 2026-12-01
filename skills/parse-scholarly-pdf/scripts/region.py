@@ -17,6 +17,7 @@ def main():
     parser.add_argument("block", help="stable block id copied from the page record")
     parser.add_argument("--pdf", type=Path)
     parser.add_argument("--png", type=Path)
+    parser.add_argument("--table-page", type=int, help="crop the logical table at this physical page")
     parser.add_argument("--dpi", type=int, default=210)
     parser.add_argument("--pad", type=float, default=5, help="extra points on each side")
     args = parser.parse_args()
@@ -26,11 +27,21 @@ def main():
     if not match:
         parser.error("block id belongs to another document or has invalid syntax")
     number = int(match[1])
+    table_part = None
+    if args.table_page is not None:
+        if not doc.get("tables", {}).get("json"):
+            parser.error("index has no logical table collection")
+        catalogue = json.loads((args.index.parent / doc["tables"]["json"]).read_text(encoding="utf8"))
+        parts = [p for t in catalogue["tables"] if t["id"]==args.block
+                 for p in t["parts"] if p["page"]==args.table_page]
+        if len(parts)!=1:
+            parser.error("the requested table does not have a unique part on this physical page")
+        table_part, number = parts[0], args.table_page
     entry = next((p for p in doc["pages"] if p["page"] == number), None)
     if not entry:
         parser.error("physical page is absent from this document index")
     page = json.loads((args.index.parent/entry["path"]).read_text(encoding="utf-8"))
-    block = next((b for b in page["blocks"] if b["id"] == args.block), None)
+    block = table_part or next((b for b in page["blocks"] if b["id"] == args.block), None)
     if block is None:
         parser.error("no such block in the indexed page")
     if args.png:
@@ -42,7 +53,7 @@ def main():
                 h.update(chunk)
         if h.hexdigest() != doc["sha256"]:
             parser.error("the PDF digest differs from the indexed source")
-        x0,y0,x1,y1 = block["bbox"]
+        x0,y0,x1,y1 = block.get("equation_review",{}).get("bbox",block["bbox"])
         w,h = page["size_pt"]
         scale = args.dpi/72
         left,top = math.floor(max(0,x0-args.pad)*scale), math.floor(max(0,y0-args.pad)*scale)

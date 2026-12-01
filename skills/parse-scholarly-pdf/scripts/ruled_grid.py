@@ -136,7 +136,7 @@ def cells_from_grid(horizontal,vertical):
     return rects
 
 
-def read_grids(pdf, page_no, size, lines, runner, timeout):
+def read_grids(pdf, page_no, size, lines, runner, timeout, *, rule_sink=None, equation_rules=None, detect_grids=True):
     with tempfile.TemporaryDirectory() as td:
         output=Path(td)/"page.svg"
         runner(["pdftocairo","-f",page_no,"-l",page_no,"-svg",pdf,output],timeout)
@@ -147,7 +147,17 @@ def read_grids(pdf, page_no, size, lines, runner, timeout):
     if len(view)!=4 or any(abs(a-b)>2 for a,b in zip(view,[0,0,*size])):
         return []
     horizontal,vertical=segments(root)
-    if len(horizontal)*len(vertical)>160000:
+    if equation_rules is not None:
+        short = sorted({(round(y,2),round(a,2),round(b,2)) for y,a,b in horizontal
+                        if 5 < b-a < size[0]*.65})
+        if len(short)<=600:
+            equation_rules.extend(short)
+    if rule_sink is not None:
+        printable = [(round(y, 2), round(a, 2), round(b, 2)) for y,a,b in horizontal
+                     if b-a > size[0] * .105]
+        if len(printable) <= 600:
+            rule_sink.extend(sorted(set(printable)))
+    if not detect_grids or len(horizontal)*len(vertical)>160000:
         return []
     out=[]
     for h,v in connected(horizontal,vertical):

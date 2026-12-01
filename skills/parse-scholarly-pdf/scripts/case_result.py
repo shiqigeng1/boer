@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import re
 import sys
+from decimal import Decimal, InvalidOperation
+from find_evidence import lookup_cells, search_form
 
 from parse_pdf import write_json
 
@@ -108,6 +110,52 @@ def audit_citations(indexes, quotes):
     return valid
 
 
+def verify_table_fields(draft, indexes, claims):
+    """Check the actual draft field at a JSON pointer against a unique source cell."""
+    if not isinstance(claims,list) or not claims:
+        raise ValueError("--claims expects a nonempty array of table-field checks")
+    tables = []
+    for index in indexes:
+        doc = load(index)
+        if doc.get("tables", {}).get("json"):
+            tables.extend(load(index.parent / doc["tables"]["json"])["tables"])
+    for item in claims:
+        if not isinstance(item,dict):
+            raise ValueError("invalid table claim")
+        ptr, columns = item.get("field"), item.get("columns")
+        if (not isinstance(ptr,str) or not ptr.startswith("/") or not isinstance(columns,list) or not columns
+                or not all(isinstance(s,str) and s.strip() for s in columns)
+                or not all(isinstance(item.get(k),str) and item[k].strip() for k in ("table","row"))):
+            raise ValueError("table claim needs field, table, row, and columns")
+        actual = draft
+        for raw in ptr[1:].split("/"):
+            key = raw.replace("~1","/").replace("~0","~")
+            if isinstance(actual,list) and re.fullmatch(r"0|[1-9]\d*",key):
+                actual = actual[int(key)]
+            elif isinstance(actual,dict) and key in actual:
+                actual = actual[key]
+            else:
+                raise ValueError(f"{ptr} absent in draft")
+        matches = list(lookup_cells(tables,search_form(item["row"]),[search_form(s) for s in columns],item["table"]))
+        if len(matches)!=1:
+            raise ValueError(f"{ptr}: {len(matches)} matching cells; specify the table block and full header path")
+        cell = matches[0]["cell"]
+        if cell["status"] != "observed" or not cell["sources"]:
+            raise ValueError(f"{ptr}: no observed value in the cell")
+        if "physical_page" in item and item["physical_page"] not in {s["physical_page"] for s in cell["sources"]}:
+            raise ValueError(f"{ptr}: physical page differs from indexed cell")
+        printed = cell["text"].strip()
+        if type(actual) in (int,float):
+            try:
+                equal = Decimal(str(actual)) == Decimal(printed.replace("−","-"))
+            except InvalidOperation:
+                equal = False
+        else:
+            equal = isinstance(actual,str) and " ".join(actual.split())==" ".join(printed.split())
+        if not equal:
+            raise ValueError(f"{ptr}: answer differs from printed cell at {matches[0]['table']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("inspect", "start", "publish"))
@@ -116,6 +164,7 @@ def main():
     parser.add_argument("--draft", type=Path)
     parser.add_argument("--document", type=Path, action="append", default=[])
     parser.add_argument("--quotes", type=Path, help="optional JSON array of literal source quotations to check")
+    parser.add_argument("--claims", type=Path, help="check draft fields against named rows and column paths")
     args = parser.parse_args()
     case = load(args.case)
     case_id = case["case_id"]
@@ -163,8 +212,10 @@ def main():
             pass
         else:
             jsonschema.validate(draft,schema)
-    if args.quotes and not args.document:
-        parser.error("--quotes needs at least one --document")
+    if (args.quotes or args.claims) and not args.document:
+        parser.error("evidence checks need at least one --document")
+    if args.claims:
+        verify_table_fields(draft, args.document, load(args.claims))
     if args.document:
         quotes = load(args.quotes) if args.quotes else []
         if not isinstance(quotes, list):

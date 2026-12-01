@@ -82,6 +82,10 @@ def annotate_typefaces(lines, glyphs):
 def classify(line, width, height, typical, page_no):
     text = line["text"].strip()
     box = line["bbox"]
+    if re.match(r"^>>>\s+\S", text):
+        return "code"
+    if re.match(r"^(?:box|框)\s*(?:\d+|[IVX]+)\s*[.:：、]", text, re.I):
+        return "box_caption"
     if TABLE_CAPTION.match(text):
         return "table_caption"
     if FIGURE_CAPTION.match(text):
@@ -106,7 +110,7 @@ def classify(line, width, height, typical, page_no):
                 and re.search(r"[^\W\d_]", text) and middle_y(marker) < middle_y(first)):
             return "footnote"
     # Do not call prose with a trailing year a numbered equation.
-    symbols = re.search(r"[=≈≃≠≤≥∫∑∏√∂∇×±→∈∝]|[α-ωΑ-Ω]", text)
+    symbols = re.search(r"[=≈≃≠≤≥∫∑∏√∂∇×±←→↔∈∝]|[α-ωΑ-Ω]", text)
     number = re.search(r"[（(]\s*[A-Za-z]?\d+(?:[.\-]\d+)*[a-z]?\s*[）)]\s*$", text)
     if symbols and (number or (len(text) < 115 and not re.search(r"(?:[a-zA-Z]{4,}\s+){3}", text))):
         return "equation"
@@ -169,7 +173,62 @@ def _inside(line, box):
     return box[0] - 1 <= (x0+x1)/2 <= box[2] + 1 and box[1] - 1 <= (y0+y1)/2 <= box[3] + 1
 
 
-def _style_heading(line, by_y, centers, width, height, typical, page_no):
+def _type_key(line):
+    style = line.get("font_evidence", {})
+    return style.get("dominant_font"), round(style.get("median_pt", 0), 1)
+
+
+def _caption_header_rows(lines, typical):
+    """Detect aligned labels immediately below a caption, even without table rules."""
+    excluded = set()
+    for cap in lines:
+        if not TABLE_CAPTION.match(cap["text"]):
+            continue
+        x0, y0, x1, y1 = cap["bbox"]
+        if x1 - x0 < 8 * typical:
+            continue
+        pool = [ln for ln in lines if ln["parent"] != cap["parent"] and ln["bbox"][1] >= y1 - 1
+                and ln["bbox"][3] <= y1 + 5*typical and x0-2 <= ln["bbox"][0] < x1
+                and ln["bbox"][2] <= x1 + 2*typical and len(ln["text"]) <= 60]
+        for item in sorted(pool, key=middle_y):
+            row = sorted((ln for ln in pool if abs(middle_y(item)-middle_y(ln)) < .35*typical),
+                         key=lambda ln: ln["bbox"][0])
+            if len(row) >= 3 and all(b["bbox"][0]-a["bbox"][2] >= .6*typical for a,b in zip(row, row[1:])):
+                excluded.update(id(ln) for ln in row)
+                break
+    return excluded
+
+
+def _wrapped_headings(lines, typical):
+    """Propagate a heading role to other physical lines of the same source title."""
+    groups = {}
+    for ln in lines:
+        groups.setdefault(ln["parent"], []).append(ln)
+    for group in groups.values():
+        if not 2 <= len(group) <= 4 or not any(ln["kind"] == "heading" for ln in group):
+            continue
+        group.sort(key=middle_y)
+        if (sum(len(ln["text"]) for ln in group) > 190 or any(
+                ln["kind"] not in ("heading", "paragraph", "heading_candidate")
+                or not ln.get("font_evidence") for ln in group)):
+            continue
+        head = group[0]
+        # The body may begin in the same Poppler block. A font/size change or
+        # terminal punctuation before the last line is a hard boundary.
+        if any(_type_key(ln) != _type_key(head) or ln["font_evidence"].get("bold_fraction", 0) < .75
+               for ln in group):
+            continue
+        if any(not (.68*typical < middle_y(b)-middle_y(a) < 2.2*typical)
+               or abs(a["bbox"][0]-b["bbox"][0]) > 1.1*typical
+               or re.search(r"[.!?。！？;；:]$", a["text"])
+               for a,b in zip(group, group[1:])):
+            continue
+        for ln in group:
+            ln["kind"] = "heading"
+            ln["wrapped_heading"] = True
+
+
+def _style_heading(line, by_y, centers, width, height, typical, page_no, display_styles):
     """Require title typography AND neighboring body text in the same column."""
     text, box = line["text"], line["bbox"]
     if (line["kind"] not in ("paragraph", "heading_candidate") or not 3 <= len(text) < 115
@@ -179,12 +238,18 @@ def _style_heading(line, by_y, centers, width, height, typical, page_no):
         return False
     style = line.get("font_evidence", {})
     is_bold = style.get("bold_fraction", 0) >= .82
+    # Some embedded fonts have opaque names that carry no weight information.
+    # Require recurring standalone type plus a measured size change into prose.
+    recurrent = line.get("_standalone") and _type_key(line) in display_styles
     if not is_bold:
         # A superscript in regular body text inflates the enclosing line box.
         # Require the actual alphabetic words to use the larger type size.
         lexical_heights = [line_height(w) for w in line["words"] if sum(ch.isalpha() for ch in w["text"]) >= 2]
-        if not lexical_heights or min(lexical_heights) <= 1.20 * typical or not line.get("_standalone"):
+        large_print = lexical_heights and min(lexical_heights) > 1.20 * typical and line.get("_standalone")
+        if not large_print and not recurrent:
             return False
+    else:
+        large_print = False
     start = bisect.bisect_right(centers, box[3])
     end = bisect.bisect_right(centers, box[3] + 3.5 * typical)
     for following in by_y[start:end]:
@@ -196,8 +261,15 @@ def _style_heading(line, by_y, centers, width, height, typical, page_no):
         words = re.findall(r"[^\W\d_]+", following["text"])
         if len(words) < 3 and not re.search(r"[\u3400-\u9fff]{7,}", following["text"]):
             continue
-        if (following.get("font_evidence", {}).get("bold_fraction", 0) < .55
-                and sum(map(len, words)) > .55 * len(following["text"])):
+        body_style = following.get("font_evidence", {})
+        if recurrent and not is_bold and not large_print:
+            body_size = body_style.get("median_pt", 0)
+            nearby_body = (body_size > 0 and style["median_pt"] >= 1.07 * body_size
+                           and style["dominant_font"] != body_style.get("dominant_font")
+                           and b - box[3] >= .46 * typical)
+            if not nearby_body:
+                continue
+        if body_style.get("bold_fraction", 0) < .55 and sum(map(len, words)) > .55 * len(following["text"]):
             return True
     return False
 
@@ -205,6 +277,19 @@ def _style_heading(line, by_y, centers, width, height, typical, page_no):
 def _labelled_lines(lines, tables, width, height, typical, page_no):
     """Reunite detached section labels and superscript footnote markers with their text."""
     parents = Counter(line["parent"] for line in lines)
+    body_fonts = Counter()
+    for line in lines:
+        if len(line["text"]) >= 35 and parents[line["parent"]] >= 3:
+            name, size = _type_key(line)
+            if name and sum(c.isalpha() for c in line["text"]) >= .60 * len(line["text"]):
+                body_fonts[name] += len(line["text"])
+    all_weight = sum(body_fonts.values())
+    common_fonts = {name for name, weight in body_fonts.items() if weight >= .2 * all_weight}
+    style_counts = Counter(_type_key(line) for line in lines if parents[line["parent"]] == 1
+                           and line.get("font_evidence") and 3 <= len(line["text"]) < 115
+                           and not re.search(r"[.;:!?;。；，,\-]$", line["text"]))
+    display_styles = {key for key, count in style_counts.items() if key[0] and common_fonts
+                      and key[0] not in common_fonts and count >= 2}
     by_y = sorted(lines, key=middle_y)
     centers = [middle_y(line) for line in by_y]
     attached = set()
@@ -238,6 +323,7 @@ def _labelled_lines(lines, tables, width, height, typical, page_no):
             attached.add(id(marker))
             break
     kept = [line for line in lines if id(line) not in attached]
+    header_rows = _caption_header_rows(kept, typical)
     for line in kept:
         line["_standalone"] = parents[line["parent"]] == 1
         line["kind"] = classify(line, width, height, typical, page_no)
@@ -251,7 +337,10 @@ def _labelled_lines(lines, tables, width, height, typical, page_no):
             if any(n["parent"] == line["parent"] and .35 * typical < line["bbox"][0] - n["bbox"][0] < 2.5 * typical
                    and .75 * line_height(line) <= middle_y(n) - y for n in by_y[start:end]):
                 line["kind"] = "footnote"
-        if not any(_inside(line, box) for box in tables) and _style_heading(line, by_y, centers, width, height, typical, page_no):
+        if id(line) in header_rows:
+            line["kind"] = "table_header_candidate"
+        elif not any(_inside(line, box) for box in tables) and _style_heading(
+                line, by_y, centers, width, height, typical, page_no, display_styles):
             line["kind"] = "heading"
         del line["_standalone"]
         if line["kind"] == "page_number":
@@ -262,6 +351,7 @@ def _labelled_lines(lines, tables, width, height, typical, page_no):
                                                 line["bbox"][0] - neighbor["bbox"][2]) < .16 * width
                    for neighbor in by_y[lo:hi]):
                 line["kind"] = "paragraph"
+    _wrapped_headings(kept, typical)
     return kept
 
 
@@ -309,6 +399,34 @@ def _zone_order(objects, cuts, zone):
             yield spanners[band], (zone, band, -1)
 
 
+def _paragraph_breaks(lines, typical):
+    """Recover first-line indents even when Poppler grouped a whole column as one block."""
+    groups = {}
+    for item in lines:
+        if item["kind"] == "paragraph":
+            groups.setdefault(item["parent"], []).append(item)
+    starts = set()
+    for group in groups.values():
+        if len(group) < 4:
+            continue
+        group.sort(key=middle_y)
+        left = statistics.median(item["bbox"][0] for item in group)
+        right = statistics.median(item["bbox"][2] for item in group)
+        if right - left < 12 * typical:
+            continue
+        for prev, line, following in zip(group, group[1:], group[2:]):
+            box = line["bbox"]
+            if (.55 * typical <= box[0] - left <= 2.4 * typical
+                    and abs(following["bbox"][0] - left) < .3 * typical
+                    and (prev["bbox"][2] < right - .65 * typical
+                         or abs(group[0]["bbox"][0] - box[0]) < .25 * typical)
+                    and re.search(r"[.!?。！？][”’'\")\]]?$", prev["text"].rstrip())
+                    and line["text"][:1] and (line["text"][0].isupper() or "\u3400" <= line["text"][0] <= "\u9fff")
+                    and 0 < middle_y(following) - middle_y(line) < 1.8 * typical):
+                starts.add(id(line))
+    return starts
+
+
 def make_blocks(lines, elements, width, height, page_no):
     prose_heights = [line_height(l) for l in lines if len(l["text"]) >= 30 and l["bbox"][2] - l["bbox"][0] > .19 * width
                      and sum(ch.isalpha() for ch in l["text"]) > .52 * len(l["text"])]
@@ -320,6 +438,7 @@ def make_blocks(lines, elements, width, height, page_no):
     typical = statistics.median(prose_heights or [line_height(l) for l in lines] or [10.0])
     tables = [e["bbox"] for e in elements if e["kind"] == "table"]
     lines = _labelled_lines(lines, tables, width, height, typical, page_no)
+    paragraph_breaks = _paragraph_breaks(lines, typical)
     # Adjacent components of a numbered equation may have been split at tab stops.
     # Keep a prose line containing '(1)' separate unless math can be located beside it.
     consumed = set()
@@ -395,12 +514,15 @@ def make_blocks(lines, elements, width, height, page_no):
             blocks.append(dict(obj, column=group[2], zone=group[0]))
             last_line = None
         else:
-            continuation = (last_line is not None and group == last_group and obj["parent"] == last_line["parent"]
+            continuation = (last_line is not None and id(obj) not in paragraph_breaks
+                            and group == last_group and obj["parent"] == last_line["parent"]
                             and obj["bbox"][1] >= last_line["bbox"][1] + .4 * typical
                             and obj["bbox"][1] - last_line["bbox"][3] < typical * .95
                             and abs(obj["bbox"][0] - last_line["bbox"][0]) < .09 * width)
-            can_merge = (continuation and obj["kind"] == "paragraph"
-                         and blocks[-1]["kind"] in ("paragraph", "figure_caption", "table_caption", "footnote"))
+            wrapped_title = (obj.get("wrapped_heading") and last_line and last_line.get("wrapped_heading")
+                             and blocks[-1]["kind"] == "heading")
+            can_merge = (continuation and (wrapped_title or (obj["kind"] == "paragraph"
+                         and blocks[-1]["kind"] in ("paragraph", "figure_caption", "table_caption", "footnote"))))
             if can_merge:
                 block = blocks[-1]
                 block["lines"].append(obj)
@@ -435,3 +557,46 @@ def repeated_margins(pages):
     for page in pages:
         counts.update(set(filter(None, (margin_signature(b, page["size_pt"][1]) for b in page["blocks"]))))
     return {s for s, count in counts.items() if count >= 2}
+
+
+def order_furniture(blocks, height):
+    """Keep publisher furniture out of column seams while preserving evidence IDs."""
+    # First-page correspondence and copyright lines often occur once only,
+    # under the left column, while the sentence continues at the top right.
+    for block in blocks:
+        if block["kind"] != "paragraph" or block["bbox"][1] < .72*height:
+            continue
+        text = block["text"].strip()
+        if (re.match(r"^[✉*∗†‡§\d.\s]*(?:corresponding author|correspondence to|通讯作者|通信作者)\b", text, re.I)
+                and "@" in text):
+            block["kind"] = "footnote"
+        elif (re.match(r"^(?:copyright\s+)?©\s*(?:19|20)\d\d", text, re.I)
+              and re.search(r"open.access|creative commons|rights reserved|licen[sc]", text, re.I)):
+            block["kind"] = "running_footer"
+    # A single selected page has no cross-page repeats. Recognize a three-part
+    # publisher strip only when both sides corroborate an isolated printed folio.
+    edge = [b for b in blocks if b["bbox"][1] > .92 * height and
+            b["kind"] in ("paragraph", "running_footer", "page_number") and len(b.get("lines", [])) == 1]
+    for number in edge:
+        if not re.fullmatch(r"\s*(?:\d{1,5}|[ivxlcdm]{1,8})\s*", number["text"], re.I):
+            continue
+        same_line = [b for b in edge if b is not number and abs(middle_y(b)-middle_y(number)) < .5*line_height(number)]
+        left = [b for b in same_line if b["bbox"][2] < number["bbox"][0] - 2*line_height(number)]
+        right = [b for b in same_line if b["bbox"][0] > number["bbox"][2] + 2*line_height(number)]
+        for a, c in itertools.product(left, right):
+            text = a["text"] + " " + c["text"]
+            if re.search(r"https?://|\bwww\.|copyright|©", text, re.I) and re.search(r"\b(?:vol(?:ume)?\.?|issue|issn)\s*\d", text, re.I):
+                a["kind"] = c["kind"] = "running_footer"
+                number["kind"] = "page_number"
+    top, body, notes, bottom = [], [], [], []
+    for block in blocks:
+        kind = block["kind"]
+        if kind == "running_header" or (kind == "page_number" and middle_y(block) < height / 2):
+            top.append(block)
+        elif kind in ("running_footer", "page_number"):
+            bottom.append(block)
+        elif kind == "footnote":
+            notes.append(block)
+        else:
+            body.append(block)
+    return top + body + notes + bottom

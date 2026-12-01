@@ -1,0 +1,37 @@
+{
+  "layout_sha256": "e1dd82c173712f280a3cabce12ea4d079378581a2fe0e3b8d6b6b8a33644aa9e",
+  "counts": {
+    "rich": {
+      "previous_six": {
+        "section_matches": 15,
+        "section_expected": 15,
+        "section_extra": 0,
+        "windows": 747,
+        "hits": 747,
+        "located": 55,
+        "ordered": 49
+      },
+      "two_unsealed_diagnostic_pages": {
+        "headings": 3,
+        "heading_false_positives": 0,
+        "seams": 2
+      }
+    },
+    "portable": {
+      "previous_six": {
+        "section_matches": 15,
+        "section_expected": 15,
+        "section_extra": 0,
+        "windows": 747,
+        "hits": 747,
+        "located": 55,
+        "ordered": 49
+      },
+      "two_unsealed_diagnostic_pages": {
+        "headings": 3,
+        "heading_false_positives": 0,
+        "seams": 2
+      }
+    }
+  }
+}

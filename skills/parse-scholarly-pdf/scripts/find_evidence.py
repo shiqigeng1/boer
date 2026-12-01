@@ -47,25 +47,23 @@ def hits(page, terms):
 
 
 def lookup_cells(tables, row_label, col_label, table_id):
+    requested = [col_label] if isinstance(col_label,str) else col_label
     for table in tables:
-        if table_id and table_id != table["id"]:
+        if table_id and table_id not in (table["id"], table.get("label")):
             continue
         rows = table["rows"]
         header_rows = table["header_rows"]
-        headers = [c for row in rows[:header_rows] for c in row
-                   if search_form(c["text"] or "") == col_label]
-        if not headers:
-            continue
+        headers = [c for row in rows[:header_rows] for c in row if c.get("text")]
         labels = [c for row in rows[header_rows:] for c in row
                   if search_form(c["text"] or "") == row_label]
         for label in labels:
             for row in rows[label["row"]-1:label["row"]-1+label["rowspan"]]:
                 for v in row:
-                    # A row key must precede the requested value on the printed row.
-                    if v["col"] < label["col"] + label["colspan"]:
+                    if v is label:
                         continue
                     parents = [h for h in headers if h["col"] <= v["col"] < h["col"]+h["colspan"]]
-                    if parents:
+                    names = [search_form(h["text"]) for h in parents]
+                    if any(names[start:start+len(requested)] == requested for start in range(len(names))):
                         yield {"table": table["id"], "label": table["label"], "row_label": label,
                                "column_labels": parents, "cell": v}
 
@@ -75,8 +73,8 @@ def main():
     parser.add_argument("index", type=Path)
     parser.add_argument("terms", nargs="*", help="all literal terms must occur within a cell or at most three lines")
     parser.add_argument("--row", help="exact row label for structural lookup")
-    parser.add_argument("--column", help="exact column header for structural lookup")
-    parser.add_argument("--table", help="restrict structural lookup to a table id")
+    parser.add_argument("--column", action="append", help="column heading; repeat from outer to inner")
+    parser.add_argument("--table", help="restrict lookup to block id or printed table number")
     parser.add_argument("--limit", type=int, default=12)
     args = parser.parse_args()
     terms = [search_form(t) for t in args.terms]
@@ -89,7 +87,7 @@ def main():
         tables = json.loads((args.index.parent / index["tables"]["json"]).read_text(encoding="utf-8"))
         from itertools import islice
         for item in islice(lookup_cells(tables["tables"], search_form(args.row),
-                                        search_form(args.column), args.table), args.limit):
+                                        [search_form(c) for c in args.column], args.table), args.limit):
             print(json.dumps(item, ensure_ascii=False))
         return
     if not terms:

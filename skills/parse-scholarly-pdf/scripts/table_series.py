@@ -303,12 +303,21 @@ def parts_from_page(page):
         if cap:
             used.add(id(cap))
         parts.append((part_from_block(page,b), cap))
+    from horizontal_tables import captioned_fields, regions, recover
+    for box,divider,cap in regions(page, [c for c in caps if id(c) not in used]):
+        if id(cap) in used or any(max(box[0],p["bbox"][0])<min(box[2],p["bbox"][2]) and
+                                  max(box[1],p["bbox"][1])<min(box[3],p["bbox"][3]) for p,_ in parts):
+            continue
+        part = recover(page,box,divider,cap)
+        if part:
+            parts.append((part,cap))
+            used.add(id(cap))
     remaining = [cap for cap in caps if id(cap) not in used]
     bands, h = word_bands(page) if remaining else ([],0)
     for cap in remaining:
         stop = min([v["bbox"][1] for v in caps+ruled if v["bbox"][1] > cap["bbox"][3]]
                    or [page["size_pt"][1]])
-        part = numbered_table(page,cap,bands,h,stop)
+        part = captioned_fields(page,cap,caps) or numbered_table(page,cap,bands,h,stop)
         rows = cap.get("candidate")
         if not part and rows:
             cells = [cell(v["row"],v["col"],v["text"],

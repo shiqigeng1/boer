@@ -1,0 +1,479 @@
+{
+  "prior": {
+    "displays": [
+      {
+        "paper": "seabold",
+        "physical_page": 3,
+        "block": "seabold:p0003:b0058",
+        "label": "(1)",
+        "expected": [
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "3"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "4"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "5"
+          ],
+          [
+            "sub",
+            "t"
+          ]
+        ],
+        "recovered": [],
+        "match": false,
+        "markup_preserves_printed_text": false,
+        "n_scripts_with_source_boxes": 0
+      },
+      {
+        "paper": "seabold",
+        "physical_page": 4,
+        "block": "seabold:p0004:b0003",
+        "label": "(2)",
+        "expected": [
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "3"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "t"
+          ]
+        ],
+        "recovered": [],
+        "match": false,
+        "markup_preserves_printed_text": false,
+        "n_scripts_with_source_boxes": 0
+      },
+      {
+        "paper": "reikeras",
+        "physical_page": 2,
+        "block": "reikeras:p0002:b0024",
+        "label": "(1)",
+        "expected": [
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "n"
+          ],
+          [
+            "sub",
+            "n"
+          ],
+          [
+            "sup",
+            "T"
+          ]
+        ],
+        "recovered": [],
+        "match": false,
+        "markup_preserves_printed_text": false,
+        "n_scripts_with_source_boxes": 0
+      }
+    ],
+    "stacked_displays": [
+      {
+        "number": 2,
+        "requires_review": false,
+        "source_block_count": 0,
+        "scope": null,
+        "emitted_linear_markup": true
+      },
+      {
+        "number": 3,
+        "requires_review": false,
+        "source_block_count": 0,
+        "scope": null,
+        "emitted_linear_markup": false
+      },
+      {
+        "number": 4,
+        "requires_review": false,
+        "source_block_count": 0,
+        "scope": null,
+        "emitted_linear_markup": true
+      }
+    ],
+    "inputs_sha256": {
+      "seabold.pdf": "e1d44df233fca087af63b1736ebd400bb6e10581ab9f2134d1d19e17b7b74054",
+      "seabold.rst": "5dc892737baa9ef17ce20ab3b18b9c82f8f000de27c0c1b748c9e11b0af7810b",
+      "reikeras.pdf": "f64f66db4a48fbeabfa5a11989250c958dbd7278f5a0c97508a6f0571f8d2173",
+      "reikeras.rst": "8310d4178409fbe6919afe3b328713f9457891563aa9be03ff8185443dbef380"
+    },
+    "code_lines_checked": 18,
+    "code_lines_with_math_markup": 0,
+    "elapsed_s": 3.208,
+    "parser_sha256": {
+      "case_result.py": "85574e31c03fffb608d82d2edf1aeba5a468121d3b4ce5eb34b90ba82b8115f7",
+      "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+      "find_evidence.py": "033a479bb062f090585437eb5c0ce6513e44749ddbb1ce5f31517218e9746a91",
+      "layout.py": "4795c179b518e298a526fad02be37662c5317865e5935b52d8bb7ff956bd1166",
+      "parse_pdf.py": "67fd96ce28e47a365b6e4de05f53cdbc045ae0f6cdb74363d62ac86d0cfaf657",
+      "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+      "poppler_fonts.py": "35927814ba7397fce73794bb8535fb5247398430e5db7932267fa90c23f00938",
+      "region.py": "80ed8fbc3fd592f006064180158fb03a9fb1cb7fd969d50c7d554029342deec2",
+      "ruled_grid.py": "ae3018ce29c8c4fed9fd3145270e4c6fe9912a6c23db1d998bcf1dff43bc04f6",
+      "table_series.py": "9204978f1ed814ad4e7bb9c451c807727cb01e2d2341c0425828ca0d19f4aec7"
+    }
+  },
+  "revision": {
+    "displays": [
+      {
+        "paper": "seabold",
+        "physical_page": 3,
+        "block": "seabold:p0003:b0064",
+        "label": "(1)",
+        "expected": [
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "3"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "4"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "5"
+          ],
+          [
+            "sub",
+            "t"
+          ]
+        ],
+        "recovered": [
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "3"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "4"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "5"
+          ],
+          [
+            "sub",
+            "t"
+          ]
+        ],
+        "match": true,
+        "markup_preserves_printed_text": true,
+        "n_scripts_with_source_boxes": 10
+      },
+      {
+        "paper": "seabold",
+        "physical_page": 4,
+        "block": "seabold:p0004:b0003",
+        "label": "(2)",
+        "expected": [
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "3"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "t"
+          ]
+        ],
+        "recovered": [
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "3"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "t"
+          ],
+          [
+            "sub",
+            "t"
+          ]
+        ],
+        "match": true,
+        "markup_preserves_printed_text": true,
+        "n_scripts_with_source_boxes": 7
+      },
+      {
+        "paper": "reikeras",
+        "physical_page": 2,
+        "block": "reikeras:p0002:b0025",
+        "label": "(1)",
+        "expected": [
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "n"
+          ],
+          [
+            "sub",
+            "n"
+          ],
+          [
+            "sup",
+            "T"
+          ]
+        ],
+        "recovered": [
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "1"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "2"
+          ],
+          [
+            "sub",
+            "n"
+          ],
+          [
+            "sub",
+            "n"
+          ],
+          [
+            "sup",
+            "T"
+          ]
+        ],
+        "match": true,
+        "markup_preserves_printed_text": true,
+        "n_scripts_with_source_boxes": 7
+      }
+    ],
+    "stacked_displays": [
+      {
+        "number": 2,
+        "requires_review": true,
+        "source_block_count": 2,
+        "scope": [
+          144.46,
+          446.96,
+          300.0,
+          472.95
+        ],
+        "emitted_linear_markup": false
+      },
+      {
+        "number": 3,
+        "requires_review": true,
+        "source_block_count": 3,
+        "scope": [
+          104.34,
+          635.46,
+          300.0,
+          661.46
+        ],
+        "emitted_linear_markup": false
+      },
+      {
+        "number": 4,
+        "requires_review": true,
+        "source_block_count": 4,
+        "scope": [
+          346.02,
+          698.58,
+          564.0,
+          729.08
+        ],
+        "emitted_linear_markup": false
+      }
+    ],
+    "inputs_sha256": {
+      "seabold.pdf": "e1d44df233fca087af63b1736ebd400bb6e10581ab9f2134d1d19e17b7b74054",
+      "seabold.rst": "5dc892737baa9ef17ce20ab3b18b9c82f8f000de27c0c1b748c9e11b0af7810b",
+      "reikeras.pdf": "f64f66db4a48fbeabfa5a11989250c958dbd7278f5a0c97508a6f0571f8d2173",
+      "reikeras.rst": "8310d4178409fbe6919afe3b328713f9457891563aa9be03ff8185443dbef380"
+    },
+    "code_lines_checked": 18,
+    "code_lines_with_math_markup": 0,
+    "elapsed_s": 2.973,
+    "parser_sha256": {
+      "case_result.py": "4c6b47a2a3e39b1c40364e4b3f2b733aae6b67aadc571d43eaceb7d627fb4d56",
+      "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+      "find_evidence.py": "e263a0c4873bcbaa01821057419d0fa832bcf15f5fe88f2a706c68b63815c833",
+      "horizontal_tables.py": "a29bc6d4410027a32ee31c4f90e3133957c62babf3e30dca339f8ebe250ee32b",
+      "layout.py": "e1dd82c173712f280a3cabce12ea4d079378581a2fe0e3b8d6b6b8a33644aa9e",
+      "math_review.py": "a9c4a93dcf9966cc516918aba1433dbbb0937f1740e33b434222b4cef6ac8b41",
+      "parse_pdf.py": "16bc74005926190468b308a2142b3f28e3ee45e872f3b6e76412d61cbabcb7ea",
+      "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+      "poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+      "region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+      "region_grid.py": "57f3f63bcade4e86c69aad44a5e2bdd9533ee3a396f999b56883dbea69fc047e",
+      "ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+      "table_series.py": "906b748789857e7b55caf9d49518279ffb7a6c7aa3bd3c9ecda859263118158a"
+    }
+  }
+}

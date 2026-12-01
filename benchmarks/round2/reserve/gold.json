@@ -1,0 +1,11 @@
+{
+  "protocol": "Second holdout. These documents remain concealed until the second freeze. Every query must select the paper's specified physical page and table number as well as the printed row and column. Retrieve the cell and its row/header evidence using the normal public Skill entry points. Printed dash must not be interpreted as zero. Score signals separately without a compound score.",
+  "numerical_paper":{"id":"residual","page":6,"pdf":"https://arxiv.org/pdf/1512.03385","tex_archive":"https://arxiv.org/src/1512.03385"},
+  "reading_paper":{"id":"article","page":1,"archive":"https://github.com/scipy-conference/scipy_proceedings_archive/tree/d015f3f70567a517b23c1c3f559c31792e464dfa/scipy2010/papers/floehr"},
+  "table_queries":[["3","plain-34","top-5 err.","10.02"],["3","ResNet-34 C","top-5 err.","7.40"],["3","ResNet-152","top-1 err.","21.43"],["4","ResNet-152","top-1 err.","19.38"],["3","GoogLeNet [44]","top-1 err.","-"]],
+  "titles":["Introduction","Architectural Overview"],
+  "seam_left":"while ForecastAdvisor.com",
+  "seam_right":"[FA] provides some limited statistics",
+  "source_notes":"Tables 3 and 4 are different evaluation conditions on the same page. Each caption occurs below the corresponding table. Numerical and missing markers were read from the PDF render and cross-checked against original author TEX. The seam and titles were checked visually against the two-column conference PDF and author RST. The source is RST with linked [FA]_ while the PDF prints [FA].",
+  "normalization":"Heading and seam: Unicode NFKC casefold; ignore whitespace and punctuation. Require a standalone heading or contiguous seam in editable Markdown respectively. Table values: preserve the printed numeric precision including the final zero; accept an en- or em-dash as the printed missing marker if it is backed by the correct physical cell."
+}

@@ -1,0 +1,12 @@
+{
+  "frozen_at": "2026-12-01T08:04:04.484650+00:00",
+  "sha256": {
+    "gold.json": "08cac7f894b1a478e6095fed64dca4b5f6ae95dbe63f0abdfe4d915fa83f1f61",
+    "compiler.pdf": "40d5b97cf0300b443a8748eb78c3455aadcd67520d3189c89dac8cefc6cbeec8",
+    "compiler.rst": "8117292844fcb8352a2cd8e216ceecf2e0853836a03e535212f21ddbfcd4dcb1",
+    "compiler-p2.png": "781c31eb4962f0d92405e51805a119480f44c2eeddf019954185943be8bca1a4",
+    "positive.pdf": "ffc1005680cb620eec4c913437dfabbf311b535cfe16cbaeb2faec1f92afc362",
+    "positive.xml": "9aeb9341307ea671da5b7b7efa94c8ad8b0a0a5f567a6883a3a85cb0c5c5a2d8",
+    "positive-p5.png": "fc9bc87d376cf5868915e1bcf27baba82bf2917e3a0f80206eab735d00c71caf"
+  }
+}

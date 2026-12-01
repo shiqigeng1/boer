@@ -44,6 +44,8 @@ python3 -B "$S/scripts/parse_pdf.py" "$PDF" --id paper --out "$O/evidence/paper"
 python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" "$TERM" --limit 8
 # 按表中实际行名和列名查数值，同时取得标题及数值的来源。名称重复时返回多个候选。
 python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" --row "$ROW_LABEL" --column "$COL_LABEL"
+# 表中 Dev 和 Test 若都有 F1，依次给外层、内层列名。TABLE 为表号或逻辑表 ID。
+python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" --table "$TABLE" --row "$ROW_LABEL" --column "Test" --column "F1"
 ```
 
 多个检索词须在同一格或同一块相邻至多三行内出现。检索允许行末断词和连字归一化，返回引文保留原始文字与换行。词表、题注和正文分别查找；外文缩写、同义词、中文词组也要尝试。查询无命中时，检查原文页及缺字记录。回答数值时同时核对其行标题、列标题、单位、分母及表注；原文报道相关性、范围或不确定性时，结论要保留相同限定。任务若要求全文，按完整的页清单审读；检索用于查找证据，不能证明全文覆盖。
@@ -60,6 +62,16 @@ python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" --row
 可复用表格以 `tables/index.json` 与 `tables/tables.html` 为准。表头跨度、逐格原文、各物理页的来源、重复表头和待确认的续表均可回查。针对带连续行号的无框数据字典，先据行号还原记录，再按列的位置归属内容，检查末列换行与跨页片段。同号续表要有相邻物理页、明确的续表题注和一致的表头；带连续编号的记录还须核对前后行号。未能匹配的部分独立保留，在 `unlinked_continuations` 列出原因。查询任一数据格时，同时读取其表头、对应行与 `sources`，以两页原图核对跨页格。
 
 ### 扫描页和局部复核
+
+遇到一页并列多张表，先检查 `tables/index.json` 中的 `parts[].bbox` 和所属题注。用 `region.py INDEX TABLE_ID --table-page N --pdf SOURCE --png table.png` 裁出该页整张表。只有横线的成绩表通过上下边线、重复数值列和多层表头重建；有横线表头、行标签换行的表则用各字段起点续接同一条记录。“–”、空白和数值 0 分别保留，未报告数值的格子不能参与平均。
+
+自动表格缺失时，先打开真实的页面 PNG，与 PDF 物理页对应。对可目视划界的矩形子表，可按其实际横纵边界提取，包括表头与行名。像素换算成 PDF 点时分别乘以 `size_pt[0]/pixels[0]` 和 `size_pt[1]/pixels[1]`。把从左至右的列边界填入 XS，从上至下的行边界填入 YS，两个列表均包含外边缘、用逗号分隔。在工作区执行：
+
+```sh
+python3 -B "$S/scripts/region_grid.py" "$O/evidence/paper/document.json" --page "$N" --xs "$XS" --ys "$YS" --out "$W/review-grid.json"
+```
+
+结果记录操作者指定的边界、逐格原词与原始块。检查 `check_boundary` 和空白格，回图修正穿字的边界。合并格或斜线表头可选取可确定的子区域分次处理；在最终结果注明哪些归属经过看图校订。若为图片型表，先对该页执行 OCR。
 
 `--ocr auto` 在文字层缺失、明显乱码或检测到只有少量页边文本的整页扫描时，对该页单独运行 Tesseract TSV 并映射像素到 PDF 点。检查 `text_method`、低置信词、单位与形近字符。混合页中有可选正文和图片型小表时，只复核该区域，以保留已正确提取的正文。默认语言取已安装的英/简中/繁中；材料为其他语言时从 `tesseract --list-langs` 选择并显式传 `--lang`。
 
@@ -81,6 +93,8 @@ python3 -B "$S/scripts/case_result.py" publish --case /input/case.json --draft "
 ```
 
 多个文档可重复传 `--document`。工具检查案例号、已识别必需字段、常见 JSON 类型/枚举和文中出现的块 ID；有 `jsonschema` 时按提供的 schema 再验证。自然语言约定及无块 ID 的页、段或图表引用仍需逐项核实。若原 schema 禁止扩展字段，将附加来源、不确定性、修订记录与文件清单放入随结果交付的证据文件，使用约定允许的关联方式。若个案明确另要可编辑 Office 文档或幻灯片，交付原生可编辑对象，把块证据与讲稿写入对应页备注，再用环境中的 Office 渲染器从成品导出 PDF/PNG，打开检查页数与可读性。常规解析交付使用案例指定的 Markdown、HTML 或 JSON。
+
+当答案直接采用表中印出的数值，可为 `publish` 增加 `--claims "$W/claims.json"`。示意结构为 `[{"field":"/answers/score","table":"表的实际块ID","row":"实际行名","columns":["外层列名","内层列名"],"physical_page":1}]`。替换每个示意值。工具从草稿指定字段取值，通过完整表头路径查到唯一单元格再比对，答错数、引错页、命中多格均拒绝发布。单位换算或由多格计算的答案需另附运算过程与原始值。对于分式、大型求和及上下限，优先查看 `equation_review`，`region.py` 读取该编号时采用包含相关块的完整框。将确认的原文、结构和仍需核查的符号分别交付。
 
 逐字引文可将检索出的 `block`、`physical_page`、`quote` 整理成 JSON 数组，在发布时加 `--quotes "$W/quotes.json"`。页内原始表格可加 `row`、`col` 与表格块 ID 校验具体格；跨页逻辑表引用对应的原始块和片段。程序逐项检查物理页与原文字面，保留符号大小写，只折叠空白。引文错页、错格或与文字不符时原有检查点会保留。对扫描校订、译文和推论，请另列原始转录、图上校订与解释。
 

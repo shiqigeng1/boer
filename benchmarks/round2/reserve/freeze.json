@@ -1,0 +1,13 @@
+{
+  "frozen_at": "2026-12-01T08:21:12.212958+00:00",
+  "sha256": {
+    "gold.json": "e3bcbd5bb52b002a5849d87beb81aab2d72c11fb099ec9594459ff40dd981a5f",
+    "article.pdf": "2885fa9dab19c279cb0e9bd8f0c1d834edaa5881af0316bdb8279a5a545a03d6",
+    "forecast.rst": "1407de9bccf0e298eb84d52657ed333b3cbd45d9705ccfee0fa1675df5a8b7eb",
+    "residual.pdf": "1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a",
+    "residual-src.bin": "a975e8b798fb4c447551bffd4e74a3abf169b151e4435390ab6d16bf88cef880",
+    "residual.tex": "5d263d192d0d1ee84ec64c1cfd876769a42dfb80882c7f8f9490814f0c1d13ca",
+    "weather-p1.png": "8a59fb642668126a7aebf55954cab822ea267888c92f00d575efa4708307455e",
+    "res-p6.png": "b460d0717f844096a296d80f718fc7c7b010cbc6deebd14101e70d3fbe474a20"
+  }
+}
