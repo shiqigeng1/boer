@@ -34,8 +34,12 @@ def captions(page):
             if tail.strip() and not (re.match(r"^\s*([.:：、–—\-（(]|续)", tail) or
                                      CONTINUED.search(tail) or b["kind"] == "table_caption"):
                 continue
+            # The caption can run for several lines before the top rule.
+            whole = b["kind"]=="table_caption" and (b.get("lines") or [b])[0] is line
+            extent = b["bbox"][3] if whole else line["bbox"][3]
             found.append({"label": m[1].upper(), "continued": bool(CONTINUED.search(line["text"])),
                           "text": line["text"], "block_id": b["id"], "bbox": line["bbox"],
+                          "caption_bottom":extent,
                           "target": b.get("target_candidate"), "candidate": b.get("unruled_rows_candidate")})
     return sorted(found, key=lambda cap: cap["bbox"][1])
 
@@ -288,6 +292,7 @@ def printed_statistics(page):
 
 
 def parts_from_page(page):
+    from horizontal_tables import captioned_fields, regions, recover, refine_partial_grid
     caps = captions(page)
     ruled = [b for b in page["blocks"] if b["kind"] == "table" and b.get("cells")]
     used, parts = set(), []
@@ -302,8 +307,8 @@ def parts_from_page(page):
         cap = (direct or neighboring or [None])[0]
         if cap:
             used.add(id(cap))
-        parts.append((part_from_block(page,b), cap))
-    from horizontal_tables import captioned_fields, regions, recover
+        refined = refine_partial_grid(page,b,cap) if cap else None
+        parts.append((refined or part_from_block(page,b), cap))
     for box,divider,cap in regions(page, [c for c in caps if id(c) not in used]):
         if id(cap) in used or any(max(box[0],p["bbox"][0])<min(box[2],p["bbox"][2]) and
                                   max(box[1],p["bbox"][1])<min(box[3],p["bbox"][3]) for p,_ in parts):
@@ -337,6 +342,20 @@ def parts_from_page(page):
             parts.append((extra,cap))
     for part,cap in sorted(parts,key=lambda pair: pair[0]["bbox"][1]):
         part["caption"] = {k:v for k,v in cap.items() if k in {"label","continued","text","block_id","bbox"}} if cap else None
+        symbols = {c["text"] for c in part["cells"] if c["text"] in {"-","–","—","−","†","‡","*","∗","⋆","★"}}
+        if symbols:
+            x0,_,x1,bottom = part["bbox"]
+            notes = []
+            for b in page["blocks"]:
+                for ln in b.get("lines",[]):
+                    left,top,right,end = ln["bbox"]
+                    if not (-1<=top-bottom<=1.5*(end-top) and left<x1 and right>x0):
+                        continue
+                    m=re.fullmatch(r"\s*(\S)\s*[:：]\s*(\S.*)",ln["text"])
+                    if m and m[1] in symbols:
+                        notes.append({"marker":m[1],"quote":ln["text"],"sources":[ref(part["page"],b["id"],ln["bbox"])]})
+            if notes:
+                part["marker_notes"] = notes
         yield part
 
 
@@ -409,9 +428,11 @@ def cell_html(c):
     return "<br>".join(result)
 
 
-def render_table(t, index):
+def render_table(t, index, include_caption=True):
     title = (t["parts"][0]["caption"] or {}).get("text",t["id"])
-    out = ["<table><caption>"+html.escape(title)+"</caption>"]
+    out = [f'<table id="table-{html.escape(t["id"], quote=True)}">']
+    if include_caption:
+        out.append("<caption>"+html.escape(title)+"</caption>")
     headers = []
     for r, cells in enumerate(t["rows"],1):
         if r==1 and t["header_rows"]:
@@ -442,10 +463,13 @@ def render_table(t, index):
     return "".join(out+["</tbody></table>"])
 
 
-def export_tables(pages, out, write_json, write):
+def export_tables(pages, out, write_json, write, on_page=None):
     groups, issues = [], []
     for page in pages:
-        for part in parts_from_page(page):
+        parts = list(parts_from_page(page))
+        if on_page:
+            on_page(page, parts)
+        for part in parts:
             cap = part["caption"] or {}
             if cap.get("continued"):
                 candidates = [g for g in groups if (g[-1]["caption"] or {}).get("label")==cap["label"]

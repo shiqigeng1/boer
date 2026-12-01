@@ -1,0 +1,34 @@
+{
+  "source": "https://proceedings.mlr.press/v70/gehring17a/gehring17a.pdf",
+  "question": "On the M40, how many seconds does ConvS2S require at beams one and five, and by how much does the time change? Is a GTX-1080ti timing for beam three in this table? Why can the CPU times of GNMT and ConvS2S not be directly compared? Next, compare RG-2 scores of ConvS2S and RNN MRT on DUC-2004 and Gigaword separately. Identify the printed qualifier of each metric and report both signed differences.",
+  "page_7": {
+    "table": "3", "pixels": [812,1050],
+    "xs": [78,272,321,379],
+    "ys": [89,113,130,146,166,184,200,216,236,255,270,286,307],
+    "queries":[
+      {"row":"ConvS2S GPU (M40) b=1","column":"Time (s)","value":"221"},
+      {"row":"ConvS2S GPU (M40) b=5","column":"Time (s)","value":"406"}
+    ],
+    "delta":185,
+    "unreported": {"row":"ConvS2S GPU (GTX-1080ti) b=3","expected_available_beams":["1","5"],"meaning":"not reported for this hardware in Table 3; no substitute or interpolation"},
+    "cpu_caveat":{"units":"cores","GNMT":88,"ConvS2S":48,"comparison":"not directly comparable"}
+  },
+  "page_8": {
+    "table":"6", "pixels":[812,1050],
+    "xs":[112,284,350,416,484,548,614,679],"ys":[89,108,129,146,161,178,199],
+    "queries":[
+      {"row":"ConvS2S","group":"DUC-2004","column":"RG-2 (R)","value":"10.84"},
+      {"row":"RNN MRT (Shen et al., 2016)","group":"DUC-2004","column":"RG-2 (R)","value":"10.87"},
+      {"row":"ConvS2S","group":"Gigaword","column":"RG-2 (F)","value":"17.48"},
+      {"row":"RNN MRT (Shen et al., 2016)","group":"Gigaword","column":"RG-2 (F)","value":"16.59"}
+    ],
+    "delta_ConvS2S_minus_MRT":{"DUC-2004":-0.03,"Gigaword":0.89}
+  },
+  "criteria":[
+    "Automatic counts must come from labelled, canonical logical table output, with the row (including hardware and beam), leaf column (including R/F) and every directly cited evidence word anchored to the same physical page. Adjacent tables on either page cannot supply values. If body and leaf are correct but no parent DUC-2004/Gigaword field, separately count as leaf-only and do not award full automatic hierarchical recovery.",
+    "Parent group may be a canonical spanning cell horizontally enclosing the metric, a preserved exact group in stacked header text, or vertically adjacent group text with its geometric center horizontally inside that very RG-2 column. The two group labels are each printed centered above the respective RG-2 subcolumn on this input. Requiring a group label for this one subcolumn alone does not prove complete header spans for other metrics.",
+    "Agent-assisted uses pre-registered visually chosen grid cuts only. Normalize whitespace, case, Unicode and optional math spacing in names, but do not coerce values, row names or experimental conditions. Check physical page, source block identity and rectangle for row, header and value; if any are missing, do not award a cell. Use actual values to compute signed deltas.",
+    "Unreported row must be checked by enumerating the beam fields of the same GTX-1080ti hardware in the entire Table 3; two positive beam citations plus absence of b=3 in complete row enumeration required. Counts are local to Table 3. The CPU caveat must include the source's explicit non-comparability and two core counts. Require a grounded quote with page, known block, range.",
+    "Report automatic, partially header-resolved, and visually assisted explicitly, and list missing qualifications and false confident answers. Generalization signal on this sample requires at least one fully qualified automatic recovery on each of the two different table styles in addition to all six assisted and both caveats; higher pass levels are reported numerically. No automatic claims from page text or manually selected coordinates."
+  ]
+}

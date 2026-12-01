@@ -22,7 +22,9 @@ from layout import (join_words, line_fragments, make_blocks, margin_signature, m
 from pdf_elements import open_geometry, visual_elements
 from document_structure import FURNITURE, check_words, document_structure, word_inventory
 from table_series import export_tables
+from reading_view import RECOVERED, outside_table, page_guide, table_views
 from math_review import flag_display_math
+from scan_quality import hidden_overlay, recognize_scan
 
 
 def write(path, content):
@@ -286,6 +288,10 @@ def parse_page(opts, n, out, geom, langs, deadline):
     except Exception as exc:
         elements = []
         hints.append("vector_geometry_unavailable: "+str(exc)[:180])
+    sparse_grids = [el for el in elements if el["kind"] == "sparse_vector_grid"]
+    if sparse_grids:
+        elements = [el for el in elements if el["kind"] != "sparse_vector_grid"]
+        hints.append("sparse_vector_grids_retained_for_visual_review")
     if native and not any("font_evidence" in line for line in native) and shutil.which("pdftohtml"):
         try:
             from poppler_fonts import attach
@@ -299,11 +305,21 @@ def parse_page(opts, n, out, geom, langs, deadline):
     large_images = [e for e in elements if e["kind"] == "image_region" and
                     (e["bbox"][2]-e["bbox"][0])*(e["bbox"][3]-e["bbox"][1]) > .38*size[0]*size[1]]
     scan = body_count < 35 and ("page_size_raster" in hints or bool(large_images))
+    hidden = bool(native and shutil.which("pdftohtml") and
+                  ("page_size_raster" in hints or large_images or
+                   any(s.startswith("poppler_font_lines_matched:0/") for s in hints)) and
+                  hidden_overlay(opts.pdf,n,run,left(10)))
+    if hidden:
+        issues.append("hidden_text_layer_verify_against_scan")
+    reread_hidden = hidden and opts.ocr=="auto" and opts.overlay_reads<2 and n not in opts.force_ocr
+    if reread_hidden:
+        opts.overlay_reads += 1
     margins_only = bool(native) and body_count == 0
     if scan:
         hints.append("sparse_native_body_with_raster")
-    need_ocr = n in opts.force_ocr or (opts.ocr == "auto" and (sparse or obvious_garble or scan or margins_only))
+    need_ocr = n in opts.force_ocr or reread_hidden or (opts.ocr == "auto" and (sparse or obvious_garble or scan or margins_only))
     backdrops = []
+    alternate_visual = []
     if need_ocr and opts.ocr != "off":
         if not langs:
             issues.append("ocr_unavailable_or_language_missing")
@@ -312,8 +328,11 @@ def parse_page(opts, n, out, geom, langs, deadline):
                 with tempfile.TemporaryDirectory(dir=out) as temp:
                     raster = Path(temp)/"scan.png"
                     render(opts.pdf, n, raster, opts.ocr_dpi, left(70))
-                    recognized, ocr = ocr_image(raster, size, langs, opts.psm, left(opts.ocr_timeout))
-                if recognized and (n in opts.force_ocr or obvious_garble or scan or margins_only or
+                    recognized, ocr = recognize_scan(raster, size, langs, opts.psm, left(opts.ocr_timeout), ocr_image)
+                if recognized and hidden and n not in opts.force_ocr:
+                    alternate_visual = recognized
+                    hints.append("separate_ocr_read_for_hidden_text; compare critical fields with the source preview")
+                elif recognized and (n in opts.force_ocr or obvious_garble or scan or margins_only or
                                    sum(len(l["text"]) for l in recognized) >= text_length):
                     if native and not obvious_garble and n not in opts.force_ocr:
                         lines, additions = supplement_native(native,recognized,size[0])
@@ -369,6 +388,10 @@ def parse_page(opts, n, out, geom, langs, deadline):
             "blocks": blocks, "issues": issues, "observations": hints, "ocr": ocr, "word_audit": coverage}
     if source_lines:
         page["alternate_native_lines"] = source_lines
+    if sparse_grids:
+        page["sparse_vector_grids"] = sparse_grids
+    if alternate_visual:
+        page["alternate_visual_ocr_lines"] = alternate_visual
     if horizontal_rules:
         page["horizontal_rules_y_x0_x1"] = horizontal_rules
     if backdrops:
@@ -386,7 +409,7 @@ def parse_page(opts, n, out, geom, langs, deadline):
     return page
 
 
-def markdown(pages):
+def markdown(pages, parts=()):
     def operand_text(operand):
         if operand.get("html_candidate"):
             return operand["html_candidate"]
@@ -394,17 +417,23 @@ def markdown(pages):
         return html.escape(raw) + "（原始词形，层级待核）"
     rows = []
     for p in pages:
+        tables_at, covered = table_views(p, parts)
+        replaced_caps = {(part.get("caption") or {}).get("block_id") for part in parts if part["method"] in RECOVERED}
         rows += [f"## PDF page {p['physical_page']}", ""]
-        grid_lines = {(c["source_block"], tuple(c["bbox"])) for b in p["blocks"]
+        grid_lines = {(c["source_block"], tuple(c["bbox"])) for b in p["blocks"] if b["id"] not in replaced_caps
                       for r in b.get("unruled_rows_candidate", []) for c in r if c.get("bbox")}
         notes = [b for b in p["blocks"] if b["kind"] == "footnote"]
         for b in p["blocks"]:
             loc = b["id"]
             kind = b["kind"]
+            if loc in tables_at:
+                rows.extend([*tables_at[loc], ""])
             if kind in FURNITURE or kind == "footnote":
                 continue
             rows.extend([f'<a id="{loc}"></a>', f"<!-- {loc} · {kind} · {b['bbox']} -->"])
-            if b.get("unruled_rows_candidate"):
+            if loc in covered:
+                rows.extend(outside_table(b, covered[loc]))
+            elif b.get("unruled_rows_candidate") and loc not in replaced_caps:
                 rows.extend([b["text"], "", "<!-- Borderless grid candidate; empty cells have no observed text. -->", "<table>"])
                 for row in b["unruled_rows_candidate"]:
                     rows.append("<tr>" + "".join("<td>" + html.escape(c["text"] or "") + "</td>" for c in row) + "</tr>")
@@ -480,6 +509,7 @@ def main_doc(opts):
             raise ValueError("pdfinfo did not report a physical page count")
         count = int(match[1])
         opts.selected = page_set(opts.pages, count)
+        opts.overlay_reads = 0
         opts.force_ocr = set(page_set(opts.ocr_pages, count)) if opts.ocr_pages else set()
         if not opts.force_ocr.issubset(opts.selected) or (opts.ocr == "off" and opts.force_ocr):
             raise ValueError("--ocr-pages must be within --pages and OCR must be enabled")
@@ -546,10 +576,16 @@ def main_doc(opts):
                 b["section_path"] = [v for _,v in headings]
             page["blocks"] = order_furniture(page["blocks"], page["size_pt"][1])
             write_json(f, page)
-        write(out/"document.md", markdown(records()))
+        transcripts, guide = [], ["# 阅读索引\n", "按物理页列出原文入口、结构和需要复核的区块。完整正文在 [document.md](document.md)。\n"]
+        def record_view(page, parts):
+            transcripts.append(markdown([page],parts))
+            guide.append(page_guide(page,parts))
+        manifest["tables"] = export_tables(records(), out, write_json, write, on_page=record_view)
+        write(out/"document.md", "\n".join(transcripts))
+        write(out/"reading-guide.md", "\n".join(guide))
+        manifest["reading_guide"] = "reading-guide.md"
         write_json(out/"structure.json", document_structure(records()))
         manifest["structure"] = "structure.json"
-        manifest["tables"] = export_tables(records(), out, write_json, write)
         finished = {p["page"] for p in manifest["pages"]}
         manifest["unprocessed_pages"] = [n for n in opts.selected if n not in finished]
         manifest["changes"] = ["grouped positioned words into page-local blocks; raw line/word boxes retained",

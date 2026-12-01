@@ -1,0 +1,10 @@
+{
+  "frozen_at": "2026-12-01T09:20:37.995270+00:00",
+  "stage": "Third independent paper, not used for any development or diagnostics before this registration.",
+  "sha256": {
+    "final-gold.json": "1c906ac07d9d81b104c08d92ea213ff093a36e6b3847bbbeec8e3715fe200969",
+    "paper-c.pdf": "3b511482fa3379d0a675d4a0c2f7ab0a3bd7726700b6b5e1474243b3ae7d7290",
+    "c7.png": "a44b8a4460504bb1f906560c619c5d16d76fd6675128c0104f8c6a938e9b2db8",
+    "c8.png": "af504bef5349ff4b79560a9745f92cbfe78f6d445d970b92e8e243fe0877793c"
+  }
+}

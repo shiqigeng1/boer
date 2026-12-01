@@ -1,0 +1,63 @@
+{
+  "geometry": {
+    "auto": {
+      "qualified": 6,
+      "qualified_page_7": 2,
+      "qualified_page_8": 4,
+      "leaf_without_group": 0,
+      "wrong_values": 0,
+      "deltas": [
+        "185",
+        "-0.03",
+        "0.89"
+      ]
+    },
+    "guided": {
+      "qualified": 6,
+      "qualified_page_7": 2,
+      "qualified_page_8": 4,
+      "leaf_without_group": 0,
+      "wrong_values": 0,
+      "deltas": [
+        "185",
+        "-0.03",
+        "0.89"
+      ]
+    },
+    "cpu_caveat": true,
+    "absence_auto": true,
+    "absence_guided": true,
+    "case_status": "success"
+  },
+  "poppler": {
+    "auto": {
+      "qualified": 6,
+      "qualified_page_7": 2,
+      "qualified_page_8": 4,
+      "leaf_without_group": 0,
+      "wrong_values": 0,
+      "deltas": [
+        "185",
+        "-0.03",
+        "0.89"
+      ]
+    },
+    "guided": {
+      "qualified": 6,
+      "qualified_page_7": 2,
+      "qualified_page_8": 4,
+      "leaf_without_group": 0,
+      "wrong_values": 0,
+      "deltas": [
+        "185",
+        "-0.03",
+        "0.89"
+      ]
+    },
+    "cpu_caveat": true,
+    "absence_auto": true,
+    "absence_guided": true,
+    "case_status": "success"
+  },
+  "stage": "Diagnostic rerun after the formerly reserved Gehring pages had been disclosed."
+}

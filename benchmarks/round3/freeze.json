@@ -1,0 +1,10 @@
+{
+  "frozen_at": "2026-12-01T08:59:12.614359+00:00",
+  "sha256": {
+    "gold.json": "a35eafbabd5e4bd7015d6ddd1228d721f20ca939fd27a24ae894af0ff86da917",
+    "paper-a.pdf": "6631a1719122a89b3941d851a55ecf38c55971c36b30ae9c0cec617124056adf",
+    "paper-b.pdf": "1c338a6b3c6c1dcafda3990a8098b8b50dd6c77616361396fb75f6822c6e0778",
+    "a6.png": "27e1806da18bab71c9f8ef24c169306fef5e71b2bf9cc81acf0b53aacdaf8ef1",
+    "b4.png": "42f8170b13b789c7ae703889b732fa29576b983b2c1f282dde4734142df6c63a"
+  }
+}

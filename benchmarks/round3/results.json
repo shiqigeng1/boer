@@ -1,0 +1,630 @@
+{
+  "scope": "Local public-paper verification. See documentation for assisted boundaries, query hints and sampling.",
+  "protocol_sha256": {
+    "gold.json": "a35eafbabd5e4bd7015d6ddd1228d721f20ca939fd27a24ae894af0ff86da917",
+    "freeze.json": "2f3107fd868d4796261aa09a1482b908e0376311e68e98b6e3db42ac90075e93",
+    "scan-freeze.json": "8de3d61906a63e07ca233820207a4563d858f10479d5d1d687c14ff52b9fa1b7",
+    "formula-freeze.json": "f75c5eab1cbb9c2be7ebc3850576cb70f2fa1b0bba6785121c837501aff819e7"
+  },
+  "baseline_git": "d19156ac29c7bd6cf421932bb03ceb3eb44c0aae",
+  "runs": {
+    "base": {
+      "scanner": {
+        "local_costs": [
+          [
+            0,
+            57
+          ],
+          [
+            0,
+            45
+          ],
+          [
+            1,
+            51
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "substring_edit_cost": 1,
+        "reference_characters": 177,
+        "method": "tesseract",
+        "issues": [
+          "ocr_low_confidence_words"
+        ],
+        "input_sha256": "93d8274de835fb0cdaecab18bbd8f6a89df5412814e090532f8f97a2b1254ac8"
+      },
+      "digital_pdf": {
+        "normal_environment": {
+          "primary": {
+            "auto": 0,
+            "guided": 6,
+            "grounded_either": 6,
+            "wrong_auto": 0,
+            "wrong_guided": 0,
+            "context": 4,
+            "headings": 4,
+            "passed": true
+          },
+          "publish_status": "success",
+          "quotes_checked": 34,
+          "values": [
+            "71.7",
+            "75.0",
+            "16.4",
+            "0.56",
+            "⋆",
+            "-"
+          ],
+          "methods": [
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid"
+          ],
+          "benchmark": {
+            "dataset": "Madelon",
+            "instances": 4400,
+            "attributes": 500,
+            "time_unit": "seconds",
+            "codes": {
+              "star_note": "Does not converge within 1 hour",
+              "dash_note": "Not implemented"
+            },
+            "codes_are_zero": false
+          },
+          "equation": {
+            "number": "(22)",
+            "complete_structured_cases": false,
+            "covers_equation_with_visual_review": false,
+            "selected_label_block": "a:p0006:b0032",
+            "source_preview_available": true
+          }
+        },
+        "no_python_site": {
+          "primary": {
+            "auto": 0,
+            "guided": 6,
+            "grounded_either": 6,
+            "wrong_auto": 0,
+            "wrong_guided": 0,
+            "context": 4,
+            "headings": 4,
+            "passed": true
+          },
+          "publish_status": "success",
+          "quotes_checked": 34,
+          "values": [
+            "71.7",
+            "75.0",
+            "16.4",
+            "0.56",
+            "⋆",
+            "-"
+          ],
+          "methods": [
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid"
+          ],
+          "benchmark": {
+            "dataset": "Madelon",
+            "instances": 4400,
+            "attributes": 500,
+            "time_unit": "seconds",
+            "codes": {
+              "star_note": "Does not converge within 1 hour",
+              "dash_note": "Not implemented"
+            },
+            "codes_are_zero": false
+          },
+          "equation": {
+            "number": "(22)",
+            "complete_structured_cases": false,
+            "covers_equation_with_visual_review": false,
+            "selected_label_block": "a:p0006:b0032",
+            "source_preview_available": true
+          }
+        }
+      },
+      "script_sha256": {
+        "case_result.py": "4c6b47a2a3e39b1c40364e4b3f2b733aae6b67aadc571d43eaceb7d627fb4d56",
+        "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+        "find_evidence.py": "e263a0c4873bcbaa01821057419d0fa832bcf15f5fe88f2a706c68b63815c833",
+        "horizontal_tables.py": "a29bc6d4410027a32ee31c4f90e3133957c62babf3e30dca339f8ebe250ee32b",
+        "layout.py": "e1dd82c173712f280a3cabce12ea4d079378581a2fe0e3b8d6b6b8a33644aa9e",
+        "math_review.py": "a9c4a93dcf9966cc516918aba1433dbbb0937f1740e33b434222b4cef6ac8b41",
+        "parse_pdf.py": "16bc74005926190468b308a2142b3f28e3ee45e872f3b6e76412d61cbabcb7ea",
+        "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+        "poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+        "region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+        "region_grid.py": "57f3f63bcade4e86c69aad44a5e2bdd9533ee3a396f999b56883dbea69fc047e",
+        "ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+        "table_series.py": "906b748789857e7b55caf9d49518279ffb7a6c7aa3bd3c9ecda859263118158a"
+      }
+    },
+    "candidate": {
+      "scanner": {
+        "local_costs": [
+          [
+            0,
+            57
+          ],
+          [
+            0,
+            45
+          ],
+          [
+            1,
+            51
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "substring_edit_cost": 1,
+        "reference_characters": 177,
+        "method": "tesseract",
+        "issues": [
+          "ocr_low_confidence_words"
+        ],
+        "input_sha256": "93d8274de835fb0cdaecab18bbd8f6a89df5412814e090532f8f97a2b1254ac8"
+      },
+      "digital_pdf": {
+        "normal_environment": {
+          "primary": {
+            "auto": 0,
+            "guided": 6,
+            "grounded_either": 6,
+            "wrong_auto": 0,
+            "wrong_guided": 0,
+            "context": 4,
+            "headings": 4,
+            "passed": true
+          },
+          "publish_status": "success",
+          "quotes_checked": 34,
+          "values": [
+            "71.7",
+            "75.0",
+            "16.4",
+            "0.56",
+            "⋆",
+            "-"
+          ],
+          "methods": [
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid"
+          ],
+          "benchmark": {
+            "dataset": "Madelon",
+            "instances": 4400,
+            "attributes": 500,
+            "time_unit": "seconds",
+            "codes": {
+              "star_note": "Does not converge within 1 hour",
+              "dash_note": "Not implemented"
+            },
+            "codes_are_zero": false
+          },
+          "equation": {
+            "number": "(22)",
+            "complete_structured_cases": false,
+            "covers_equation_with_visual_review": false,
+            "selected_label_block": "a:p0006:b0032",
+            "source_preview_available": true
+          }
+        },
+        "no_python_site": {
+          "primary": {
+            "auto": 0,
+            "guided": 6,
+            "grounded_either": 6,
+            "wrong_auto": 0,
+            "wrong_guided": 0,
+            "context": 4,
+            "headings": 4,
+            "passed": true
+          },
+          "publish_status": "success",
+          "quotes_checked": 34,
+          "values": [
+            "71.7",
+            "75.0",
+            "16.4",
+            "0.56",
+            "⋆",
+            "-"
+          ],
+          "methods": [
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid",
+            "visually_selected_grid"
+          ],
+          "benchmark": {
+            "dataset": "Madelon",
+            "instances": 4400,
+            "attributes": 500,
+            "time_unit": "seconds",
+            "codes": {
+              "star_note": "Does not converge within 1 hour",
+              "dash_note": "Not implemented"
+            },
+            "codes_are_zero": false
+          },
+          "equation": {
+            "number": "(22)",
+            "complete_structured_cases": false,
+            "covers_equation_with_visual_review": false,
+            "selected_label_block": "a:p0006:b0032",
+            "source_preview_available": true
+          }
+        }
+      },
+      "script_sha256": {
+        "case_result.py": "697cbfd3e4858b77c308da0cf1aa35c3b94e0a0f89c96cdc625b7840fd480855",
+        "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+        "find_evidence.py": "f03ca72fed7cd64b96b8704fca6aeb06cadb46990cd592ebc55555a896370618",
+        "horizontal_tables.py": "39b11ba4b3984102b910faa01d38afa7d1e4d604c8a126169cd93d10e80c64fe",
+        "layout.py": "f146c7d3b8db61a7e9addc2b06e28d980d2c37e8dc9ee89b1c825dd9895c6ae8",
+        "math_review.py": "a9c4a93dcf9966cc516918aba1433dbbb0937f1740e33b434222b4cef6ac8b41",
+        "parse_pdf.py": "b7235e1309dfe31763a1ad7d4fcddd8a9fdef02d50484e4a4f4e6b2af35f924e",
+        "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+        "poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+        "reading_view.py": "e8b28af8fae073443a7c71ea15d2b81803e2a69c992dbdbaf009a79dddce2c7d",
+        "region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+        "region_grid.py": "57f3f63bcade4e86c69aad44a5e2bdd9533ee3a396f999b56883dbea69fc047e",
+        "ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+        "scan_quality.py": "28ad64898400cf84f4ffb72b23a8898be51ab3e4f883a59029b23216df75d764",
+        "table_series.py": "ce7018101b62bd9d289f8732281e1b8aaacebf2920f6eb6325315104c307a9bb"
+      }
+    }
+  },
+  "registered_third_untouched": {
+    "third-base": {
+      "metrics": {
+        "auto": {
+          "qualified": 2,
+          "qualified_page_7": 2,
+          "qualified_page_8": 0,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            null,
+            null
+          ]
+        },
+        "guided": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "cpu_caveat": true,
+        "absence_auto": true,
+        "absence_guided": true
+      },
+      "published": "success",
+      "quotes_checked": 39,
+      "automatic_was_used_for_cells": 2,
+      "skill_script_sha256": {
+        "case_result.py": "4c6b47a2a3e39b1c40364e4b3f2b733aae6b67aadc571d43eaceb7d627fb4d56",
+        "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+        "find_evidence.py": "e263a0c4873bcbaa01821057419d0fa832bcf15f5fe88f2a706c68b63815c833",
+        "horizontal_tables.py": "a29bc6d4410027a32ee31c4f90e3133957c62babf3e30dca339f8ebe250ee32b",
+        "layout.py": "e1dd82c173712f280a3cabce12ea4d079378581a2fe0e3b8d6b6b8a33644aa9e",
+        "math_review.py": "a9c4a93dcf9966cc516918aba1433dbbb0937f1740e33b434222b4cef6ac8b41",
+        "parse_pdf.py": "16bc74005926190468b308a2142b3f28e3ee45e872f3b6e76412d61cbabcb7ea",
+        "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+        "poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+        "region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+        "region_grid.py": "57f3f63bcade4e86c69aad44a5e2bdd9533ee3a396f999b56883dbea69fc047e",
+        "ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+        "table_series.py": "906b748789857e7b55caf9d49518279ffb7a6c7aa3bd3c9ecda859263118158a"
+      }
+    },
+    "third-base-portable": {
+      "metrics": {
+        "auto": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "guided": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "cpu_caveat": true,
+        "absence_auto": true,
+        "absence_guided": true
+      },
+      "published": "success",
+      "quotes_checked": 25,
+      "automatic_was_used_for_cells": 6,
+      "skill_script_sha256": {
+        "case_result.py": "4c6b47a2a3e39b1c40364e4b3f2b733aae6b67aadc571d43eaceb7d627fb4d56",
+        "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+        "find_evidence.py": "e263a0c4873bcbaa01821057419d0fa832bcf15f5fe88f2a706c68b63815c833",
+        "horizontal_tables.py": "a29bc6d4410027a32ee31c4f90e3133957c62babf3e30dca339f8ebe250ee32b",
+        "layout.py": "e1dd82c173712f280a3cabce12ea4d079378581a2fe0e3b8d6b6b8a33644aa9e",
+        "math_review.py": "a9c4a93dcf9966cc516918aba1433dbbb0937f1740e33b434222b4cef6ac8b41",
+        "parse_pdf.py": "16bc74005926190468b308a2142b3f28e3ee45e872f3b6e76412d61cbabcb7ea",
+        "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+        "poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+        "region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+        "region_grid.py": "57f3f63bcade4e86c69aad44a5e2bdd9533ee3a396f999b56883dbea69fc047e",
+        "ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+        "table_series.py": "906b748789857e7b55caf9d49518279ffb7a6c7aa3bd3c9ecda859263118158a"
+      }
+    },
+    "third-candidate": {
+      "metrics": {
+        "auto": {
+          "qualified": 2,
+          "qualified_page_7": 2,
+          "qualified_page_8": 0,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            null,
+            null
+          ]
+        },
+        "guided": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "cpu_caveat": true,
+        "absence_auto": true,
+        "absence_guided": true
+      },
+      "published": "success",
+      "quotes_checked": 39,
+      "automatic_was_used_for_cells": 2,
+      "skill_script_sha256": {
+        "case_result.py": "697cbfd3e4858b77c308da0cf1aa35c3b94e0a0f89c96cdc625b7840fd480855",
+        "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+        "find_evidence.py": "f03ca72fed7cd64b96b8704fca6aeb06cadb46990cd592ebc55555a896370618",
+        "horizontal_tables.py": "b7777c88155f0d0eedd38de3078fb2cfad1d88357b121b002ab1468c6ed9d010",
+        "layout.py": "f146c7d3b8db61a7e9addc2b06e28d980d2c37e8dc9ee89b1c825dd9895c6ae8",
+        "math_review.py": "d85975c49c124decfca2359344757e4e6ad85e4fee3f233ca522eda03483d1b7",
+        "parse_pdf.py": "b7235e1309dfe31763a1ad7d4fcddd8a9fdef02d50484e4a4f4e6b2af35f924e",
+        "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+        "poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+        "reading_view.py": "3033f7224d6d6203b2d51ab3e14d7172e2c4cd990150bc715838923f7fc4560c",
+        "region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+        "region_grid.py": "4bbc33c0680fdd709c2fadfdabf146489c10234001b19f924aa5fdac9208a116",
+        "ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+        "scan_quality.py": "28ad64898400cf84f4ffb72b23a8898be51ab3e4f883a59029b23216df75d764",
+        "table_series.py": "495cf9922cbde0aab02ce6fa460087d3d7c56222069a652430da434149e4c001"
+      }
+    },
+    "third-candidate-portable": {
+      "metrics": {
+        "auto": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "guided": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "cpu_caveat": true,
+        "absence_auto": true,
+        "absence_guided": true
+      },
+      "published": "success",
+      "quotes_checked": 25,
+      "automatic_was_used_for_cells": 6,
+      "skill_script_sha256": {
+        "case_result.py": "697cbfd3e4858b77c308da0cf1aa35c3b94e0a0f89c96cdc625b7840fd480855",
+        "document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+        "find_evidence.py": "f03ca72fed7cd64b96b8704fca6aeb06cadb46990cd592ebc55555a896370618",
+        "horizontal_tables.py": "b7777c88155f0d0eedd38de3078fb2cfad1d88357b121b002ab1468c6ed9d010",
+        "layout.py": "f146c7d3b8db61a7e9addc2b06e28d980d2c37e8dc9ee89b1c825dd9895c6ae8",
+        "math_review.py": "d85975c49c124decfca2359344757e4e6ad85e4fee3f233ca522eda03483d1b7",
+        "parse_pdf.py": "b7235e1309dfe31763a1ad7d4fcddd8a9fdef02d50484e4a4f4e6b2af35f924e",
+        "pdf_elements.py": "df3d7876130ad5ccbb46e8681dae3038dd6ffc175e358dbe3ecf8233e395a8cc",
+        "poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+        "reading_view.py": "3033f7224d6d6203b2d51ab3e14d7172e2c4cd990150bc715838923f7fc4560c",
+        "region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+        "region_grid.py": "4bbc33c0680fdd709c2fadfdabf146489c10234001b19f924aa5fdac9208a116",
+        "ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+        "scan_quality.py": "28ad64898400cf84f4ffb72b23a8898be51ab3e4f883a59029b23216df75d764",
+        "table_series.py": "495cf9922cbde0aab02ce6fa460087d3d7c56222069a652430da434149e4c001"
+      }
+    }
+  },
+  "opened_papers_diagnostic": {
+    "open-final": {
+      "metrics": {
+        "auto": 6,
+        "guided": 6,
+        "grounded_either": 6,
+        "wrong_auto": 0,
+        "wrong_guided": 0,
+        "context": 4,
+        "headings": 4,
+        "passed": true
+      },
+      "quotes_checked": 34,
+      "published": "success",
+      "complex_equation_review_box_pass": true,
+      "full_piecewise_semantics_restored": false
+    },
+    "open-final-portable": {
+      "metrics": {
+        "auto": 6,
+        "guided": 6,
+        "grounded_either": 6,
+        "wrong_auto": 0,
+        "wrong_guided": 0,
+        "context": 4,
+        "headings": 4,
+        "passed": true
+      },
+      "quotes_checked": 34,
+      "published": "success",
+      "complex_equation_review_box_pass": true,
+      "full_piecewise_semantics_restored": false
+    }
+  },
+  "third_after_opening": {
+    "third-open": {
+      "summary": {
+        "auto": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "guided": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "cpu_caveat": true,
+        "absence_auto": true,
+        "absence_guided": true
+      },
+      "published": "success",
+      "quotes": 25
+    },
+    "third-open-portable": {
+      "summary": {
+        "auto": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "guided": {
+          "qualified": 6,
+          "qualified_page_7": 2,
+          "qualified_page_8": 4,
+          "leaf_without_group": 0,
+          "wrong_values": 0,
+          "deltas": [
+            "185",
+            "-0.03",
+            "0.89"
+          ]
+        },
+        "cpu_caveat": true,
+        "absence_auto": true,
+        "absence_guided": true
+      },
+      "published": "success",
+      "quotes": 25
+    }
+  },
+  "last_untouched": {
+    "last": {
+      "auto": 0,
+      "guided": 3,
+      "values": [
+        "1.02 ±0.05",
+        "1.11 ±0.38",
+        "-3.588 ±NA"
+      ],
+      "lower_rmse": "PBP",
+      "number_of_year_splits": 1,
+      "quotes": 35,
+      "published": "success"
+    },
+    "last-portable": {
+      "auto": 0,
+      "guided": 3,
+      "values": [
+        "1.02 ±0.05",
+        "1.11 ±0.38",
+        "-3.588 ±NA"
+      ],
+      "lower_rmse": "PBP",
+      "number_of_year_splits": 1,
+      "quotes": 35,
+      "published": "success"
+    }
+  }
+}

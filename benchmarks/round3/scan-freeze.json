@@ -1,0 +1,14 @@
+{
+  "frozen_at": "2026-12-01T09:06:06.666790+00:00",
+  "source": "paper-b.pdf physical page 5; fourth page, additional probe registered before candidate testing",
+  "input_sha256": "93d8274de835fb0cdaecab18bbd8f6a89df5412814e090532f8f97a2b1254ac8",
+  "reference_sha256": "1c338a6b3c6c1dcafda3990a8098b8b50dd6c77616361396fb75f6822c6e0778",
+  "simulation": "native publisher page rasterized at 110dpi, tilted 3.8 degrees, Gaussian blur radius .38 and reduced contrast, embedded as pixels (not a historical scan)",
+  "metric": "For each contiguous reference clause compare with best local substring in the entire OCR transcription via edit distance. Normalize by casefold, alphanumerics only. Local sample, not whole-page CER. Both versions use same inputs and default automatic OCR, eng language; lower is better. Report numbers even if no gain.",
+  "quotes": [
+    "the residuals instead of recomputing them gives performance gains",
+    "we do not use the KKT conditions to define an active set",
+    "uses a more efficient brute force search in large dimensions",
+    "based on random projections"
+  ]
+}

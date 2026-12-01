@@ -1,0 +1,15 @@
+{
+  "source":"https://proceedings.mlr.press/v48/gal16.pdf",
+  "page":7,"table":"1",
+  "registration":"First new eligible paper examined after the final code freeze. No case selection by parser output. Test just this page.",
+  "questions":["On Yacht Hydrodynamics, what average test RMSE and standard error were printed for PBP and for Dropout? Which method has lower average RMSE?","On Year Prediction MSD, what average test log-likelihood and standard error does the Dropout column report? Based on the original paragraph, how many splits was Year evaluated on?"],
+  "queries":[
+    {"row":"Yacht Hydrodynamics","group":"Avg. Test RMSE and Std. Errors","column":"PBP","value":"1.02±0.05"},
+    {"row":"Yacht Hydrodynamics","group":"Avg. Test RMSE and Std. Errors","column":"Dropout","value":"1.11±0.38"},
+    {"row":"Year Prediction MSD","group":"Avg. Test LL and Std. Errors","column":"Dropout","value":"-3.588±NA"}
+  ],
+  "other":{"lower":"PBP","splits":1,"standard_error_for_Year":"NA (printed)"},
+  "pixels":[812,1050],"body_xs":[137,259,321,384,452,522,589,654],"body_ys":[100,114,126,139,151,164,177,190,203,215,227,243],
+  "parent_xs":[137,259,452,654],"parent_ys":[85,100],
+  "criteria":"Require the precise row, method, metric, printed mean and uncertainty, including minus sign and literal NA. Automatically count only a candidate found using Table 1 rows with correct parent group explicitly attached by canonical colspan or stacked header text. If the two duplicated Dropout headers cannot be disambiguated by their parent, count neither. Separately verify using a body grid and group grid visually chosen on original source before testing, with exact page/block/bbox sources. Full row and group coordinates are allowed only for assisted results. Confirm the split caveat from actual text and compare observed means. Do not infer NA means zero. Save both package environments even if they fail."
+}

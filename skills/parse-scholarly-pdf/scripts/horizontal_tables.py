@@ -41,12 +41,17 @@ def regions(page, caps):
         for run in runs:
             if len(run)<3:
                 continue
-            nearest = []
+            nearest, extended = [], []
             for cap in captions:
                 top,bottom = cap["bbox"][1],cap["bbox"][3]
                 distance = max(top-run[-1],run[0]-bottom)
                 if -.5 <= distance <= 52:
                     nearest.append((distance,cap))
+                elif -.5 <= run[0]-cap.get("caption_bottom",bottom) <= 52:
+                    extended.append((run[0]-cap.get("caption_bottom",bottom),cap))
+            # A long leading caption may start well away from the rule. Preserve
+            # clear nearby label matches when the preceding table also has a caption.
+            nearest = nearest or extended
             nearest.sort(key=lambda it:it[0])
             if nearest and (len(nearest)==1 or nearest[1][0]-nearest[0][0]>4):
                 yield (x0,run[0],x1,run[-1]),run[1],nearest[0][1]
@@ -54,11 +59,13 @@ def regions(page, caps):
 
 def band_words(page, box):
     x0,y0,x1,y1 = box
-    words = []
+    words, seen = [], set()
     for b in page["blocks"]:
-        for ln in b.get("lines", []):
+        for ln in b.get("lines") or b.get("source_lines", []):
             for w in ln["words"]:
-                if x0-.7 <= cx(w) <= x1+.7 and y0 < middle_y(w) < y1:
+                key = tuple(w["bbox"]), w["text"]
+                if key not in seen and x0-.7 <= cx(w) <= x1+.7 and y0 < middle_y(w) < y1:
+                    seen.add(key)
                     words.append(dict(w, block_id=b["id"]))
     if not words:
         return []
@@ -146,8 +153,170 @@ def captioned_fields(page, cap, caps):
                         "nrows":len(assembled)+1,"ncols":len(groups),"cells":cells}
 
 
+def numeric_grid(page, box, cap, bands):
+    """Recover a ruled table whose records have no textual stub column."""
+    def numeric_row(row):
+        return all(VALUE.fullmatch(w["text"]) for w in row)
+
+    start = next((i for i,row in enumerate(bands) if numeric_row(row)), len(bands))
+    heads, body = bands[:start], bands[start:]
+    if not 1 <= len(heads) <= 2 or len(body) < 2:
+        return
+    n = len(body[0])
+    if not 3 <= n <= 24 or any(len(row) != n or not numeric_row(row) for row in body):
+        return
+    if any(sum(any(c.isdigit() for c in w["text"]) for w in row) < n/2 for row in body):
+        return
+    # A physical separator must sit between the leaf headers and numeric rows.
+    if not any(abs(a-box[0]) < 1.8 and abs(b-box[2]) < 1.8
+               and middle_y(heads[-1][0]) < y < middle_y(body[0][0])
+               for y,a,b in page.get("horizontal_rules_y_x0_x1", [])):
+        return
+    centers = [statistics.median(cx(w) for w in col) for col in zip(*body)]
+    gap = min(b-a for a,b in zip(centers, centers[1:]))
+    if gap < 7 or any(abs(cx(w)-x) > min(7,gap*.33) for row in body for w,x in zip(row,centers)):
+        return
+    edges = [box[0]] + [(a+b)/2 for a,b in zip(centers,centers[1:])] + [box[2]]
+    leaves = [[] for _ in centers]
+    for w in heads[-1]:
+        j = bisect_right(edges[1:-1],cx(w))
+        leaves[j].append(w)
+    if any(not g or not any(c.isalpha() for w in g for c in w["text"]) for g in leaves):
+        return
+    leaf_boxes = [union(g) for g in leaves]
+    if any(abs(cx({"bbox":bb})-x) > min(8,gap*.45) for bb,x in zip(leaf_boxes,centers)):
+        return
+    pg = page["physical_page"]
+    cells = []
+    if len(heads) == 2:
+        groups = []
+        for w in heads[0]:
+            if not groups or w["bbox"][0]-groups[-1][-1]["bbox"][2] > max(3.2,gap*.22):
+                groups.append([])
+            groups[-1].append(w)
+        covered = set()
+        for g in groups:
+            left,_,right,_ = union(g)
+            center = (left+right)/2
+            options = []
+            for lo in range(n):
+                for hi in range(lo,n):
+                    if edges[lo]-1 <= left and right <= edges[hi+1]+1:
+                        anchor = (leaf_boxes[lo][0]+leaf_boxes[hi][2])/2
+                        options.append((abs(anchor-center),lo,hi))
+            options.sort()
+            if not options or options[0][0] > min(7,gap*.38):
+                return
+            error,lo,hi = options[0]
+            if len(options)>1 and options[1][0]-error < 1.5:
+                return
+            indices = set(range(lo,hi+1))
+            if indices & covered:
+                return
+            covered.update(indices)
+            cells.append(make_cell(pg,1,lo+1,g,hi-lo+1))
+        cells.extend(make_cell(pg,1,j+1,[]) for j in range(n) if j not in covered)
+        cells.sort(key=lambda c:c["col"])
+    cells.extend(make_cell(pg,len(heads),j,g) for j,g in enumerate(leaves,1))
+    cells.extend(make_cell(pg,r,c,[w]) for r,row in enumerate(body,len(heads)+1)
+                 for c,w in enumerate(row,1))
+    return {"page":pg,"block_id":cap["block_id"],"bbox":list(box),"method":"horizontal_rules_numeric_grid",
+            "header_rows":len(heads),"nrows":len(bands),"ncols":n,"cells":cells}
+
+
+def mixed_records(page,box,cap,bands):
+    """Reconstruct single-line records using printed column centers and repeated measurements."""
+    if len(bands)<4:
+        return
+    header, body = bands[0], bands[1:]
+    if not any(abs(a-box[0])<1.8 and abs(b-box[2])<1.8 and
+               middle_y(header[0])<y<middle_y(body[0][0]) for y,a,b in page.get("horizontal_rules_y_x0_x1",[])):
+        return
+    height = statistics.median(w["bbox"][3]-w["bbox"][1] for w in header)
+    groups = []
+    for w in header:
+        if not groups or w["bbox"][0]-groups[-1][-1]["bbox"][2]>max(4,.49*height):
+            groups.append([])
+        groups[-1].append(w)
+    if not 3<=len(groups)<=24 or not all(any(ch.isalpha() for w in g for ch in w["text"]) for g in groups):
+        return
+    centers = [cx({"bbox":union(g)}) for g in groups]
+    gaps = [b-a for a,b in zip(centers,centers[1:])]
+    if min(gaps) < max(8,.8*height):
+        return
+    edges = [(a+b)/2 for a,b in zip(centers,centers[1:])]
+    # An unlabelled stub needs both header whitespace and printed labels in every data row.
+    start = header[0]["bbox"][0]
+    implicit = start-box[0]>max(22,.16*(box[2]-box[0])) and all(row[0]["bbox"][2]<start-1 for row in body)
+    pg = page["physical_page"]
+    cells = [make_cell(pg,1,j,g) for j,g in enumerate(([[]] if implicit else [])+groups,1)]
+    measured = 0
+    mixed = False
+    for r,row in enumerate(body,2):
+        slots = [[] for _ in range(len(groups)+implicit)]
+        for w in row:
+            idx = 0 if implicit and w["bbox"][2]<start-1 else bisect_right(edges,cx(w))+implicit
+            slots[idx].append(w)
+        if any(not g for g in slots):
+            return
+        numeric = 0
+        for j,g in enumerate(slots):
+            if j:
+                k = j-implicit
+                delta = min(gaps[max(0,k-1)],gaps[min(k,len(gaps)-1)])
+                if abs(cx({"bbox":union(g)})-centers[k])>min(9,.31*delta) or len(g)>3:
+                    return
+                token = join_words(g)
+                is_value = bool(VALUE.fullmatch(token))
+                numeric += is_value and any(ch.isdigit() for ch in token)
+                mixed |= not is_value
+            cells.append(make_cell(pg,r,j+1,g))
+        measured += numeric >= max(2,(len(slots)-1)//2)
+    if measured<2 or measured<len(body)/2 or not mixed:
+        return
+    return {"page":pg,"block_id":cap["block_id"],"bbox":list(box),"method":"ruled_header_mixed_records",
+            "header_rows":1,"nrows":len(bands),"ncols":len(groups)+implicit,"cells":cells}
+
+
+def refine_partial_grid(page,block,cap):
+    """A ruled detector can group several printed fields/records into each large rectangle."""
+    coarse = block["cells"]
+    if not block.get("source_lines") or any(c.get("rowspan",1)!=1 or c.get("colspan",1)!=1 for c in coarse):
+        return
+    if sum("\n" in (c.get("text") or "") for c in coarse)<2:
+        return
+    for box,_,_ in regions(page,[cap]):
+        if max(abs(a-b) for a,b in zip(box,block["bbox"]))>3:
+            continue
+        bands = band_words(page,box)
+        part = mixed_records(page,box,cap,bands)
+        if not part or part["ncols"]<=block["ncols"] or part["nrows"]<=block["nrows"]:
+            continue
+        # Every source word from the old partition must survive in the refined one.
+        words = {(w["text"],tuple(w["bbox"])) for row in bands for w in row}
+        if any((w["text"],tuple(w["bbox"])) not in words for ln in block["source_lines"] for w in ln["words"]):
+            continue
+        # A fine cell may not bridge a hard vertical boundary of its original row.
+        for cell in part["cells"]:
+            for source in cell["sources"]:
+                l,t,r,b=source["bbox"]
+                y=(t+b)/2
+                if not any(z[0]-.8<=l and r<=z[2]+.8 and z[1]-.8<=y<=z[3]+.8
+                           for z in (c["bbox"] for c in coarse)):
+                    return
+        part["coarse_partition"] = {"block_id":block["id"],"rows":block["nrows"],"columns":block["ncols"]}
+        return part
+
+
 def recover(page, box, divider, cap):
     bands = band_words(page,box)
+    mixed = mixed_records(page,box,cap,bands)
+    if mixed:
+        return mixed
+    if bands and all(VALUE.fullmatch(w["text"]) for w in bands[-1]):
+        numeric = numeric_grid(page,box,cap,bands)
+        if numeric:
+            return numeric
     head = [r for r in bands if middle_y(r[0])<divider]
     body = [r for r in bands if middle_y(r[0])>=divider]
     if not 1 <= len(head) <= 3:

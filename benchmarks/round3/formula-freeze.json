@@ -1,0 +1,20 @@
+{
+  "frozen_at": "2026-12-01T09:10:47.927596+00:00",
+  "registration": "supplement after numeric/text baseline was measured and before examining equation block outputs; report independently of the primary gate",
+  "doc": "a",
+  "physical_page": 6,
+  "equation": "(22)",
+  "source_pdf_sha256": "6631a1719122a89b3941d851a55ecf38c55971c36b30ae9c0cec617124056adf",
+  "render_px": [
+    891,
+    1260
+  ],
+  "required_source_pixels": [
+    180,
+    801,
+    425,
+    825
+  ],
+  "formula": "Two-branch cases: O(|C|) if alpha < 1; O(|C|^(1/alpha)) if alpha > 1.",
+  "criterion": "For automatic pass require a structured piecewise result exposing both branches, both correct inequalities and exponent-to-base attachment. For review-only require an explicit visual-review flag at (22) with a source rectangle covering the interior source points [180,801] and [425,825] (within 4 portrait pixels). If neither, report missing geometric or semantic structure. Full-page preview or flat words do not satisfy the structural check."
+}

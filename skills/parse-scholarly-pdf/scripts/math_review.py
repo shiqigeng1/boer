@@ -110,6 +110,46 @@ def fractions_for(blocks, anchor, rules):
     return found, related
 
 
+def case_display(blocks, anchor):
+    """Locate aligned conditions, a left-hand equality and their shared equation number."""
+    label = next((w for line in anchor["lines"] for w in reversed(line["words"])
+                  if NUMBER.fullmatch(w["text"])), None)
+    if not label:
+        return [], []
+    nx, nt, nr, nb = label["bbox"]
+    h, ny = max(3., nb-nt), (nt+nb)/2
+    nearby = [b for b in blocks if b["column"] == anchor["column"] and b.get("lines")
+              and b["bbox"][1] < ny+3*h and b["bbox"][3] > ny-3*h]
+    words = [(b, w) for b in nearby for line in b["lines"] for w in line["words"]]
+    markers = [(b, w) for b,w in words
+               if w["text"].lower().strip(",:，：") in {"if","when","otherwise","若","当","其他"}
+               and w["bbox"][2] < nx and abs((w["bbox"][1]+w["bbox"][3])/2-ny) <= 2.3*h]
+    for _, seed in markers:
+        cx = seed["bbox"][0]
+        rows = sorted(((b,w) for b,w in markers if abs(w["bbox"][0]-cx) < .8*h),
+                      key=lambda pair: pair[1]["bbox"][1])
+        centers = [(w["bbox"][1]+w["bbox"][3])/2 for _,w in rows]
+        if (len(centers) < 2 or not centers[0]-.55*h <= ny <= centers[-1]+.55*h
+                or not all(.55*h <= b-a <= 2.15*h for a,b in zip(centers, centers[1:]))):
+            continue
+        # Require an actual left-hand mathematical equality between the rows.
+        # Ordinary prose containing multiple "if" lines cannot supply a display.
+        lefts = [b["bbox"][0] for b,w in words if w["text"].endswith("=")
+                 and b["kind"] == "equation" and len(b["text"]) <= 75
+                 and not re.search(r"[A-Za-z]{5,}", b["text"])
+                 and w["bbox"][2] <= cx-h and abs((w["bbox"][1]+w["bbox"][3])/2-ny) <= .65*h]
+        if not lefts:
+            continue
+        top, bottom = rows[0][1]["bbox"][1]-.95*h, rows[-1][1]["bbox"][3]+.45*h
+        parts = [b for b in nearby if b["kind"] in {"equation", "paragraph", "heading_candidate"}
+                 and b["bbox"][0] >= min(lefts)-.45*h and b["bbox"][2] <= nr+.4*h
+                 and b["bbox"][1] >= top and b["bbox"][3] <= bottom and len(b["text"]) <= 120]
+        if anchor in parts and all(b in parts for b,_ in rows):
+            evidence = [{"text": w["text"], "bbox": w["bbox"], "block_id": b["id"]} for b,w in rows]
+            return parts, evidence
+    return [], []
+
+
 def flag_display_math(blocks, equation_rules=()):
     displays = [b for b in blocks if b["kind"] == "equation" and b.get("lines")]
     bodies = {b["id"]: body_box(b) for b in displays}
@@ -126,9 +166,10 @@ def flag_display_math(blocks, equation_rules=()):
                 and abs(a[1]+a[3]-bodies[b["id"]][1]-bodies[b["id"]][3]) < 1.7*h]
         main = [*left, anchor]
         fractions, side_blocks = fractions_for(blocks, anchor, equation_rules)
+        cases, condition_markers = case_display(blocks, anchor)
         operators = [w["bbox"] for b in main for line in b["lines"] for w in line["words"]
                      if LARGE_OPERATOR.search(w["text"])]
-        if not operators and not fractions:
+        if not operators and not fractions and not cases:
             continue
         pieces = []
         for part in displays:
@@ -145,16 +186,20 @@ def flag_display_math(blocks, equation_rules=()):
             s.get("source") != "pdftohtml-xml-font-run" and
             any(s["bbox"][0] <= op[2]+.6*h and s["bbox"][2] >= op[0]-.6*h for op in operators)
             for b in main for line in b["lines"] for s in line.get("script_components", []))
-        if not pieces and not (has_displaced or left or fractions):
+        if not pieces and not (has_displaced or left or fractions or cases):
             continue
-        selected = list({b["id"]:b for b in [*main, *pieces, *side_blocks]}.values())
+        selected = list({b["id"]:b for b in [*main, *pieces, *side_blocks, *cases]}.values())
         anchor["equation_review"] = {
             "status": "needs_visual_review", "number": match.group().strip(),
-            "reason": ("positioned numerator and denominator separated by a printed rule" if fractions else
+            "reason": ("aligned case conditions beside an equality; verify each branch, operator and script in the image" if cases else
+                       "positioned numerator and denominator separated by a printed rule" if fractions else
                        "large operator with detached runs or neighboring mathematical fragments"),
             "bbox": envelope([b["bbox"] for b in selected]),
             "block_ids": [b["id"] for b in selected],
         }
+        if cases:
+            # These are source word positions, not inferred branch semantics.
+            anchor["equation_review"]["condition_markers"] = condition_markers
         if fractions:
             review = anchor["equation_review"]
             review["fractions"] = fractions

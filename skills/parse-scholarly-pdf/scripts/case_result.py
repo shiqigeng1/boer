@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import sys
 from decimal import Decimal, InvalidOperation
-from find_evidence import lookup_cells, search_form
+from find_evidence import condition_pairs, lookup_cells, search_form
 
 from parse_pdf import write_json
 
@@ -30,7 +30,7 @@ def contract(case):
     required = []
     for key in ("required_fields", "fields", "result_fields", "required_keys"):
         desc = raw.get(key, [])
-        required.extend(desc.keys() if isinstance(desc, dict) else names(desc))
+        required.extend(names(desc))
     if not required and raw and all(isinstance(v, str) for v in raw.values()):
         # Direct field-to-description maps are common. A prose specification still needs to be read.
         annotations = {"format","description","instructions","notes","type","version","path","filename","artifact"}
@@ -39,6 +39,8 @@ def contract(case):
 
 
 def names(items):
+    if isinstance(items, dict):
+        return [k for k, v in items.items() if not isinstance(v,dict) or v.get("required", True)]
     if not isinstance(items, list):
         return []
     out = []
@@ -69,11 +71,19 @@ def shape(data, schema, path="$"):
         props = schema.get("properties", {})
         if missing:
             raise ValueError(f"{path} missing {sorted(missing)}")
-        if schema.get("additionalProperties") is False and set(data)-props.keys():
-            raise ValueError(f"{path} has fields outside the schema: {sorted(set(data)-props.keys())}")
+        patterns = schema.get("patternProperties",{})
+        extra = {k for k in data if k not in props and not any(re.search(p,k) for p in patterns)}
+        if schema.get("additionalProperties") is False and extra:
+            raise ValueError(f"{path} has fields outside the schema: {sorted(extra)}")
         for key in data.keys() & props.keys():
             shape(data[key], props[key], path+"."+key)
+        for pattern, child_schema in patterns.items():
+            for key in data:
+                if re.search(pattern,key):
+                    shape(data[key],child_schema,path+"."+key)
     if isinstance(data,list):
+        if len(data)<schema.get("minItems",0) or len(data)>schema.get("maxItems",len(data)):
+            raise ValueError(f"{path} has an invalid number of items")
         for i,item in enumerate(data):
             shape(item, schema.get("items",{}), f"{path}[{i}]")
 
@@ -81,7 +91,20 @@ def shape(data, schema, path="$"):
 def audit_citations(indexes, quotes):
     valid = set()
     wanted = {}
-    for item in quotes:
+    pending = []
+    spans = []
+    locations = {}
+    for entry in quotes:
+        if isinstance(entry,dict) and "parts" in entry:
+            parts = entry["parts"]
+            if not isinstance(parts,list) or not parts or any(not isinstance(p,dict) for p in parts):
+                raise ValueError("passage needs an array of literal source parts")
+            for part in parts:
+                pending.append({**part,"document_id":entry.get("document_id",part.get("document_id"))})
+            spans.append(parts)
+        else:
+            pending.append(entry)
+    for item in pending:
         if not (isinstance(item, dict) and isinstance(item.get("block"), str)
                 and isinstance(item.get("quote"), str) and item["quote"].strip()):
             raise ValueError("each quotation needs a block and a nonempty literal quote")
@@ -89,15 +112,36 @@ def audit_citations(indexes, quotes):
     canon = lambda s: " ".join(s.split())
     for index in indexes:
         doc = load(index)
+        body_order = 0
         for p in doc["pages"]:
             for b in load(index.parent / p["path"])["blocks"]:
+                if b["kind"] not in {"running_header","running_footer","page_number","footnote"}:
+                    body_order += 1
                 if b["id"] in valid:
                     raise ValueError(f"repeated document/block identifier: {b['id']}")
                 valid.add(b["id"])
+                if b["id"] in wanted:
+                    locations[b["id"]] = (doc["document_id"],p["page"],body_order,len(b.get("lines",[])))
                 for item in wanted.get(b["id"], []):
+                    if item.get("document_id") is not None and item["document_id"]!=doc["document_id"]:
+                        raise ValueError(f"wrong document for {b['id']}")
                     if item.get("physical_page", p["page"]) != p["page"]:
                         raise ValueError(f"wrong physical page for {b['id']}")
-                    if "row" in item or "col" in item:
+                    if "line_first" in item or "line_last" in item:
+                        first,last = item.get("line_first"),item.get("line_last")
+                        lines = b.get("lines",[])
+                        if not (type(first) is int and type(last) is int and 1<=first<=last<=len(lines)):
+                            raise ValueError(f"invalid line range at {b['id']}")
+                        span = lines[first-1:last]
+                        if canon(item["quote"])!=canon("\n".join(l["text"] for l in span)):
+                            raise ValueError(f"quote differs from cited lines at {b['id']}")
+                        boxes=[l["bbox"] for l in span]
+                        box=[min(v[0] for v in boxes),min(v[1] for v in boxes),
+                             max(v[2] for v in boxes),max(v[3] for v in boxes)]
+                        if "bbox" in item and item["bbox"] != box:
+                            raise ValueError(f"wrong line coordinates for {b['id']}")
+                        continue
+                    elif "row" in item or "col" in item:
                         cells = b.get("cells", []) or [c for row in b.get("unruled_rows_candidate", []) for c in row]
                         passages = [c.get("text") or "" for c in cells
                                     if (c["row"], c["col"]) == (item.get("row"), item.get("col"))]
@@ -107,7 +151,27 @@ def audit_citations(indexes, quotes):
                         raise ValueError(f"quoted text absent at the supplied location: {b['id']}")
     if wanted.keys() - valid:
         raise ValueError(f"unresolved quotation blocks: {sorted(wanted.keys() - valid)}")
+    for span in spans:
+        for left,right in zip(span,span[1:]):
+            ldoc,lp,lo,nlines=locations[left["block"]]
+            rdoc,rp,ro,_=locations[right["block"]]
+            if not (ldoc==rdoc and rp in (lp,lp+1) and ro==lo+1 and
+                    left.get("line_last")==nlines and right.get("line_first")==1):
+                raise ValueError("passage parts do not follow adjacent original body lines")
     return valid
+
+
+def embedded_passages(value):
+    """Check verbatim evidence packets in the final answer even if a sidecar is supplied."""
+    if isinstance(value,dict):
+        if value.get("kind")=="passage" and "check_join_on_page_image" in value and "parts" in value:
+            yield value
+        else:
+            for child in value.values():
+                yield from embedded_passages(child)
+    elif isinstance(value,list):
+        for child in value:
+            yield from embedded_passages(child)
 
 
 def verify_table_fields(draft, indexes, claims):
@@ -136,7 +200,11 @@ def verify_table_fields(draft, indexes, claims):
                 actual = actual[key]
             else:
                 raise ValueError(f"{ptr} absent in draft")
-        matches = list(lookup_cells(tables,search_form(item["row"]),[search_form(s) for s in columns],item["table"]))
+        where = item.get("where",[])
+        if not isinstance(where,list):
+            raise ValueError("claim where must be an array of column=value strings")
+        matches = list(lookup_cells(tables,search_form(item["row"]),[search_form(s) for s in columns],
+                                    item["table"],condition_pairs(where)))
         if len(matches)!=1:
             raise ValueError(f"{ptr}: {len(matches)} matching cells; specify the table block and full header path")
         cell = matches[0]["cell"]
@@ -171,7 +239,15 @@ def main():
     schema, required = contract(case)
     required = sorted(set(["case_id", *required]))
     if args.action == "inspect":
+        # Keep the actual request visible, including variant case-specific keys.
+        task = {}
+        for k,v in case.items():
+            if k not in {"case_id","output_contract"}:
+                encoded = json.dumps(v,ensure_ascii=False)
+                task[k] = v if len(encoded)<=6000 else {"preview":encoded[:6000],
+                          "total_characters":len(encoded),"source":"read the full field in --case"}
         print(json.dumps({"case_id": case_id, "case_keys": list(case), "required_fields_detected": required,
+                          "case_fields": task,
                           "output_contract_as_received": case.get("output_contract"),
                           "files_beside_case": sorted(str(p.relative_to(args.case.parent)) for p in
                              args.case.parent.rglob("*") if p.is_file())}, ensure_ascii=False, indent=2))
@@ -204,12 +280,11 @@ def main():
     missing = set(required)-draft.keys()
     if missing:
         raise ValueError(f"missing output_contract fields: {sorted(missing)}")
-    shape(draft,schema)
     if schema:
         try:
             import jsonschema
         except ImportError:
-            pass
+            shape(draft,schema)
         else:
             jsonschema.validate(draft,schema)
     if (args.quotes or args.claims) and not args.document:
@@ -217,11 +292,19 @@ def main():
     if args.claims:
         verify_table_fields(draft, args.document, load(args.claims))
     if args.document:
-        quotes = load(args.quotes) if args.quotes else []
+        quotes = []
+        if args.quotes:
+            raw = args.quotes.read_text(encoding="utf-8-sig")
+            try:
+                quotes = json.loads(raw)
+            except json.JSONDecodeError:
+                quotes = [json.loads(s) for s in raw.splitlines() if s.strip()]
+            if isinstance(quotes,dict):
+                quotes = [quotes]
         if not isinstance(quotes, list):
             raise ValueError("--quotes must contain a JSON array")
         cited = set(re.findall(r"[A-Za-z0-9_-]+:p\d{4,}:b\d{4,}", json.dumps(draft,ensure_ascii=False)))
-        dangling = cited - audit_citations(args.document, quotes)
+        dangling = cited - audit_citations(args.document, [*quotes, *embedded_passages(draft)])
         if dangling:
             raise ValueError(f"unresolved block ids: {sorted(dangling)}")
     write_json(args.result,draft)

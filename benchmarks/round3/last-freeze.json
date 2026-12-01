@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-01T09:30:52.481805+00:00",
+  "sha256": {
+    "last-gold.json": "031d3dbd04ad333d5f17344e98e38227c36849bebc63419dff4e52c7622542c1",
+    "paper-d.pdf": "bce8ef24a1ccd970cdf741c37872c0941d879ea0c0b8f30c05efb2b4c346dd28",
+    "d7.png": "ea336a38ba426a3010536f3fa9301bbcc350996a28fafe44ce11327f6b453206"
+  },
+  "skill_sha256": {
+    "examples/make_sample.py": "8dafe7d93af410dd213103caa27d2479dd06816f764024df879c02a9bf357a93",
+    "GITHUB_URL.txt": "c2682cdc959d47f5b9b9cf6505d1dcd9f4a8dcb9e8d3fd20149e4d9b386cdb13",
+    "scripts/case_result.py": "697cbfd3e4858b77c308da0cf1aa35c3b94e0a0f89c96cdc625b7840fd480855",
+    "scripts/document_structure.py": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039",
+    "scripts/find_evidence.py": "f03ca72fed7cd64b96b8704fca6aeb06cadb46990cd592ebc55555a896370618",
+    "scripts/horizontal_tables.py": "b7777c88155f0d0eedd38de3078fb2cfad1d88357b121b002ab1468c6ed9d010",
+    "scripts/layout.py": "f146c7d3b8db61a7e9addc2b06e28d980d2c37e8dc9ee89b1c825dd9895c6ae8",
+    "scripts/math_review.py": "d85975c49c124decfca2359344757e4e6ad85e4fee3f233ca522eda03483d1b7",
+    "scripts/parse_pdf.py": "b88435732f78f914fea7408f520bc3412ddc56344606710edac97d815c5e33fc",
+    "scripts/pdf_elements.py": "fcb304db929484a78273a3c00e6c33c201ad95b82c8c7424b7b80d8c32bdbdae",
+    "scripts/poppler_fonts.py": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5",
+    "scripts/reading_view.py": "56c2aed0e3f144c3380071134389aa23ac2df0b95011109bcfec36d9105537e8",
+    "scripts/region.py": "ae488171e5000e0b547ed86388c619e9824c7650c3d7d95c1946ea2d1673abad",
+    "scripts/region_grid.py": "4bbc33c0680fdd709c2fadfdabf146489c10234001b19f924aa5fdac9208a116",
+    "scripts/ruled_grid.py": "a8a5d5dbfb6da3511be992f4f75ae77e5035d7ab82fdc6337c6507be3d2c2860",
+    "scripts/scan_quality.py": "28ad64898400cf84f4ffb72b23a8898be51ab3e4f883a59029b23216df75d764",
+    "scripts/table_series.py": "495cf9922cbde0aab02ce6fa460087d3d7c56222069a652430da434149e4c001",
+    "SKILL.md": "ef159538544432d601964456cb12a14a58004d31ae901b13798131300b30df08"
+  }
+}

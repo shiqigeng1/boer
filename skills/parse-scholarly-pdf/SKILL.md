@@ -20,7 +20,7 @@ python3 -B "$S/scripts/case_result.py" inspect --case /input/case.json
 python3 -B "$S/scripts/case_result.py" start --case /input/case.json --result "$O/result.json"
 ```
 
-`inspect` 原样显示输出约定和附件列表。各案例字段可以不同。将任务要求的文件、物理页、项目逐项记入工作区。缺附件、需密码、原文未报告、两处相互矛盾、可见但无法辨认是不同情形，应分别记原因。已有结果可继续完善。每案例有 900 秒、64 次模型请求，每响应含推理共 16384 tokens。长文先解析任务涉及页段，及时保留已完成部分，为原页校对和交付留出时间。
+`inspect` 显示案例的原始问题、输出约定和附件列表。将实际要回答的问题逐条对应到输出字段，记下要求使用的文档、语言、物理页和单位。若要求翻译或解释，把逐字引文和自己的译文、解释分开写。缺附件、需密码、原文未报告、两处相互矛盾、可见但无法辨认应分别记原因。已有结果可继续完善。每案例有 900 秒、64 次模型请求，每响应含推理共 16384 tokens。长文先解析所问页段，为原页校对和交付留出时间。
 
 ## 提取原文
 
@@ -32,7 +32,7 @@ python3 -B "$S/scripts/parse_pdf.py" "$PDF" --id paper --out "$O/evidence/paper"
 
 - `document.json` 记录输入名、SHA-256、总页数、请求/完成页、工具、状态、异常、页文件和实际预览路径。用它逐页读取，避免把整本文献塞进上下文。
 - `pages/pNNNN.json` 中 `blocks` 即候选阅读顺序。每个块有 `id`、`kind`、`text`、`bbox`、栏和区域。文字块保留原行、词及词框。坐标为显示方向 CropBox 左上原点的 PDF 点（72 点/英寸），顺序为左、上、右、下。字号、基线、表格提取器矩阵、OCR 置信度在可取得时保留。块 ID 在同一份解析结果中可直接回查。
-- `document.md` 是可编辑转录，按页组织正文，脚注在所属页末。重复页眉、页脚及页码保存在 `structure.json` 中，便于恢复出版信息。逐页 PNG 来自 Poppler 对输入 PDF 的实际渲染。`--preview all` 可渲染所选全部页。
+- 先打开 `reading-guide.md`，从各页的章节、题注、编号公式、脚注或待核项跳到原文块和页面图。`document.md` 是可编辑转录，按页组织正文，恢复的表格嵌在原页位置，脚注在所属页末。重复页眉、页脚及页码保存在 `structure.json`。逐页 PNG 来自 Poppler 对输入 PDF 的实际渲染。`--preview all` 可渲染所选全部页。
 - `structure.json` 的 `sections` 给出标题、层级、父节点与原页框；`pages[].reading_order` 给出块序。`continuations` 给出可能跨页续接的两行原文及两端坐标。当前自动提示适用于可由英文大小写判断的续句；断词、中文或含公式的续接，应结合原图两侧分别核实并引用。
 - `pages/pNNNN.json` 的 `word_audit` 按“原始词形 + 坐标 + 出现次数”检查选定文字层进入正文块、页边块、表格原始行后的保留情况。有 `missing` 时逐项按框补核。字体映射失败、图片中未被 OCR 发现的字和次序错误都需原图或独立文本才能发现。
 
@@ -46,9 +46,15 @@ python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" "$TER
 python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" --row "$ROW_LABEL" --column "$COL_LABEL"
 # 表中 Dev 和 Test 若都有 F1，依次给外层、内层列名。TABLE 为表号或逻辑表 ID。
 python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" --table "$TABLE" --row "$ROW_LABEL" --column "Test" --column "F1"
+# 若行名也重复，加上同一行中实际印出的实验条件。多层条件列写成“外层>内层”。
+python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" --table "$TABLE" --row "$ROW_LABEL" --column "$COL_LABEL" --where "$CONDITION_COL=$CONDITION_VALUE"
+# 问题涉及多篇文献或原句跨区块时，查找相邻行并保留各自原文。另一篇须采用不同的文档 ID。
+python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" "$TERM" --also "$O/evidence/other/document.json" --passages --limit 3 > "$W/candidates.jsonl"
 ```
 
 多个检索词须在同一格或同一块相邻至多三行内出现。检索允许行末断词和连字归一化，返回引文保留原始文字与换行。词表、题注和正文分别查找；外文缩写、同义词、中文词组也要尝试。查询无命中时，检查原文页及缺字记录。回答数值时同时核对其行标题、列标题、单位、分母及表注；原文报道相关性、范围或不确定性时，结论要保留相同限定。任务若要求全文，按完整的页清单审读；检索用于查找证据，不能证明全文覆盖。
+
+`--passages` 将窗口扩大至最多十二个相邻正文行，同一文档内可跨块、跨连续物理页。读取返回的 `parts`，在每一端的原页图上确认句序，再把实际支持回答的记录逐行写入 `$W/selected.jsonl`。每篇先独立形成“结论、限定条件、原文”三项，再按问题比较。两个文档中相同的术语或数字不能作为合并证据的理由。`--where` 可重复传入；空条件格只有在原表有明确纵向跨度时才归属同一值。多行仍匹配时保留候选并回表核对。
 
 ### 校对阅读顺序和结构
 
@@ -63,13 +69,15 @@ python3 -B "$S/scripts/find_evidence.py" "$O/evidence/paper/document.json" --tab
 
 ### 扫描页和局部复核
 
-遇到一页并列多张表，先检查 `tables/index.json` 中的 `parts[].bbox` 和所属题注。用 `region.py INDEX TABLE_ID --table-page N --pdf SOURCE --png table.png` 裁出该页整张表。只有横线的成绩表通过上下边线、重复数值列和多层表头重建；有横线表头、行标签换行的表则用各字段起点续接同一条记录。“–”、空白和数值 0 分别保留，未报告数值的格子不能参与平均。
+遇到一页并列多张表，先检查 `tables/index.json` 中的 `parts[].bbox` 和所属题注。用 `region.py INDEX TABLE_ID --table-page N --pdf SOURCE --png table.png` 裁出该页整张表。只有横线的成绩表通过上下边线、重复数值列和多层表头重建；有横线表头、行标签换行的表则用各字段起点续接同一条记录。若框线把多条记录圈在同一大格中，通过页内词框核对恢复的细分行列。遇到星号、短横线、空白或零，查看 `parts[].marker_notes` 及原页表注，随值一起交付逐字符号、释义与位置；未报告的值不能参与平均。
 
 自动表格缺失时，先打开真实的页面 PNG，与 PDF 物理页对应。对可目视划界的矩形子表，可按其实际横纵边界提取，包括表头与行名。像素换算成 PDF 点时分别乘以 `size_pt[0]/pixels[0]` 和 `size_pt[1]/pixels[1]`。把从左至右的列边界填入 XS，从上至下的行边界填入 YS，两个列表均包含外边缘、用逗号分隔。在工作区执行：
 
 ```sh
 python3 -B "$S/scripts/region_grid.py" "$O/evidence/paper/document.json" --page "$N" --xs "$XS" --ys "$YS" --out "$W/review-grid.json"
 ```
+
+若表体每个记录恰好占一个印刷行，可在原页只圈定不含表头和表注的表体，再数出列数（含行名），运行 `region_grid.py INDEX --page N --box 左,上,右,下 --columns 列数 --out body-grid.json`。程序按共享的栏间空白和基线提出切分。对着原页核对首行、末行、空格与各列标题，把确认的标题与表体分别引用。出现多种可行切法时工具会要求明确边界；有换行、合并格的区域请用上一条命令或分区核查。
 
 结果记录操作者指定的边界、逐格原词与原始块。检查 `check_boundary` 和空白格，回图修正穿字的边界。合并格或斜线表头可选取可确定的子区域分次处理；在最终结果注明哪些归属经过看图校订。若为图片型表，先对该页执行 OCR。
 
@@ -82,7 +90,9 @@ python3 -B "$S/scripts/parse_pdf.py" "$PDF" --id paper-review --pages "$N" --ocr
 python3 -B "$S/scripts/region.py" "$O/evidence/paper/document.json" "$BLOCK" --pdf "$PDF" --png "$W/region.png" --dpi 240
 ```
 
-在查看器中打开 PNG。若需要局部 OCR，可运行 `tesseract "$W/region.png" stdout -l eng --psm 6 tsv`（用所需已安装语言）。记录识别方式和不确定字词。单页倾斜或旋转时先核对真实预览，可在工作区旋转/纠偏后重读；把新增坐标换回原页。出版商页码、PDF 页索引与裁图像素不可混用。
+在查看器中打开 PNG。若页面提示 `hidden_text_layer_verify_against_scan`，表示扫描图后存在不可见文字层，姓名或小数可能看似完整却读错。`--ocr auto` 会独立重读本次选定范围内前两张此类页并在 `alternate_visual_ocr_lines` 保存字词和原页框。对其余关键页使用 `--ocr-pages`；强制重读时旧层保存在 `alternate_native_lines`。有冲突逐字看原图，记录两种读法；证据不足的字仍标记待核。
+
+安装 Pillow 9.1+ 后，低置信或明显倾斜的页会在时间预算内试一次增强，并把采纳结果的坐标映回原页。`ocr.quality_check` 记录角度、哪次读取被采用以及重试问题。无 Pillow 时仍使用第一次 Tesseract 结果。小区域可运行 `tesseract "$W/region.png" stdout -l eng --psm 6 tsv`（替换语言），对照真实预览保留识别方式和不确定字词。
 
 ## 交付并核验
 
@@ -96,7 +106,15 @@ python3 -B "$S/scripts/case_result.py" publish --case /input/case.json --draft "
 
 当答案直接采用表中印出的数值，可为 `publish` 增加 `--claims "$W/claims.json"`。示意结构为 `[{"field":"/answers/score","table":"表的实际块ID","row":"实际行名","columns":["外层列名","内层列名"],"physical_page":1}]`。替换每个示意值。工具从草稿指定字段取值，通过完整表头路径查到唯一单元格再比对，答错数、引错页、命中多格均拒绝发布。单位换算或由多格计算的答案需另附运算过程与原始值。对于分式、大型求和及上下限，优先查看 `equation_review`，`region.py` 读取该编号时采用包含相关块的完整框。将确认的原文、结构和仍需核查的符号分别交付。
 
-逐字引文可将检索出的 `block`、`physical_page`、`quote` 整理成 JSON 数组，在发布时加 `--quotes "$W/quotes.json"`。页内原始表格可加 `row`、`col` 与表格块 ID 校验具体格；跨页逻辑表引用对应的原始块和片段。程序逐项检查物理页与原文字面，保留符号大小写，只折叠空白。引文错页、错格或与文字不符时原有检查点会保留。对扫描校订、译文和推论，请另列原始转录、图上校订与解释。
+若字段依赖多项条件，在同一条 claim 加 `"where":["条件列=原值","另一列=原值"]`。逐字引文可将检索出的 `block`、`physical_page`、`quote` 整理成 JSON 数组，或直接使用选中的 passage 原始 JSONL。多个文档示例：
+
+```sh
+python3 -B "$S/scripts/case_result.py" publish --case /input/case.json --draft "$W/answer.json" --document "$O/evidence/paper/document.json" --document "$O/evidence/other/document.json" --quotes "$W/selected.jsonl" --result "$O/result.json"
+```
+
+页内原始表格可加 `row`、`col` 与表格块 ID 校验具体格；跨页逻辑表引用对应的原始块和片段。程序逐项检查页和原文字面，保留符号大小写，只折叠空白。有行范围的引文还核对源行、坐标及片段次序。引文错页、错格或与文字不符时原有检查点会保留。科学解释与翻译仍需由执行案例的 Agent 核对。
+
+编号分段式若识别到对齐的条件词，`equation_review.condition_markers` 保存其原文和所在块。用 `region.py` 按公式编号所在的块 ID 打开整式，对照每行左侧表达式、右侧条件、上下标及端点开闭。共享框能确定回看范围，精确转写仍须核对每一行。
 
 交付前对照每个所问字段检查覆盖；看所引页及关键裁图，复核易串栏、易错单位、合并格和上下标。确认每条文件路径可打开，最终结果位于 `/app/output/result.json`。遇到加密、损坏、工具缺失、超时或剩余页未处理，保留已完成的证据，写明具体页、错误和人工接管位置。不得把 OCR 空输出解释成作者未报告。相同文件与参数可在同一目录重跑；结果以当前索引所列页为准。
 
@@ -105,6 +123,8 @@ python3 -B "$S/scripts/case_result.py" publish --case /input/case.json --draft "
 主流程使用 Python 3.9+ 标准库和 Poppler 的 `pdfinfo`、`pdftotext`、`pdftoppm`。可选 `pdftocairo` 提供带题注的矢量表格网格回退。Tesseract 5 和对应语言模型用于扫描页；无 OCR 时文字层仍可用。可选 `pdfplumber>=0.10,<0.12` 用于表格及字形几何，也支持已安装的 PyMuPDF 1.23+。几何库缺失时仍输出词框和版面次序。手写、竖排、严重透印、无框线多层表头和复杂公式需要查看裁图后校对。
 
 在仅有 Poppler 的环境中，若能调用 `pdftohtml`，可用其 XML 字体信息辅助识别同字号的粗体标题。只有页尺寸、文字和行框同时匹配才采纳。每页的 `observations` 会记录实际匹配数。不匹配的行继续使用原始词框与版面分析。
+
+图中密集网格可能被几何引擎当成表格。至少三行三列且只有零或一个含文字格的候选保存为 `pages/*.json` 中的 `sparse_vector_grids`，保留单元格和坐标供核查，题注可继续匹配有印刷数据的表。若索引所关联的区域仍与原图不符，用 `python3 -B -S "$S/scripts/parse_pdf.py" "$PDF" --id paper-alt --pages "$N" --ocr off --out "$W/alternate" --preview all` 对电子页独立重读，比较表头和实际数据行，再选用有图像证据支持的一份。
 
 在自管 Debian/Ubuntu 环境可从发行版安装 `poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-chi-sim`；按语言选包。Python 几何增强可用 `python3 -m pip install 'pdfplumber>=0.10,<0.12'`。示例生成器另用开源 ReportLab 4.x，可用 `python3 -m pip install 'reportlab>=4,<5'`。评测时先探测镜像已有工具，使用可用分支；运行无需外部 API 或在线模型。
 

@@ -1,0 +1,139 @@
+{
+  "previous": [
+    {
+      "page": 1,
+      "source_dpi": "original 600 dpi image",
+      "camera_tilt": 0,
+      "reference_chars": 382,
+      "edits": 0,
+      "inspected_words": 75,
+      "elapsed_s": 2.89,
+      "selection": "original"
+    },
+    {
+      "page": 6,
+      "source_dpi": "original 600 dpi image",
+      "camera_tilt": 0,
+      "reference_chars": 470,
+      "edits": 0,
+      "inspected_words": 94,
+      "elapsed_s": 3.12,
+      "selection": "original"
+    },
+    {
+      "page": 1,
+      "source_dpi": 110,
+      "camera_tilt": 0,
+      "reference_chars": 382,
+      "edits": 0,
+      "inspected_words": 75,
+      "elapsed_s": 2.86,
+      "selection": "original"
+    },
+    {
+      "page": 6,
+      "source_dpi": 110,
+      "camera_tilt": 0,
+      "reference_chars": 470,
+      "edits": 0,
+      "inspected_words": 94,
+      "elapsed_s": 2.92,
+      "selection": "original"
+    },
+    {
+      "page": 1,
+      "source_dpi": 110,
+      "camera_tilt": 6.5,
+      "reference_chars": 382,
+      "edits": 382,
+      "inspected_words": 0,
+      "elapsed_s": 2.34,
+      "selection": "original"
+    },
+    {
+      "page": 6,
+      "source_dpi": 110,
+      "camera_tilt": -6.5,
+      "reference_chars": 470,
+      "edits": 143,
+      "inspected_words": 74,
+      "elapsed_s": 2.53,
+      "selection": "original"
+    }
+  ],
+  "candidate": [
+    {
+      "page": 1,
+      "source_dpi": "original 600 dpi image",
+      "camera_tilt": 0,
+      "reference_chars": 382,
+      "edits": 0,
+      "inspected_words": 75,
+      "elapsed_s": 2.72,
+      "selection": "original"
+    },
+    {
+      "page": 6,
+      "source_dpi": "original 600 dpi image",
+      "camera_tilt": 0,
+      "reference_chars": 470,
+      "edits": 0,
+      "inspected_words": 94,
+      "elapsed_s": 2.94,
+      "selection": "original"
+    },
+    {
+      "page": 1,
+      "source_dpi": 110,
+      "camera_tilt": 0,
+      "reference_chars": 382,
+      "edits": 0,
+      "inspected_words": 75,
+      "elapsed_s": 2.38,
+      "selection": "original"
+    },
+    {
+      "page": 6,
+      "source_dpi": 110,
+      "camera_tilt": 0,
+      "reference_chars": 470,
+      "edits": 0,
+      "inspected_words": 94,
+      "elapsed_s": 2.53,
+      "selection": "original"
+    },
+    {
+      "page": 1,
+      "source_dpi": 110,
+      "camera_tilt": 6.5,
+      "reference_chars": 382,
+      "edits": 0,
+      "inspected_words": 75,
+      "elapsed_s": 3.02,
+      "selection": "deskew_contrast"
+    },
+    {
+      "page": 6,
+      "source_dpi": 110,
+      "camera_tilt": -6.5,
+      "reference_chars": 470,
+      "edits": 6,
+      "inspected_words": 94,
+      "elapsed_s": 3.44,
+      "selection": "deskew_contrast"
+    }
+  ],
+  "source_sha256": "bc98cc36e172a76db65988d813510c1fe34b7ba2ea15ccefa2ef413cd6499ba2",
+  "criterion": "Character edit distance on two visually located paragraphs, NFKC/casefold/alphanumeric.",
+  "scope": "Original 600 dpi archive, simulated upright 110 dpi rescans, simulated 110 dpi rescan at +/-6.5 degrees. English.",
+  "candidate_scan_quality_sha256": "5454b1c2b4c9fdb62e0496008d89d2fbdfd49aa7a28e185c8974924a367773f5",
+  "auto_hidden_layer": {
+    "page": 1,
+    "issues": [
+      "hidden_text_layer_verify_against_scan"
+    ],
+    "native_author": "By EDWIN HUBBLB",
+    "reread_author": "By Epwin HuBBLE",
+    "visual_author": "By Edwin Hubble"
+  }
+}

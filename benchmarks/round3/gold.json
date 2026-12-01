@@ -1,0 +1,23 @@
+{
+  "scheme":"Pre-registered local independent verification, no official case or score.",
+  "sources":{"a":"https://aclanthology.org/D14-1162.pdf","b":"https://jmlr.org/papers/volume12/pedregosa11a/pedregosa11a.pdf"},
+  "pages":{"a":[6],"b":[3,4]},
+  "queries":[
+    {"doc":"a","table":"2","page":6,"row":"GloVe","selectors":{"Dim.":"300","Size":"6B"},"column":"Tot.","expect":"71.7"},
+    {"doc":"a","table":"2","page":6,"row":"GloVe","selectors":{"Dim.":"300","Size":"42B"},"column":"Tot.","expect":"75.0"},
+    {"doc":"a","table":"2","page":6,"row":"HPCA","column":"Syn.","expect":"16.4"},
+    {"doc":"b","table":"1","page":4,"row":"k-Nearest Neighbors","column":"pymvpa","expect":"0.56"},
+    {"doc":"b","table":"1","page":4,"row":"k-Means (9 clusters)","column":"pybrain","expect":"⋆"},
+    {"doc":"b","table":"1","page":4,"row":"Elastic Net","column":"pybrain","expect":"-"}
+  ],
+  "question":"Report the six printed cells with table, row, column, physical page and positioned evidence. For Pedregosa's experiment report dataset, instances, attributes, measurement unit, the meaning of each distinct nonnumeric code and whether either can be zero. Preserve ambiguity when multiple GloVe rows share the same model name.",
+  "context":[
+    {"page":4,"key":"benchmark","pattern":"Madelon data set.*?4400 instances and 500 attributes"},
+    {"page":4,"key":"unit","pattern":"Time in seconds on the Madelon"},
+    {"page":4,"key":"star_note","pattern":"[⋆★∗*]\\s*:\\s*Does not converge within 1 hour"},
+    {"page":4,"key":"dash_note","pattern":"[-–]\\s*:\\s*Not implemented"}
+  ],
+  "headings":[["a",6,"4 Experiments"],["a",6,"4.1 Evaluation methods"],["b",3,"2. Project Vision"],["b",3,"4. Code Design"]],
+  "adjudication":"A cell passes only with the correct paper/table, physical page, row label, column label and printed value, each with source block and rectangle. Repeated GloVe rows also require dimensionality and corpus-size cells on the same logical row; all rows with a matching name are enumerated. Asterisk and star glyphs equivalent as markers only if the corresponding footnote is recovered. Mark automatic structural lookup, exact visual-grid rescue (operator-guided coordinates) and failure separately. Text questions require local contiguous quotes with physical block and word evidence. Both nonnumeric codes must be distinguishable. Headings must be typed and distinct. No blended pseudo-score. Gate: no confidently wrong cell; all six cells recoverable through a documented normal or visual fallback, all four contextual clues and >=3/4 headings. Keep exact counts; failure of automatic structure is not erased by visual recovery.",
+  "visual_grid_from_publisher_render":{"a":{"pixels":[891,1260],"xs":[459,533,584,637,689,734,782],"ys":[296,317,337,357,377,398,418,438,458,478,499,519,539,559,579,599,620,640,660,681,686]},"b":{"pixels":[974,1260],"xs":[164,374,454,515,575,651,704,770],"ys":[146,168,189,208,227,246,265,285,304]}}
+}

@@ -137,6 +137,11 @@ def visual_elements(geometry, number, size, lines):
             t = table_from_rectangles(rectangles, matrix, method)
             if t and any(str(v or "").strip() for row in matrix for v in row):
                 populate_table(t, lines, join_words)
+                # Chart gridlines can form a large rectangular mesh with a
+                # single legend fragment. Keep its geometry for inspection;
+                # it has insufficient printed cells to appropriate a caption.
+                if min(t["nrows"],t["ncols"])>=3 and sum(bool(c["text"].strip()) for c in t["cells"])<=1:
+                    t["kind"] = "sparse_vector_grid"
                 elements.append(t)
         for box in images:
             if min(box[2]-box[0], box[3]-box[1]) < 10 or not all(math.isfinite(x) for x in box):

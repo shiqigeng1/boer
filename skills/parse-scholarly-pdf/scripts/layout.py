@@ -97,10 +97,14 @@ def classify(line, width, height, typical, page_no):
         return "heading"
     if re.fullmatch(r"(?:references|bibliography|introduction|results(?: and discussion)?|discussion|conclusions?|materials and methods|methods|acknowledg[e]?ments?|参考文献|引言|方法|结[论果]|讨论|致谢)\s*[:：]?", text, re.I):
         return "heading"
-    if (len(text) < 125 and re.match(r"^(?:" + SECTION_NUMBER + r"[.、]?\s+[^\W\d_]|第[一二三四五六七八九十\d]+[章节])", text)
+    numbered = re.match(r"^(?:" + SECTION_NUMBER + r"[.、]?\s+(?=[^\W\d_])|第[一二三四五六七八九十\d]+[章节])", text)
+    # For a corroborated heading style, assess the title itself. Counting the
+    # section index as data penalizes titles containing a model version or year.
+    title = text[numbered.end():] if numbered and line.get("_numbered_style") and not text.startswith("第") else text
+    if (len(text) < 125 and numbered
             and (line.get("_standalone") or line_height(line) > typical * 1.07 or line.get("bold"))
             and not re.search(r"[=∫∑{}|≤≥]", text)
-            and sum(c.isalpha() for c in text) >= 2 * sum(c.isdigit() for c in text)
+            and sum(c.isalpha() for c in title) >= 2 * sum(c.isdigit() for c in title)
             and not re.search(r"[，,。；;.!?\-]$", text)):
         return "heading"
     if box[1] > .65 * height and len(line["words"]) > 1:
@@ -320,13 +324,18 @@ def _labelled_lines(lines, tables, width, height, typical, page_no):
             line["words"] = marker["words"] + line["words"]
             line["text"] = number + " " + line["text"]
             line["bbox"] = union([marker, line])
+            if start_section:
+                line["_numbered_style"] = True
             attached.add(id(marker))
             break
     kept = [line for line in lines if id(line) not in attached]
     header_rows = _caption_header_rows(kept, typical)
     for line in kept:
         line["_standalone"] = parents[line["parent"]] == 1
+        if _type_key(line) in display_styles or line.get("font_evidence", {}).get("bold_fraction", 0) >= .82:
+            line["_numbered_style"] = True
         line["kind"] = classify(line, width, height, typical, page_no)
+        line.pop("_numbered_style", None)
         if (line["bbox"][1] > .72 * height and line_height(line) < .90 * typical
                 and re.match(r"^\d{1,2}[.)]\s+[^\W\d_]", line["text"])):
             # Some journals set note numbers on the ordinary baseline. The next
@@ -449,13 +458,21 @@ def make_blocks(lines, elements, width, height, page_no):
         visible = lambda s: "".join(s.split())
         if (any(g.get("position_hint") in ("sup_candidate", "sub_candidate") for g in glyphs) and
                 visible("".join(g["text"] for g in glyphs)) == visible(eq["text"])):
+            text = eq["text"]
+            positions = [i for i, char in enumerate(text) if not char.isspace()]
+            cursor = plain_start = 0
             marked = []
             for role, group in itertools.groupby(glyphs, key=lambda g: g.get("position_hint")):
-                token = html.escape("".join(g["text"] for g in group))
-                if role in ("sup_candidate","sub_candidate"):
+                count = sum(len(visible(g["text"])) for g in group)
+                if count and role in ("sup_candidate","sub_candidate"):
+                    # Put tags around the native characters, preserving all
+                    # word separators in neighboring prose on this same line.
+                    start, end = positions[cursor], positions[cursor+count-1]+1
                     tag = "sup" if role == "sup_candidate" else "sub"
-                    token = f"<{tag}>{token}</{tag}>"
-                marked.append(token)
+                    marked.extend([html.escape(text[plain_start:start]), f"<{tag}>{html.escape(text[start:end])}</{tag}>"])
+                    plain_start = end
+                cursor += count
+            marked.append(html.escape(text[plain_start:]))
             eq["math_markup_candidate"] = "".join(marked)
         # Superscripts emitted as independent Poppler lines still belong to
         # the neighboring expression; keep source positions and the inferred role.
