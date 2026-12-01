@@ -1,0 +1,20 @@
+{
+  "selection": "First selected new author/publisher papers matching an experimental nested-header table and a two-column technical explanation. Gold transcribed from Poppler renderings before running either Skill. Neither source was used in earlier repository benchmarks. B is the final reserved paper.",
+  "sources":{"a":"https://arxiv.org/pdf/1907.11692","b":"https://proceedings.mlr.press/v70/guo17a/guo17a.pdf"},
+  "criteria":{"table":"Require physical page, table, section (or dataset/model), parent metric and leaf metric, and correctly positioned literal printed value including markers. A blank needs the correct printed slot plus its headers and row as positive evidence. Wrong or ambiguous automated output is never silently converted to success.","text":"All four correct polarity/qualifier facts with local source quotes and physical boxes, in Chinese. Report section hierarchy and whether the quoted passage is in the left or right column as applicable.","comparison":"Count fully automatic qualified cells separately from prior operator visual boxes, context facts, arithmetic and final publication. No private contest points inferred."},
+  "a":{
+    "page":9,"table":"6","px":[954,1350],
+    "question":"For Table 6 single-model RoBERTa, extract EM and F1 for SQuAD 1.1 and 2.0 on dev and on test, explicitly identifying the split and two unreported slots. How much do the 2.0 metrics change between rows? What does the dagger mean for test XLNet, and did RoBERTa use that data? Report the date of the test snapshot and support the limitations from the caption.",
+    "xs":[121,224,278,328,391,460],"headers":{"parent_y":[103,127],"leaf_y":[128,151],"parent_x":{"SQuAD 1.1":[225,329],"SQuAD 2.0":[340,452]}},
+    "strata":[{"name":"dev","y":[155,181],"row":[222,247],"label_prefix":"Single models on dev","values":["88.9","94.6","86.5","89.4"]},{"name":"test","y":[252,276],"row":[299,319],"label_prefix":"Single models on test","values":[null,null,"86.8","89.8"]}],
+    "fields":[["SQuAD 1.1","EM"],["SQuAD 1.1","F1"],["SQuAD 2.0","EM"],["SQuAD 2.0","F1"]],
+    "row_name":"RoBERTa","caption":[113,365,468,483],"change_2_0":["0.3","0.4"],"caption_facts":["additional external training data","only the provided SQuAD data"],"test_date":"July 25, 2019"
+  },
+  "b":{
+    "pages":[5,6],"table":"1","px":[1044,1350],
+    "question":"用中文向复现实验者说明第 4.2 节的温度缩放：T 对哪些类别共享、允许的符号和拟合目标/所用数据集；为何改变置信度不会改变分类准确率？T=1 恢复什么？从表1分别给出 CIFAR-10/ResNet 110 在未校准和温度缩放下的 ECE、绝对百分点降幅；ImageNet/ResNet 152 的矩阵缩放字段印的是什么，能否据此读出零？给出章节、表注和原页定位。",
+    "section":"4.2. Extension to Multiclass Models","expected_facts":{"parameter":"single positive scalar shared across all classes","fit":"NLL on validation set","invariance":"argmax/class unchanged; accuracy unchanged","unit_temperature":"T=1 recovers original probability"},
+    "fact_regions":{"parameter":[91,1124,499,1175],"fit":[523,651,928,685],"invariance":[522,667,928,748],"unit_temperature":[521,598,928,648]},
+    "ys":[113,139],"xs":[92,206,325,414,511,578,628,722,830,924],"queries":[{"row":"CIFAR-10","model":"ResNet 110","col":3,"y":[175,191],"value":"4.6%"},{"row":"CIFAR-10","model":"ResNet 110","col":7,"y":[175,191],"value":"0.83%"},{"row":"ImageNet","model":"ResNet 152","col":9,"y":[359,375],"value":"-"}],"difference":"3.77","dash":"No numerical result; its cause is unreported here. Do not infer zero.","columns":["Dataset","Model","Uncalibrated","Hist. Binning","Isotonic","BBQ","Temp. Scaling","Vector Scaling","Matrix Scaling"],"caption":[92,481,923,527]
+  }
+}

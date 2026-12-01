@@ -9,7 +9,25 @@ from layout import join_words
 from pdf_elements import aligned_edges, populate_table, table_from_rectangles
 
 
-def segments(root):
+def visible_rule_fill(node, style):
+    """A light page background, clipping mask or invisible shape is not an ink rule."""
+    fields=dict(s.strip().split(":",1) for s in style.split(";") if ":" in s)
+    color=fields.get("fill",node.get("fill","black")).strip().lower()
+    for prop in ("fill-opacity","opacity"):
+        if re.fullmatch(r"0(?:\.0*)?%?",fields.get(prop,node.get(prop,"1")).strip()):
+            return False
+    if color in {"black","gray","grey"}:
+        return True
+    if re.fullmatch(r"#[0-9a-f]{3}(?:[0-9a-f]{3})?",color):
+        digits=color[1:]
+        if len(digits)==3:
+            digits="".join(c+c for c in digits)
+        return max(int(digits[i:i+2],16) for i in (0,2,4))<=160
+    rgb=re.fullmatch(r"rgb\(\s*(\d+(?:\.\d+)?%?)\s*,\s*(\d+(?:\.\d+)?%?)\s*,\s*(\d+(?:\.\d+)?%?)\s*\)",color)
+    return bool(rgb and all(float(v.rstrip("%")) <= (63 if v.endswith("%") else 160) for v in rgb.groups()))
+
+
+def segments(root, filled_bars=None):
     # Cairo emits page-space matrices and absolute M/L paths. Skip unsupported
     # transforms, curves, font outlines, and clipping definitions.
     number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
@@ -31,7 +49,21 @@ def segments(root):
         if tag == "path":
             style = node.get("style","")
             path = node.get("d","")
-            if not (node.get("stroke") or re.search(r"(?:^|;)stroke:(?!none)",style)):
+            if not (node.get("stroke") not in (None,"none") or re.search(r"(?:^|;)\s*stroke:(?!none)",style)):
+                # Cairo can encode a printed table rule as a narrow filled rectangle.
+                # Keep these apart from equation rules and closed-cell grid strokes.
+                if filled_bars is not None and visible_rule_fill(node,style):
+                    pts=r"\s*("+number+r")\s+("+number+r")\s*"
+                    rectangle=re.fullmatch("M"+pts+("L"+pts)*3+r"Z(?:\s*M"+pts+")?",path.strip())
+                    if rectangle:
+                        raw=list(map(float,rectangle.groups()[:8]))
+                        corners=[(a*x+c*y+e,b*x+d*y+f) for x,y in zip(raw[::2],raw[1::2])]
+                        xs,ys=zip(*corners)
+                        width,height=max(xs)-min(xs),max(ys)-min(ys)
+                        axis=all(abs(x-u)<.02 or abs(y-v)<.02 for (x,y),(u,v) in
+                                 zip(corners,corners[1:]+corners[:1]))
+                        if axis and len(set(corners))==4 and .08<=height<=2 and width>=max(20,24*height):
+                            filled_bars.append(((min(ys)+max(ys))/2,min(xs),max(xs)))
                 return
             ops = re.findall(r"[A-Za-z]", re.sub(number, "", path))
             if not set(ops).issubset("MLHVZz"):
@@ -146,14 +178,15 @@ def read_grids(pdf, page_no, size, lines, runner, timeout, *, rule_sink=None, eq
     view=list(map(float,root.get("viewBox","").split()))
     if len(view)!=4 or any(abs(a-b)>2 for a,b in zip(view,[0,0,*size])):
         return []
-    horizontal,vertical=segments(root)
+    filled_bars=[]
+    horizontal,vertical=segments(root,filled_bars)
     if equation_rules is not None:
         short = sorted({(round(y,2),round(a,2),round(b,2)) for y,a,b in horizontal
                         if 5 < b-a < size[0]*.65})
         if len(short)<=600:
             equation_rules.extend(short)
     if rule_sink is not None:
-        printable = [(round(y, 2), round(a, 2), round(b, 2)) for y,a,b in horizontal
+        printable = [(round(y, 2), round(a, 2), round(b, 2)) for y,a,b in [*horizontal,*filled_bars]
                      if b-a > size[0] * .105]
         if len(printable) <= 600:
             rule_sink.extend(sorted(set(printable)))

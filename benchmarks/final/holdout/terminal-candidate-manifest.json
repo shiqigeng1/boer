@@ -1,0 +1,102 @@
+{
+  "examples/make_sample.py": {
+    "bytes": 1992,
+    "sha256": "8dafe7d93af410dd213103caa27d2479dd06816f764024df879c02a9bf357a93"
+  },
+  "GITHUB_URL.txt": {
+    "bytes": 81,
+    "sha256": "c2682cdc959d47f5b9b9cf6505d1dcd9f4a8dcb9e8d3fd20149e4d9b386cdb13"
+  },
+  "references/layout.md": {
+    "bytes": 7631,
+    "sha256": "5b7e6f973867db877c00cabf141ff51c7a22c500c18718808adcdb29d67aded0"
+  },
+  "references/verification.md": {
+    "bytes": 3633,
+    "sha256": "0b0d2f3df8104385d6c025bf7b325dfad87bfac293b2f2cd2e4c355f9d1a1bba"
+  },
+  "scripts/case_result.py": {
+    "bytes": 27180,
+    "sha256": "1b6b8daa5bf0becfdd1d6624b9024b6367c9812b225daf68b57a3d135b16790d"
+  },
+  "scripts/document_structure.py": {
+    "bytes": 3723,
+    "sha256": "e0828b3903f1cba0974beccffbed9c9adfec09d9686ef198f50565d08b7bc039"
+  },
+  "scripts/figure_regions.py": {
+    "bytes": 8143,
+    "sha256": "393cd9700f79cd1f9b0122c069c416dd05c26c6edf037177c6136995e9ebecc7"
+  },
+  "scripts/find_evidence.py": {
+    "bytes": 17256,
+    "sha256": "8efbb9dcfb8d68703785f412aa50dda58ddcb602d0d257ee3c3e8a453a22b210"
+  },
+  "scripts/horizontal_tables.py": {
+    "bytes": 25957,
+    "sha256": "d48ad1099737d01e077a65019c0356a4b8d95142dcdb8d1af416af87196ea3fd"
+  },
+  "scripts/layout.py": {
+    "bytes": 35759,
+    "sha256": "fd4628c58dcac06bcab96f219b9ef1bb540c6a194a6dbcb2fe7db816441b5b73"
+  },
+  "scripts/math_review.py": {
+    "bytes": 11510,
+    "sha256": "d85975c49c124decfca2359344757e4e6ad85e4fee3f233ca522eda03483d1b7"
+  },
+  "scripts/open_tables.py": {
+    "bytes": 5973,
+    "sha256": "2f818a3e5360ae9e698e20b8e02b5d70c04724f76c13fabe618305af0cace892"
+  },
+  "scripts/paper_objects.py": {
+    "bytes": 10466,
+    "sha256": "cbeebc31137448dec4357cb1f47e177cd9f4e1393d0fd0b7eb67c4ad0da92a83"
+  },
+  "scripts/parse_pdf.py": {
+    "bytes": 33849,
+    "sha256": "48433869d17034bad2634dfb24752bce9fa099965558aad3d60568708781ecb5"
+  },
+  "scripts/pdf_elements.py": {
+    "bytes": 7952,
+    "sha256": "fcb304db929484a78273a3c00e6c33c201ad95b82c8c7424b7b80d8c32bdbdae"
+  },
+  "scripts/poppler_fonts.py": {
+    "bytes": 5009,
+    "sha256": "8b43646414f7a23af7488707347bdd0856cd5c43d0ab9abb9c15afd2d2407dc5"
+  },
+  "scripts/reading_view.py": {
+    "bytes": 3814,
+    "sha256": "d24021710e1df9ee81befc0fede5bfdd3240c138c846478a237ca61cf43a13d8"
+  },
+  "scripts/region.py": {
+    "bytes": 3716,
+    "sha256": "61cacbafd757b92e454c913d6ed9073bb4634d5d48e96a814bccbe087eacf91b"
+  },
+  "scripts/region_grid.py": {
+    "bytes": 7292,
+    "sha256": "4bbc33c0680fdd709c2fadfdabf146489c10234001b19f924aa5fdac9208a116"
+  },
+  "scripts/ruled_grid.py": {
+    "bytes": 8885,
+    "sha256": "9078e98796646bf7ef553ec3a585f020284cced7df2e9e0b7f8421eda50e2917"
+  },
+  "scripts/run_case.py": {
+    "bytes": 9139,
+    "sha256": "faf93095095eda53825ae21b014cbf44fc5dabfcb09759a9aba9e4eb26ca63c4"
+  },
+  "scripts/scan_quality.py": {
+    "bytes": 5323,
+    "sha256": "28ad64898400cf84f4ffb72b23a8898be51ab3e4f883a59029b23216df75d764"
+  },
+  "scripts/sectioned_tables.py": {
+    "bytes": 5850,
+    "sha256": "414117105f71ce2762d1814775a01dfff7cf55c268c8f01a968bc33926355ca1"
+  },
+  "scripts/table_series.py": {
+    "bytes": 23374,
+    "sha256": "e8d916b507d8ef66b41f0d2348bbe892a2f8c5efb9e15d9e98d50760582f1068"
+  },
+  "SKILL.md": {
+    "bytes": 7946,
+    "sha256": "91bc3d369aa5f6e05202cd2b2770ff42f33d65a56756e578db9fc5365018e684"
+  }
+}

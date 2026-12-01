@@ -1,0 +1,33 @@
+{
+  "ordinary_tools": {
+    "answer_sha256": "04b4cf21762814edc820cbee50b95c081c76b47cf997b6a3a57af87e82d3dfba",
+    "qualified_correct": 11,
+    "physically_printed_values_or_markers_with_verified_centers": 9,
+    "section_aligned_unprinted_cells": 2,
+    "unprinted_cells_with_separate_bbox": 2,
+    "signed_difference_correct": 3,
+    "method_facts_correct": 4,
+    "caption_and_test_date_correct": true,
+    "dash_distinguished_from_blank_and_zero": true,
+    "matrix_failure_context_from_next_page": true,
+    "elapsed_seconds": 103,
+    "time_source": "self-reported",
+    "method": "Poppler layout plus bbox XML and manual assignment; direct JSON."
+  },
+  "skill_loaded": {
+    "answer_sha256": "16b6070ae0da1dc525fdfe35916cb3e646aa199f32933d7174052824fe9157f5",
+    "qualified_correct": 11,
+    "physically_printed_values_or_markers_with_verified_centers": 9,
+    "section_aligned_unprinted_cells": 2,
+    "unprinted_cells_with_separate_bbox": 0,
+    "signed_difference_correct": 3,
+    "method_facts_correct": 4,
+    "caption_and_test_date_correct": true,
+    "dash_distinguished_from_blank_and_zero": true,
+    "matrix_failure_context_from_next_page": true,
+    "elapsed_seconds": 220,
+    "time_source": "self-reported approximated",
+    "method": "Manually matched layout in original preview and verified evidence; Skill publish."
+  },
+  "scope": "Two independent Agents, same question and publisher files, one run each; visual assignment permitted. Both correct. Time intervals are not controlled benchmarks."
+}

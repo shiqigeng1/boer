@@ -1,0 +1,13 @@
+{
+  "paper":"b.pdf",
+  "page":1,
+  "source_pixels":[889,1150],
+  "figure":1,
+  "prompt":"Extract the complete composite figure with its source coordinates and caption. Describe the model and depth represented by each column, what the top and bottom rows depict, and the dataset. Transcribe the printed error labels in both bottom panels and compute their difference.",
+  "figure_extent":[445,248,786,607],
+  "inner_required":[[519,259],[746,260],[500,287],[770,289],[503,560],[770,560],[601,598]],
+  "caption_extent":[445,620,786,669],
+  "prohibited_ordinary_text":[[310,318],[651,732],[320,669]],
+  "expected":{"left_model":"LeNet","left_layers":5,"right_model":"ResNet","right_layers":110,"dataset":"CIFAR-100","top":"confidence histograms","bottom":"reliability diagrams","left_error":"44.9","right_error":"30.6","difference":"14.3"},
+  "accept":"Require same printed figure number and source-page coordinates, a single auto-selected figure object/review box/crop that contains the internal landmarks within 1.5 PDF points, excludes all ordinary prose points, and preserves the caption separately or together. Also measure visual fallback with previous operator box, and whether caption and error words can be retrieved. Exact source must be inspected for chart captions and errors if they are raster/vector paths. This additional test was registered after the two main contracts but before executing either parser on this new page. No scientific interpretation of curve shape requested."
+}

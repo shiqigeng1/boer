@@ -95,6 +95,203 @@ def make_cell(page,r,c,words,span=1):
                        for bid,group in refs.items()]}
 
 
+MEASURE = r"[+−-]?(?:\d+(?:[.,]\d+)*|\.\d+)(?:[Ee][+−-]?\d+)?(?:[%*†‡])?"
+UNCERTAINTY = re.compile(r"("+MEASURE+r")\s*(±|\+/-)\s*("+MEASURE+r"|N/?A)", re.I)
+
+
+def split_fields(line, height):
+    fields = []
+    for word in line:
+        if not fields or word["bbox"][0]-fields[-1][-1]["bbox"][2] > max(4,.65*height):
+            fields.append([])
+        fields[-1].append(word)
+    return fields
+
+
+def grouped_parents(groups, centers, page_no):
+    """A printed group must center over its actual, contiguous children."""
+    if not groups or len(groups)>=len(centers):
+        return
+    boxes = [union(g) for g in groups]
+    boundaries = [(a[2]+b[0])/2 for a,b in zip(boxes,boxes[1:])]
+    assigned = [[] for _ in groups]
+    for j,x in enumerate(centers):
+        assigned[bisect_right(boundaries,x)].append(j)
+    cells = [make_cell(page_no,1,1,[])]
+    for g,box,children in zip(groups,boxes,assigned):
+        if not children:
+            return
+        lo,hi = children[0],children[-1]
+        span_center = (centers[lo]+centers[hi])/2
+        step = min(b-a for a,b in zip(centers,centers[1:]))
+        if abs((box[0]+box[2])/2-span_center) > max(6,.24*step):
+            return
+        cells.append(make_cell(page_no,1,lo+2,g,hi-lo+1))
+    return cells
+
+
+def measurement_rows(page,cap,box,divider,body,above):
+    if len(body)<2 or not above:
+        return
+    leaf = above[-1]
+    height = statistics.median(w["bbox"][3]-w["bbox"][1] for w in leaf)
+    if divider-max(w["bbox"][3] for w in leaf)>1.5*height:
+        return
+    groups = split_fields(leaf,height)
+    if not 2<=len(groups)<=24 or not all(any(ch.isalpha() for w in g for ch in w["text"]) for g in groups):
+        return
+    # A blank stub is legitimate. Distinguish it from a printed stub by
+    # requiring that every record begins to the left of the first leaf.
+    implicit = all(row[0]["bbox"][2] < groups[0][0]["bbox"][0]-height for row in body)
+    metrics = groups if implicit else groups[1:]
+    if len(metrics)<2:
+        return
+    centers = [cx({"bbox":union(g)}) for g in metrics]
+    gap = min(b-a for a,b in zip(centers,centers[1:]))
+    if gap < 1.25*height:
+        return
+    pg = page["physical_page"]
+    cells = []
+    # The immediately preceding baseline may carry the spanning headings.
+    parent_above = len(above)>1 and middle_y(leaf[0])-middle_y(above[-2][0]) <= 1.9*height
+    if parent_above and any(middle_y(above[-2][0]) < y < middle_y(leaf[0]) and
+                            abs(a-box[0])<=1.8 and abs(b-box[2])<=1.8
+                            for y,a,b in page.get("horizontal_rules_y_x0_x1",[])):
+        parent_above = False
+    if parent_above:
+        top_groups = split_fields(above[-2],height)
+        parents = grouped_parents(top_groups,centers,pg)
+        if not parents:
+            return
+        cells.extend(parents)
+    heads = 2 if cells else 1
+    labels = [join_words(g).casefold() for g in metrics]
+    if heads==1 and len(set(labels))<len(labels):
+        return
+    cells.append(make_cell(pg,heads,1,[] if implicit else groups[0]))
+    cells.extend(make_cell(pg,heads,j,g) for j,g in enumerate(metrics,2))
+    measured = [0]*len(metrics)
+    for r,row in enumerate(body,heads+1):
+        # Consume a complete printed number or estimate ± spread from the right.
+        # The number of leaf headers is independent evidence for the field count.
+        end = len(row)
+        values = []
+        for x in reversed(centers):
+            selected = []
+            notation = None
+            for length in (3,2,1):
+                if end-length<1:
+                    continue
+                group = row[end-length:end]
+                token = " ".join(w["text"] for w in group)
+                parsed = UNCERTAINTY.fullmatch(token)
+                if not parsed and not (length==1 and VALUE.fullmatch(token)):
+                    continue
+                if abs(cx({"bbox":union(group)})-x)>min(.39*gap,max(8,height*1.6)):
+                    continue
+                selected,notation,end = group,parsed,end-length
+                break
+            if not selected:
+                return
+            values.append((selected,notation))
+        stub = row[:end]
+        if not stub or stub[-1]["bbox"][2] >= values[-1][0][0]["bbox"][0]-.6:
+            return
+        cells.append(make_cell(pg,r,1,stub))
+        for j,(group,notation) in enumerate(reversed(values)):
+            c = make_cell(pg,r,j+2,group)
+            measured[j] += any(ch.isdigit() for ch in c["text"])
+            if notation:
+                # The heading/caption defines SD, SE or another interval.
+                # Preserve NA as printed. Do not assign a statistical meaning here.
+                c["measurement"] = dict(zip(("estimate","separator","spread"),notation.groups()))
+            cells.append(c)
+    if min(measured)<2:
+        return
+    first = above[-heads]
+    return {"page":pg,"block_id":cap["block_id"],
+            "bbox":[box[0],min(w["bbox"][1] for w in first),box[2],box[3]],
+            "method":"grouped_measurement_columns","header_rows":heads,
+            "nrows":heads+len(body),"ncols":len(metrics)+1,"cells":cells}
+
+
+def caption_measurements(page,cap,caps):
+    """A captioned table may print both header tiers above its first rule."""
+    rules = page.get("horizontal_rules_y_x0_x1",[])
+    candidates = []
+    for bottom,left,right in rules:
+        after_distance = cap["bbox"][1]-bottom
+        if not overlaps_x(cap,left,right):
+            continue
+        # Exclude the edge of a different table in the same column.
+        dividers = [y for y,a,b in rules if y+9<bottom and abs(a-left)<1.8 and abs(b-right)<1.8]
+        for divider in dividers:
+            before_distance = divider-cap.get("caption_bottom",cap["bbox"][3])
+            if not (-.5<=after_distance<=44 or 0<before_distance<=68):
+                continue
+            if any(c is not cap and overlaps_x(c,left,right) and divider<c["bbox"][1]<bottom for c in caps):
+                continue
+            if any(c is not cap and overlaps_x(c,left,right) and bottom-.5<=c["bbox"][1]<cap["bbox"][1] for c in caps) and after_distance>=0:
+                continue
+            box = (left,divider,right,bottom)
+            data = band_words(page,box)
+            if len(data)<2:
+                continue
+            above = band_words(page,(left,max(0,divider-43),right,divider))
+            part = measurement_rows(page,cap,box,divider,data,above)
+            if not part:
+                continue
+            distance = max(0,cap["bbox"][1]-bottom,part["bbox"][1]-cap.get("caption_bottom",cap["bbox"][3]))
+            candidates.append((part,distance))
+    if candidates:
+        # When body rows have intermediate rules, prefer the complete body.
+        candidates.sort(key=lambda item: (item[1],-item[0]["nrows"]))
+        return candidates[0][0]
+
+    # Without rules, require repeated paired uncertainty fields in every row,
+    # a two-tier header, a nearby caption, and no intervening body text. This
+    # branch cannot turn a few numbers in ordinary prose into a table.
+    left,top,right,bottom = cap["bbox"]
+    bottom = cap.get("caption_bottom",bottom)
+    if right-left < .24*page["size_pt"][0]:
+        return
+    def uncertain(line):
+        return sum(w["text"].count("±")+w["text"].count("+/-") for w in line)>=2
+    last_cap = max((c["bbox"][3] for c in caps if c["bbox"][3]<top and overlaps_x(c,left,right)),default=0)
+    next_cap = min((c["bbox"][1] for c in caps if c["bbox"][1]>bottom and overlaps_x(c,left,right)),
+                   default=page["size_pt"][1])
+    for before in (True,False):
+        y0,y1 = (max(last_cap,top-360),top) if before else (bottom,min(next_cap,bottom+360))
+        bands = band_words(page,(left,y0,right,y1))
+        if len(bands)<5:
+            continue
+        if before:
+            stop,start = len(bands),len(bands)
+            while start and uncertain(bands[start-1]):
+                start -= 1
+        else:
+            start = next((i for i,row in enumerate(bands[:4]) if uncertain(row)),len(bands))
+            stop = start
+            while stop<len(bands) and uncertain(bands[stop]):
+                stop += 1
+        if stop-start<3 or start<2:
+            continue
+        area = bands[start-2:stop]
+        height = statistics.median(w["bbox"][3]-w["bbox"][1] for row in area for w in row)
+        if not before and stop==len(bands) and y1<next_cap and y1-middle_y(area[-1][0])<2.2*height:
+            continue
+        if any(middle_y(b[0])-middle_y(a[0])>2.2*height for a,b in zip(area,area[1:])):
+            continue
+        box = union([w for row in area for w in row])
+        if (top-box[3] if before else box[1]-bottom)>3*height:
+            continue
+        divider = (middle_y(bands[start-1][0])+middle_y(bands[start][0]))/2
+        part = measurement_rows(page,cap,box,divider,bands[start:stop],bands[start-2:start])
+        if part and part["header_rows"]==2:
+            part["boundary_evidence"] = "adjacent_caption_repeated_uncertainty_fields_and_header_alignment"
+            return part
+
+
 def captioned_fields(page, cap, caps):
     """A ruled header over left-aligned fields; text fields can wrap for several lines."""
     rules = page.get("horizontal_rules_y_x0_x1", [])
@@ -310,6 +507,10 @@ def refine_partial_grid(page,block,cap):
 
 def recover(page, box, divider, cap):
     bands = band_words(page,box)
+    from sectioned_tables import sectioned_matrix
+    sectioned=sectioned_matrix(page,box,divider,cap,bands)
+    if sectioned:
+        return sectioned
     mixed = mixed_records(page,box,cap,bands)
     if mixed:
         return mixed

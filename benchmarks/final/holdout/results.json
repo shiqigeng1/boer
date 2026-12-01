@@ -1,0 +1,481 @@
+{
+  "baseline_git": "4c53eae15985b36e379cc92971f3d7333c2aa9bb",
+  "scope": "Two new public papers; operator-registered crops distinguished from automatic structures. Final scores belong to the competition.",
+  "measurements": {
+    "base_rich": {
+      "tasks": {
+        "a": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 8
+          },
+          "guided": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "qualitative": {
+            "difference_correct": true,
+            "caption_facts": true,
+            "date": true
+          },
+          "published": "success",
+          "quote_count": 150
+        },
+        "b": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 3
+          },
+          "guided": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "qualitative": {
+            "fact_count": 4,
+            "facts": {
+              "parameter": true,
+              "fit": true,
+              "invariance": true,
+              "unit_temperature": true
+            },
+            "section": true,
+            "decrease": true,
+            "dash": true
+          },
+          "published": "success",
+          "quote_count": 153
+        }
+      },
+      "retrieved_prose": {
+        "parameter": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "single scalar",
+            "all classes"
+          ]
+        },
+        "fit": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "NLL",
+            "validation set",
+            "parameter T"
+          ]
+        },
+        "invariance": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "accuracy",
+            "remains unchanged"
+          ]
+        },
+        "unit_temperature": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "original",
+            "T = 1"
+          ]
+        }
+      },
+      "figure": {
+        "graphic_bbox": null,
+        "automatic_landmarks": 0,
+        "required_landmarks": 7,
+        "automatic_full_figure": false,
+        "ordinary_prose_points_inside": 0,
+        "graphic_only_full": false,
+        "default_crop_bbox": [
+          307.44,
+          428.15,
+          541.56,
+          460.89
+        ],
+        "default_crop_landmarks": 0,
+        "default_crop_prose_points_inside": 0,
+        "page_table_blocks_inside_chart": [
+          "fig:p0001:b0016",
+          "fig:p0001:b0017",
+          "fig:p0001:b0026",
+          "fig:p0001:b0027"
+        ],
+        "caption_facts": [
+          "left_model",
+          "right_model",
+          "dataset",
+          "top",
+          "bottom"
+        ],
+        "printed_depths": true,
+        "source_crop_pixels": [
+          713,
+          125
+        ],
+        "text_reading_difference": "14.3",
+        "visual_review_difference": "14.3"
+      }
+    },
+    "base_portable": {
+      "tasks": {
+        "a": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 8
+          },
+          "guided": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "qualitative": {
+            "difference_correct": true,
+            "caption_facts": true,
+            "date": true
+          },
+          "published": "success",
+          "quote_count": 150
+        },
+        "b": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 3
+          },
+          "guided": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "qualitative": {
+            "fact_count": 4,
+            "facts": {
+              "parameter": true,
+              "fit": true,
+              "invariance": true,
+              "unit_temperature": true
+            },
+            "section": true,
+            "decrease": true,
+            "dash": true
+          },
+          "published": "success",
+          "quote_count": 153
+        }
+      },
+      "retrieved_prose": {
+        "parameter": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "single scalar",
+            "all classes"
+          ]
+        },
+        "fit": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "NLL",
+            "validation set",
+            "parameter T"
+          ]
+        },
+        "invariance": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "accuracy",
+            "remains unchanged"
+          ]
+        },
+        "unit_temperature": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "original",
+            "T = 1"
+          ]
+        }
+      },
+      "figure": {
+        "graphic_bbox": null,
+        "automatic_landmarks": 0,
+        "required_landmarks": 7,
+        "automatic_full_figure": false,
+        "ordinary_prose_points_inside": 0,
+        "graphic_only_full": false,
+        "default_crop_bbox": [
+          307.44,
+          428.15,
+          541.56,
+          460.89
+        ],
+        "default_crop_landmarks": 0,
+        "default_crop_prose_points_inside": 0,
+        "page_table_blocks_inside_chart": [],
+        "caption_facts": [
+          "left_model",
+          "right_model",
+          "dataset",
+          "top",
+          "bottom"
+        ],
+        "printed_depths": true,
+        "source_crop_pixels": [
+          713,
+          125
+        ],
+        "text_reading_difference": "14.3",
+        "visual_review_difference": "14.3"
+      }
+    },
+    "candidate_rich": {
+      "tasks": {
+        "a": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 8
+          },
+          "guided": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "qualitative": {
+            "difference_correct": true,
+            "caption_facts": true,
+            "date": true
+          },
+          "published": "success",
+          "quote_count": 150
+        },
+        "b": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 3
+          },
+          "guided": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "qualitative": {
+            "fact_count": 4,
+            "facts": {
+              "parameter": true,
+              "fit": true,
+              "invariance": true,
+              "unit_temperature": true
+            },
+            "section": true,
+            "decrease": true,
+            "dash": true
+          },
+          "published": "success",
+          "quote_count": 153
+        }
+      },
+      "retrieved_prose": {
+        "parameter": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "single scalar",
+            "all classes"
+          ]
+        },
+        "fit": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "NLL",
+            "validation set",
+            "parameter T"
+          ]
+        },
+        "invariance": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "accuracy",
+            "remains unchanged"
+          ]
+        },
+        "unit_temperature": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "original",
+            "T = 1"
+          ]
+        }
+      },
+      "figure": {
+        "graphic_bbox": [
+          317.67,
+          177.15,
+          544.72,
+          409.57
+        ],
+        "automatic_landmarks": 6,
+        "required_landmarks": 7,
+        "automatic_full_figure": true,
+        "ordinary_prose_points_inside": 0,
+        "graphic_only_full": false,
+        "default_crop_bbox": [
+          307.44,
+          177.15,
+          544.72,
+          460.89
+        ],
+        "default_crop_landmarks": 7,
+        "default_crop_prose_points_inside": 0,
+        "page_table_blocks_inside_chart": [],
+        "caption_facts": [
+          "left_model",
+          "right_model",
+          "dataset",
+          "top",
+          "bottom"
+        ],
+        "printed_depths": true,
+        "source_crop_pixels": [
+          722,
+          857
+        ],
+        "text_reading_difference": "14.3",
+        "visual_review_difference": "14.3"
+      }
+    },
+    "candidate_portable": {
+      "tasks": {
+        "a": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 8
+          },
+          "guided": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "qualitative": {
+            "difference_correct": true,
+            "caption_facts": true,
+            "date": true
+          },
+          "published": "success",
+          "quote_count": 150
+        },
+        "b": {
+          "auto": {
+            "correct": 0,
+            "wrong": 0,
+            "fields": 3
+          },
+          "guided": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "qualitative": {
+            "fact_count": 4,
+            "facts": {
+              "parameter": true,
+              "fit": true,
+              "invariance": true,
+              "unit_temperature": true
+            },
+            "section": true,
+            "decrease": true,
+            "dash": true
+          },
+          "published": "success",
+          "quote_count": 153
+        }
+      },
+      "retrieved_prose": {
+        "parameter": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "single scalar",
+            "all classes"
+          ]
+        },
+        "fit": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "NLL",
+            "validation set",
+            "parameter T"
+          ]
+        },
+        "invariance": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "accuracy",
+            "remains unchanged"
+          ]
+        },
+        "unit_temperature": {
+          "candidates": 1,
+          "source_matched": true,
+          "query": [
+            "original",
+            "T = 1"
+          ]
+        }
+      },
+      "figure": {
+        "graphic_bbox": [
+          317.67,
+          177.15,
+          544.72,
+          409.57
+        ],
+        "automatic_landmarks": 6,
+        "required_landmarks": 7,
+        "automatic_full_figure": true,
+        "ordinary_prose_points_inside": 0,
+        "graphic_only_full": false,
+        "default_crop_bbox": [
+          307.44,
+          177.15,
+          544.72,
+          460.89
+        ],
+        "default_crop_landmarks": 7,
+        "default_crop_prose_points_inside": 0,
+        "page_table_blocks_inside_chart": [],
+        "caption_facts": [
+          "left_model",
+          "right_model",
+          "dataset",
+          "top",
+          "bottom"
+        ],
+        "printed_depths": true,
+        "source_crop_pixels": [
+          722,
+          857
+        ],
+        "text_reading_difference": "14.3",
+        "visual_review_difference": "14.3"
+      }
+    }
+  }
+}

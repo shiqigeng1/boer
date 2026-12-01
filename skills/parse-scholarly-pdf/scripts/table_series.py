@@ -292,7 +292,8 @@ def printed_statistics(page):
 
 
 def parts_from_page(page):
-    from horizontal_tables import captioned_fields, regions, recover, refine_partial_grid
+    from horizontal_tables import captioned_fields, caption_measurements, regions, recover, refine_partial_grid
+    from open_tables import recover as recover_open_matrix
     caps = captions(page)
     ruled = [b for b in page["blocks"] if b["kind"] == "table" and b.get("cells")]
     used, parts = set(), []
@@ -323,6 +324,12 @@ def parts_from_page(page):
         stop = min([v["bbox"][1] for v in caps+ruled if v["bbox"][1] > cap["bbox"][3]]
                    or [page["size_pt"][1]])
         part = captioned_fields(page,cap,caps) or numbered_table(page,cap,bands,h,stop)
+        if not part:
+            measured = caption_measurements(page,cap,caps) or recover_open_matrix(page,cap,caps)
+            if measured and not any(max(p["bbox"][0],measured["bbox"][0])<min(p["bbox"][2],measured["bbox"][2]) and
+                                    max(p["bbox"][1],measured["bbox"][1])<min(p["bbox"][3],measured["bbox"][3])
+                                    for p,_ in parts):
+                part = measured
         rows = cap.get("candidate")
         if not part and rows:
             cells = [cell(v["row"],v["col"],v["text"],

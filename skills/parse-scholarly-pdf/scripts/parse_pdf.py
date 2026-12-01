@@ -25,6 +25,8 @@ from table_series import export_tables
 from reading_view import RECOVERED, outside_table, page_guide, table_views
 from math_review import flag_display_math
 from scan_quality import hidden_overlay, recognize_scan
+from figure_regions import attach_figures
+from paper_objects import order_reference_start, paper_objects
 
 
 def write(path, content):
@@ -397,6 +399,10 @@ def parse_page(opts, n, out, geom, langs, deadline):
     if backdrops:
         page["raster_backgrounds"] = backdrops
     nearby_tables(page)
+    try:
+        attach_figures(opts.pdf,page,run,left(20))
+    except (ValueError,OSError,TimeoutError,subprocess.TimeoutExpired) as exc:
+        hints.append("figure_region_render_unavailable: "+str(exc)[:140])
     interesting = any(b["kind"] in ("table", "equation", "table_caption", "figure_caption") for b in blocks)
     if opts.preview == "all" or (opts.preview == "auto" and
                                (n == opts.selected[0] or interesting or need_ocr or issues)):
@@ -471,16 +477,20 @@ def markdown(pages, parts=()):
     return "\n".join(rows)
 
 
+def file_digest(path):
+    hasher = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024), b""):
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
 def main_doc(opts):
     out = opts.out
     out.mkdir(parents=True, exist_ok=True)
     if not opts.pdf.is_file():
         raise ValueError(f"input PDF not found: {opts.pdf}")
-    with opts.pdf.open("rb") as f:
-        hasher = hashlib.sha256()
-        for chunk in iter(lambda:f.read(1024*1024), b""):
-            hasher.update(chunk)
-    digest = hasher.hexdigest()
+    digest = file_digest(opts.pdf)
     opts.doc_id = opts.doc_id or ("doc-"+digest[:10])
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", opts.doc_id):
         raise ValueError("--id must be 1..64 ASCII letters, digits, underscores or hyphens")
@@ -561,6 +571,7 @@ def main_doc(opts):
         headings = []
         previous_page = None
         for f, page in zip(page_files, records()):
+            order_reference_start(page)
             if previous_page is not None and page["physical_page"] != previous_page+1:
                 headings.clear()
             previous_page = page["physical_page"]
@@ -584,8 +595,11 @@ def main_doc(opts):
         write(out/"document.md", "\n".join(transcripts))
         write(out/"reading-guide.md", "\n".join(guide))
         manifest["reading_guide"] = "reading-guide.md"
-        write_json(out/"structure.json", document_structure(records()))
+        structure = document_structure(records())
+        write_json(out/"structure.json", structure)
         manifest["structure"] = "structure.json"
+        write_json(out/"paper-objects.json", paper_objects(records(),structure))
+        manifest["paper_objects"] = "paper-objects.json"
         finished = {p["page"] for p in manifest["pages"]}
         manifest["unprocessed_pages"] = [n for n in opts.selected if n not in finished]
         manifest["changes"] = ["grouped positioned words into page-local blocks; raw line/word boxes retained",

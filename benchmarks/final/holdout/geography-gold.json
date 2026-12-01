@@ -1,0 +1,12 @@
+{
+  "doi":"10.1371/journal.pone.0198189",
+  "selection":"The first publisher result of a search for an open urban-geography paper with nighttime-light data. No paper was discarded. Chosen after code freeze; the full JATS and PDF were obtained before any Skill execution. Compare only to the printed PDF; labels below were checked against the JATS.",
+  "pages":"1,3,5,17,21-24",
+  "title":"A time series of urban extent in China using DSMP/OLS nighttime light data",
+  "authors":["Yao Yao","Dongsheng Chen","Le Chen","Huan Wang","Qingfeng Guan"],
+  "editor_excluded":"Timothy Andrew Warner",
+  "main_sections":{"Study area and data":3,"Methodology":5,"Discussion and conclusions":17},
+  "abstract_claims":{"scope":["county, municipal and provincial scales","China from 2000 to 2012"],"accuracy":["overall accuracy","0.996","0.793","0.782","respectively"]},
+  "references":{"expected_total":71,"1":"A new map of global urban extent from MODIS satellite data","36":"A fifteen year record of global natural gas flaring derived from satellite data","71":"World urbanization prospects: The 2014 revision, highlights"},
+  "criteria":"Compare independently typed title, byline, abstract, sections and reference list to XML. Abstract passes the bounded-content test only if both claims survive and obvious sidebar strings such as funding, correspondence, competing interests and copyright do not contaminate it. Claim recovery also tested in raw physical-page text independently, since a reader can retrieve raw lines without an object. Each chosen reference requires the exact number, printed title from the XML and source page/block. Never count the editor as author. Keep original DSMP title spelling distinct from DMSP body spelling. Report grouped abstentions, incorrect candidates and whether a plain text reading remains possible."
+}

@@ -1,17 +1,22 @@
 """Inspect the supplied case and publish a contract-checked result atomically."""
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import sys
-from decimal import Decimal, InvalidOperation
+import zipfile
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from find_evidence import condition_pairs, lookup_cells, search_form
+from layout import join_words
 
 from parse_pdf import write_json
 
 
 def load(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    def reject_nonfinite(value):
+        raise ValueError(f"{path.name} contains a non-JSON number: {value}")
+    return json.loads(path.read_text(encoding="utf-8-sig"),parse_constant=reject_nonfinite)
 
 
 def contract(case):
@@ -54,9 +59,34 @@ def names(items):
     return out
 
 
-def shape(data, schema, path="$"):
+def shape(data, schema, path="$", root=None):
+    if root is None:
+        root=schema
+    if schema is False:
+        raise ValueError(f"{path} forbidden by schema")
     if not isinstance(schema, dict):
         return
+    if "$ref" in schema:
+        target=schema["$ref"]
+        if not isinstance(target,str) or not target.startswith("#/"):
+            raise ValueError("install jsonschema for non-local schema references")
+        resolved=root
+        for part in target[2:].split("/"):
+            resolved=resolved[part.replace("~1","/").replace("~0","~")]
+        shape(data,resolved,path,root)
+    for branch in schema.get("allOf",[]):
+        shape(data,branch,path,root)
+    for keyword in ("oneOf","anyOf"):
+        if keyword in schema:
+            count=0
+            for branch in schema[keyword]:
+                try:
+                    shape(data,branch,path,root)
+                except ValueError:
+                    continue
+                count+=1
+            if count==0 or (keyword=="oneOf" and count!=1):
+                raise ValueError(f"{path} does not satisfy {keyword}")
     types = schema.get("type", [])
     types = [types] if isinstance(types, str) else types
     actual = ("null" if data is None else "boolean" if isinstance(data,bool) else "integer" if isinstance(data,int)
@@ -66,6 +96,16 @@ def shape(data, schema, path="$"):
         raise ValueError(f"{path} must be {types}, got {actual}")
     if "enum" in schema and data not in schema["enum"]:
         raise ValueError(f"{path} outside enumerated values")
+    if "const" in schema and data!=schema["const"]:
+        raise ValueError(f"{path} differs from constant")
+    if isinstance(data,str):
+        if not schema.get("minLength",0)<=len(data)<=schema.get("maxLength",len(data)):
+            raise ValueError(f"{path} has invalid text length")
+        if "pattern" in schema and not re.search(schema["pattern"],data):
+            raise ValueError(f"{path} does not match {schema['pattern']}")
+    if type(data) in (int,float):
+        if data<schema.get("minimum",data) or data>schema.get("maximum",data):
+            raise ValueError(f"{path} outside numeric bounds")
     if isinstance(data,dict):
         missing = set(schema.get("required", []))-data.keys()
         props = schema.get("properties", {})
@@ -76,16 +116,52 @@ def shape(data, schema, path="$"):
         if schema.get("additionalProperties") is False and extra:
             raise ValueError(f"{path} has fields outside the schema: {sorted(extra)}")
         for key in data.keys() & props.keys():
-            shape(data[key], props[key], path+"."+key)
+            shape(data[key], props[key], path+"."+key,root)
+        if isinstance(schema.get("additionalProperties"),dict):
+            for key in extra:
+                shape(data[key],schema["additionalProperties"],path+"."+key,root)
         for pattern, child_schema in patterns.items():
             for key in data:
                 if re.search(pattern,key):
-                    shape(data[key],child_schema,path+"."+key)
+                    shape(data[key],child_schema,path+"."+key,root)
     if isinstance(data,list):
         if len(data)<schema.get("minItems",0) or len(data)>schema.get("maxItems",len(data)):
             raise ValueError(f"{path} has an invalid number of items")
         for i,item in enumerate(data):
-            shape(item, schema.get("items",{}), f"{path}[{i}]")
+            shape(item, schema.get("items",{}), f"{path}[{i}]",root)
+
+
+def contains_quote(quote, text):
+    needle=" ".join(quote.split())
+    haystack=" ".join(text.split())
+    if re.fullmatch(r"[+−-]?\d+(?:[.,]\d+)?",needle):
+        return re.search(r"(?<![\d.−+-])"+re.escape(needle)+r"(?!\d|[.,]\d)",haystack) is not None
+    return needle in haystack
+
+
+def quote_in_box(quote, block, box):
+    if (not isinstance(box,list) or len(box)!=4 or
+            any(type(v) not in (int,float) or not math.isfinite(v) for v in box)):
+        return False
+    x,y,r,d=box
+    if r<=x or d<=y:
+        return False
+    def includes(raw):
+        return raw[0]>=x-.65 and raw[1]>=y-.65 and raw[2]<=r+.65 and raw[3]<=d+.65
+    if includes(block["bbox"]) and contains_quote(quote,block.get("text","")):
+        return True
+    for c in block.get("cells",[]) or [c for row in block.get("unruled_rows_candidate",[]) for c in row]:
+        if c.get("bbox") and includes(c["bbox"]) and contains_quote(quote,c.get("text") or ""):
+            return True
+    fragments=[]
+    for line in block.get("lines",block.get("source_lines",[])):
+        if includes(line["bbox"]):
+            fragments.append(line["text"])
+        else:
+            words=[w for w in line["words"] if includes(w["bbox"])]
+            if words:
+                fragments.append(join_words(words))
+    return contains_quote(quote," ".join(fragments))
 
 
 def audit_citations(indexes, quotes):
@@ -147,8 +223,10 @@ def audit_citations(indexes, quotes):
                                     if (c["row"], c["col"]) == (item.get("row"), item.get("col"))]
                     else:
                         passages = [b.get("text", "")]
-                    if not any(canon(item["quote"]) in canon(t) for t in passages):
+                    if not any(contains_quote(item["quote"],t) for t in passages):
                         raise ValueError(f"quoted text absent at the supplied location: {b['id']}")
+                    if "bbox" in item and not quote_in_box(item["quote"],b,item["bbox"]):
+                        raise ValueError(f"quote differs from text inside the cited coordinates: {b['id']}")
     if wanted.keys() - valid:
         raise ValueError(f"unresolved quotation blocks: {sorted(wanted.keys() - valid)}")
     for span in spans:
@@ -166,6 +244,9 @@ def embedded_passages(value):
     if isinstance(value,dict):
         if value.get("kind")=="passage" and "check_join_on_page_image" in value and "parts" in value:
             yield value
+        elif (isinstance(value.get("block"),str) and "physical_page" in value and
+              isinstance(value.get("quote"),str)):
+            yield value
         else:
             for child in value.values():
                 yield from embedded_passages(child)
@@ -174,45 +255,177 @@ def embedded_passages(value):
             yield from embedded_passages(child)
 
 
+def field_value(draft, ptr):
+    if not isinstance(ptr,str) or not ptr.startswith("/"):
+        raise ValueError("claim field must be an absolute JSON pointer")
+    current=draft
+    for raw in ptr[1:].split("/"):
+        key=raw.replace("~1","/").replace("~0","~")
+        if isinstance(current,list) and re.fullmatch(r"0|[1-9]\d*",key) and int(key)<len(current):
+            current=current[int(key)]
+        elif isinstance(current,dict) and key in current:
+            current=current[key]
+        else:
+            raise ValueError(f"{ptr} absent in draft")
+    return current
+
+
+def check_artifacts(draft, pointers, directory, result_path):
+    """Verify the actual files named by a case's answer fields before publication."""
+    directory=directory.resolve()
+    office={".docx":"word/document.xml",".pptx":"ppt/presentation.xml",".xlsx":"xl/workbook.xml"}
+    for ptr in pointers:
+        value=field_value(draft,ptr)
+        paths=value if isinstance(value,list) else [value]
+        if not paths or not all(isinstance(v,str) and v.strip() for v in paths):
+            raise ValueError(f"{ptr} must give a file path or nonempty path list")
+        for filename in paths:
+            path=(directory/filename).resolve()
+            if not path.is_relative_to(directory) or path==result_path.resolve():
+                raise ValueError(f"{ptr} must identify a separate deliverable inside the result directory")
+            if not path.is_file() or not path.stat().st_size:
+                raise ValueError(f"{ptr}: missing or empty deliverable {filename}")
+            suffix=path.suffix.lower()
+            if suffix in office:
+                with zipfile.ZipFile(path) as z:
+                    if not {"[Content_Types].xml",office[suffix]}<=set(z.namelist()) or z.testzip():
+                        raise ValueError(f"{ptr}: incomplete Office document {filename}")
+            elif suffix in {".pdf",".png"}:
+                signature=b"%PDF-" if suffix==".pdf" else b"\x89PNG\r\n\x1a\n"
+                with path.open("rb") as src:
+                    if src.read(len(signature))!=signature:
+                        raise ValueError(f"{ptr}: unexpected {suffix} file header {filename}")
+            elif suffix==".json":
+                load(path)
+
+
+def printed_field(item, doc_tables, *, empty=False):
+    if not isinstance(item,dict):
+        raise ValueError("expected table source with table, row and columns")
+    columns=item.get("columns")
+    if (not isinstance(columns,list) or not columns or not all(isinstance(s,str) and s.strip() for s in columns)
+            or not all(isinstance(item.get(k),str) and item[k].strip() for k in ("table","row"))):
+        raise ValueError("table source needs table, row, and columns")
+    where=item.get("where",[])
+    if not isinstance(where,list):
+        raise ValueError("claim where must be an array of column=value strings")
+    tables=[t for doc,ts in doc_tables if not item.get("document_id") or item["document_id"]==doc for t in ts]
+    matches=list(lookup_cells(tables,search_form(item["row"]),[search_form(s) for s in columns],
+                              item["table"],condition_pairs(where),item.get("row_group")))
+    if len(matches)!=1:
+        raise ValueError(f"{len(matches)} matching cells; specify document, table, row and full header path")
+    hit=matches[0];cell=hit["cell"]
+    if empty:
+        region=cell.get("region") or {}
+        if (cell["status"]!="no_observed_text" or cell["text"] is not None or not region.get("bbox")
+                or not hit["row_label"]["sources"] or not all(h.get("sources") for h in hit["column_labels"])
+                or ("physical_page" in item and region.get("physical_page")!=item["physical_page"])):
+            raise ValueError("blank field has no unique positioned empty metric slot")
+        return None,hit
+    if cell["status"]!="observed" or not cell["sources"]:
+        raise ValueError("no observed value in the cell")
+    if "physical_page" in item and item["physical_page"] not in {s["physical_page"] for s in cell["sources"]}:
+        raise ValueError("physical page differs from indexed cell")
+    value=cell["text"].strip()
+    component=item.get("component")
+    if component is not None:
+        pair=re.fullmatch(r"\s*([^±]+?)\s*±\s*([^±]+?)\s*",value)
+        if not pair or component not in {"estimate","uncertainty"}:
+            raise ValueError("estimate/uncertainty needs a unique explicit ± pair in print")
+        value=pair[1 if component=="estimate" else 2]
+    return value, hit
+
+
+def as_number(value):
+    if type(value) not in (str,int,float):
+        raise ValueError("comparison needs numeric fields")
+    normalized=str(value).strip().replace("−","-")
+    if not re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?",normalized):
+        raise ValueError(f"not a single reported number: {value}")
+    return Decimal(normalized)
+
+
+def observed_labels(item,doc_tables):
+    name=item.get("table")
+    col=item.get("label_column")
+    contains=item.get("contains","")
+    if not name or type(col)!=int or col<=0 or not isinstance(contains,str):
+        raise ValueError("row_labels needs a table, a 1-based label_column and optional literal contains")
+    tables=[t for doc,ts in doc_tables if not item.get("document_id") or item["document_id"]==doc
+            for t in ts if name in (t["id"],t.get("label"))]
+    if len(tables)!=1:
+        raise ValueError("row_labels needs exactly one indexed table")
+    t=tables[0]
+    if item.get("physical_page") is not None and {x["page"] for x in t["parts"]}!={item["physical_page"]}:
+        raise ValueError("row_labels scope differs from the table's physical pages")
+    labels=[];seen=set()
+    for row in t["rows"][t["header_rows"]:]:
+        for c in row:
+            if not c["col"]<=col<c["col"]+c["colspan"]:
+                continue
+            if c["status"]!="observed" or not c.get("sources"):
+                raise ValueError("unobserved row label in table scope; inspect the original")
+            seen.update(range(c["row"],c["row"]+c["rowspan"]))
+            if search_form(contains) in search_form(c["text"]):
+                labels.append(c["text"])
+    if not labels or seen!=set(range(t["header_rows"]+1,t["nrows"]+1)):
+        raise ValueError("insufficient observed label coverage to verify this table scope")
+    return labels
+
+
 def verify_table_fields(draft, indexes, claims):
     """Check the actual draft field at a JSON pointer against a unique source cell."""
     if not isinstance(claims,list) or not claims:
         raise ValueError("--claims expects a nonempty array of table-field checks")
-    tables = []
+    doc_tables = []
     for index in indexes:
         doc = load(index)
         if doc.get("tables", {}).get("json"):
-            tables.extend(load(index.parent / doc["tables"]["json"])["tables"])
+            doc_tables.append((doc["document_id"],load(index.parent / doc["tables"]["json"])["tables"]))
     for item in claims:
         if not isinstance(item,dict):
             raise ValueError("invalid table claim")
-        ptr, columns = item.get("field"), item.get("columns")
-        if (not isinstance(ptr,str) or not ptr.startswith("/") or not isinstance(columns,list) or not columns
-                or not all(isinstance(s,str) and s.strip() for s in columns)
-                or not all(isinstance(item.get(k),str) and item[k].strip() for k in ("table","row"))):
-            raise ValueError("table claim needs field, table, row, and columns")
-        actual = draft
-        for raw in ptr[1:].split("/"):
-            key = raw.replace("~1","/").replace("~0","~")
-            if isinstance(actual,list) and re.fullmatch(r"0|[1-9]\d*",key):
-                actual = actual[int(key)]
-            elif isinstance(actual,dict) and key in actual:
-                actual = actual[key]
+        ptr=item.get("field")
+        actual=field_value(draft,ptr)
+        op=item.get("operation","printed")
+        if op=="empty_cell":
+            printed_field(item,doc_tables,empty=True)
+            if actual is not None:
+                raise ValueError(f"{ptr}: empty metric cell requires null")
+            continue
+        if op in {"row_labels","missing_row"}:
+            labels=observed_labels(item,doc_tables)
+            listed=actual if op=="row_labels" else field_value(draft,item.get("observed_field"))
+            if listed!=labels:
+                raise ValueError(f"{ptr}: listed labels differ from the complete indexed table scope")
+            if op=="missing_row":
+                target=item.get("target_label")
+                canon=lambda label:re.sub(r"\s*([=()])\s*",r"\1",search_form(label))
+                if not isinstance(target,str) or not target.strip() or not item.get("contains") or canon(item["contains"]) not in canon(target):
+                    raise ValueError(f"{ptr}: target_label must fall within the explicit contains scope")
+                if canon(target) in {canon(label) for label in labels} or actual is not None:
+                    raise ValueError(f"{ptr}: missing_row requires a null value and an absent literal row label")
+            continue
+        if op!="printed":
+            if op not in {"difference","ratio","relative_change_pct"}:
+                raise ValueError(f"{ptr}: unsupported operation {op}")
+            a=as_number(printed_field(item.get("left"),doc_tables)[0])
+            b=as_number(printed_field(item.get("right"),doc_tables)[0])
+            if op=="difference":
+                result=a-b
             else:
-                raise ValueError(f"{ptr} absent in draft")
-        where = item.get("where",[])
-        if not isinstance(where,list):
-            raise ValueError("claim where must be an array of column=value strings")
-        matches = list(lookup_cells(tables,search_form(item["row"]),[search_form(s) for s in columns],
-                                    item["table"],condition_pairs(where)))
-        if len(matches)!=1:
-            raise ValueError(f"{ptr}: {len(matches)} matching cells; specify the table block and full header path")
-        cell = matches[0]["cell"]
-        if cell["status"] != "observed" or not cell["sources"]:
-            raise ValueError(f"{ptr}: no observed value in the cell")
-        if "physical_page" in item and item["physical_page"] not in {s["physical_page"] for s in cell["sources"]}:
-            raise ValueError(f"{ptr}: physical page differs from indexed cell")
-        printed = cell["text"].strip()
+                if b==0:
+                    raise ValueError(f"{ptr}: right-hand denominator is zero")
+                result=a/b if op=="ratio" else (a-b)*100/b
+            if "decimals" in item:
+                d=item["decimals"]
+                if type(d)!=int or not 0<=d<=12:
+                    raise ValueError(f"{ptr}: decimals must be between 0 and 12")
+                result=result.quantize(Decimal(1).scaleb(-d),rounding=ROUND_HALF_UP)
+            if as_number(actual)!=result:
+                raise ValueError(f"{ptr}: answer differs from {op} of the two printed operands")
+            continue
+        printed,hit=printed_field(item,doc_tables)
         if type(actual) in (int,float):
             try:
                 equal = Decimal(str(actual)) == Decimal(printed.replace("−","-"))
@@ -221,7 +434,7 @@ def verify_table_fields(draft, indexes, claims):
         else:
             equal = isinstance(actual,str) and " ".join(actual.split())==" ".join(printed.split())
         if not equal:
-            raise ValueError(f"{ptr}: answer differs from printed cell at {matches[0]['table']}")
+            raise ValueError(f"{ptr}: answer differs from printed cell at {hit['table']}")
 
 
 def main():
@@ -233,6 +446,8 @@ def main():
     parser.add_argument("--document", type=Path, action="append", default=[])
     parser.add_argument("--quotes", type=Path, help="optional JSON array of literal source quotations to check")
     parser.add_argument("--claims", type=Path, help="check draft fields against named rows and column paths")
+    parser.add_argument("--artifact", action="append", default=[], metavar="JSON_POINTER",
+                        help="check files named by a draft field, relative to the final result directory; repeat as needed")
     args = parser.parse_args()
     case = load(args.case)
     case_id = case["case_id"]
@@ -291,6 +506,7 @@ def main():
         parser.error("evidence checks need at least one --document")
     if args.claims:
         verify_table_fields(draft, args.document, load(args.claims))
+    check_artifacts(draft,args.artifact,args.result.parent,args.result)
     if args.document:
         quotes = []
         if args.quotes:

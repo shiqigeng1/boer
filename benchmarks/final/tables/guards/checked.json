@@ -1,0 +1,36 @@
+{
+  "development_source": "https://proceedings.mlr.press/v48/gal16.html",
+  "printed_measurement_pairs": 60,
+  "tested_fields": [
+    {
+      "row": "Yacht Hydrodynamics",
+      "header": [
+        "Avg. Test RMSE and Std. Errors",
+        "PBP"
+      ],
+      "value": "1.02 ±0.05"
+    },
+    {
+      "row": "Yacht Hydrodynamics",
+      "header": [
+        "Avg. Test RMSE and Std. Errors",
+        "Dropout"
+      ],
+      "value": "1.11 ±0.38"
+    },
+    {
+      "row": "Year Prediction MSD",
+      "header": [
+        "Avg. Test LL and Std. Errors",
+        "Dropout"
+      ],
+      "value": "-3.588 ±NA"
+    }
+  ],
+  "unqualified_method_candidates": 2,
+  "absent_group_candidates": 0,
+  "misaligned_parent_rejected": true,
+  "absent_parent_rejected": true,
+  "same_words_rules_removed_accepted": true,
+  "gehring_table5_verified_value": "21.54"
+}

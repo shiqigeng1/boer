@@ -2,7 +2,7 @@
 
 这个仓库收录玻尔产品周赛「阅读01｜文献文档解析」作品。一份科研 PDF 即可运行。适合从双栏论文提取有序正文，或从多层、跨页表格中按行列查询数据，并回看原文位置。
 
-**[打开本题 Skill](skills/parse-scholarly-pdf/SKILL.md)** · **[本轮问题、真值与首次盲测](benchmarks/round3/)** · **[历史扫描实测](benchmarks/scan-ocr/)** · **[第二轮复核](benchmarks/round2/)**
+**[打开本题 Skill](skills/parse-scholarly-pdf/SKILL.md)** · **[本轮复核、原始失败和修复记录](benchmarks/final/)** · **[上一版的保留样本](benchmarks/round3/)** · **[历史扫描实测](benchmarks/scan-ocr/)**
 
 ## 运行
 
@@ -16,7 +16,15 @@ python3 -B "$S/scripts/find_evidence.py" evidence/document.json "关键词"
 
 先在 `evidence/reading-guide.md` 定位章节、图表和需复核的页，在 `document.md` 阅读正文、行内表格与页末脚注。`tables/index.json` 提供每格的页码、区块和位置。行名重复时可以同时指定多项条件列；跨块引文可按原文行和字框校验。实际渲染在 `previews/`。
 
-## 本轮修复
+按照具体问题处理多份附件时，可用下面的入口创建案例检查点并打印文档索引。运行环境中的实际输入与产物目录由调用方指定。
+
+```sh
+python3 -B "$S/scripts/run_case.py" --case input/case.json --work work --out output
+```
+
+`paper-objects.json` 按来源组织首页署名、摘要、图表题注、公式和参考文献。指定页问答可直接传 `--pages`；同页多表或同名实验行需核对表号、行组、条件列和完整表头。公开复核保留了首次无法自动取值的两篇论文、独立读者的实际表现、中文混排及来源范围。[查看逐项证据](benchmarks/final/)
+
+## 前一版本的测量记录
 
 两次实测先暴露了不同的问题。GloVe 的表格框线把不同语料规模的多个模型挤进同一格，Scikit-learn 的表里有两个含义不同的缺失标记。最初只能在原图划格后答全。通过正文词框恢复记录，再查同行条件列和对应表注后，两种依赖配置都能自动查回六项。复核同时保留星号代表“一小时内未收敛”、横线代表“未实现”的原文位置。[原始问题与过程](benchmarks/round3/)
 

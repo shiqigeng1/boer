@@ -7,7 +7,8 @@ from table_series import logical_table, render_table
 
 
 RECOVERED = {"horizontal_rules_metric_alignment", "horizontal_rules_numeric_grid", "ruled_header_mixed_records", "ruled_header_aligned_fields",
-             "character_ruled_statistics", "numbered_aligned_words"}
+             "character_ruled_statistics", "numbered_aligned_words", "grouped_measurement_columns",
+             "caption_aligned_matrix", "sectioned_metric_matrix"}
 
 
 def table_views(page, parts):
@@ -73,6 +74,8 @@ def page_guide(page, parts):
             tag += "，未关联结构表"
         if b.get("equation_review"):
             tag += "，需看原图"
+        if b.get("figure_review"):
+            tag += "，已定位候选图区"
         lines.append(f"- {tag} · [{bid}](document.md#{bid}) · {label}")
     for p in parts:
         lines.append(f'- 结构表 · {p["nrows"]} 行 × {p["ncols"]} 列 · {p["block_id"]} · {p["method"]}')

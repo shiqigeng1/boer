@@ -1,0 +1,42 @@
+{
+  "rich": {
+    "vector_engine": "pdfplumber",
+    "matrix_shape": [
+      20,
+      9
+    ],
+    "agreement_with_layout_transcript": 180,
+    "cells_with_page_block_bbox_sources": 180,
+    "qualified_cli_values": [
+      "4.6%",
+      "0.83%",
+      "-"
+    ],
+    "unqualified_CIFAR_10_matches": 5,
+    "imprecise_model_matches": 0,
+    "removed_field_status": "no_observed_text",
+    "shifted_outlier": "declined",
+    "caption_above_no_rules": "20 rows",
+    "unrelated_caption_or_prose_candidates_declined": 3
+  },
+  "portable": {
+    "vector_engine": null,
+    "matrix_shape": [
+      20,
+      9
+    ],
+    "agreement_with_layout_transcript": 180,
+    "cells_with_page_block_bbox_sources": 180,
+    "qualified_cli_values": [
+      "4.6%",
+      "0.83%",
+      "-"
+    ],
+    "unqualified_CIFAR_10_matches": 5,
+    "imprecise_model_matches": 0,
+    "removed_field_status": "no_observed_text",
+    "shifted_outlier": "declined",
+    "caption_above_no_rules": "20 rows",
+    "unrelated_caption_or_prose_candidates_declined": 3
+  }
+}

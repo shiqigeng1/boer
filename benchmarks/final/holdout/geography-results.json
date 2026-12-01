@@ -1,0 +1,260 @@
+{
+  "geo-final-portable": {
+    "objects_exposed": true,
+    "metadata_title": true,
+    "metadata_authors_exact_order": true,
+    "page_title_candidates_jointly_correct": true,
+    "typed_title": false,
+    "byline_status": "absent",
+    "true_byline_blocks_in_raw_page": [
+      "geography:p0001:b0019"
+    ],
+    "byline_group_blocks": [],
+    "abstract_claims_in_raw_page": {
+      "scope": true,
+      "accuracy": true
+    },
+    "abstract_claims_in_role": {
+      "scope": true,
+      "accuracy": true
+    },
+    "abstract_contaminating_markers": [],
+    "bounded_abstract": true,
+    "sections": {
+      "Study area and data": true,
+      "Methodology": true,
+      "Discussion and conclusions": true
+    },
+    "bibliography_count": 71,
+    "sequential_all_71": true,
+    "bibliography_checkpoints": {
+      "1": {
+        "source_title_present": true,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": true,
+        "n_parts": 2,
+        "pages": [
+          21
+        ],
+        "bounded_match": true
+      },
+      "36": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": true,
+        "n_parts": 1,
+        "pages": [
+          23
+        ],
+        "bounded_match": false
+      },
+      "71": {
+        "source_title_present": true,
+        "other_numbered_titles_in_same_record": [
+          "29",
+          "59",
+          "60",
+          "62",
+          "64",
+          "65",
+          "67",
+          "68",
+          "69",
+          "70"
+        ],
+        "valid_page_blocks": true,
+        "n_parts": 15,
+        "pages": [
+          24
+        ],
+        "bounded_match": false
+      }
+    }
+  },
+  "geo-final-rich": {
+    "objects_exposed": true,
+    "metadata_title": true,
+    "metadata_authors_exact_order": true,
+    "page_title_candidates_jointly_correct": true,
+    "typed_title": false,
+    "byline_status": "wrong_group",
+    "true_byline_blocks_in_raw_page": [
+      "geography:p0001:b0016"
+    ],
+    "byline_group_blocks": [
+      "geography:p0001:b0002",
+      "geography:p0001:b0014",
+      "geography:p0001:b0015"
+    ],
+    "abstract_claims_in_raw_page": {
+      "scope": true,
+      "accuracy": true
+    },
+    "abstract_claims_in_role": {
+      "scope": true,
+      "accuracy": true
+    },
+    "abstract_contaminating_markers": [],
+    "bounded_abstract": true,
+    "sections": {
+      "Study area and data": true,
+      "Methodology": true,
+      "Discussion and conclusions": true
+    },
+    "bibliography_count": 71,
+    "sequential_all_71": true,
+    "bibliography_checkpoints": {
+      "1": {
+        "source_title_present": true,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": true,
+        "n_parts": 2,
+        "pages": [
+          21
+        ],
+        "bounded_match": true
+      },
+      "36": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": true,
+        "n_parts": 1,
+        "pages": [
+          23
+        ],
+        "bounded_match": false
+      },
+      "71": {
+        "source_title_present": true,
+        "other_numbered_titles_in_same_record": [
+          "29",
+          "59",
+          "60",
+          "62",
+          "64",
+          "65",
+          "67",
+          "68",
+          "69",
+          "70"
+        ],
+        "valid_page_blocks": true,
+        "n_parts": 15,
+        "pages": [
+          24
+        ],
+        "bounded_match": false
+      }
+    }
+  },
+  "geo-release-portable": {
+    "objects_exposed": false,
+    "metadata_title": true,
+    "metadata_authors_exact_order": true,
+    "page_title_candidates_jointly_correct": true,
+    "typed_title": false,
+    "byline_status": "absent",
+    "true_byline_blocks_in_raw_page": [
+      "geography:p0001:b0019"
+    ],
+    "byline_group_blocks": [],
+    "abstract_claims_in_raw_page": {
+      "scope": true,
+      "accuracy": true
+    },
+    "abstract_claims_in_role": {
+      "scope": false,
+      "accuracy": false
+    },
+    "abstract_contaminating_markers": [],
+    "bounded_abstract": false,
+    "sections": {
+      "Study area and data": true,
+      "Methodology": true,
+      "Discussion and conclusions": true
+    },
+    "bibliography_count": 0,
+    "sequential_all_71": false,
+    "bibliography_checkpoints": {
+      "1": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": false,
+        "n_parts": 0,
+        "pages": [],
+        "bounded_match": false
+      },
+      "36": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": false,
+        "n_parts": 0,
+        "pages": [],
+        "bounded_match": false
+      },
+      "71": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": false,
+        "n_parts": 0,
+        "pages": [],
+        "bounded_match": false
+      }
+    }
+  },
+  "geo-release-rich": {
+    "objects_exposed": false,
+    "metadata_title": true,
+    "metadata_authors_exact_order": true,
+    "page_title_candidates_jointly_correct": true,
+    "typed_title": false,
+    "byline_status": "absent",
+    "true_byline_blocks_in_raw_page": [
+      "geography:p0001:b0016"
+    ],
+    "byline_group_blocks": [],
+    "abstract_claims_in_raw_page": {
+      "scope": true,
+      "accuracy": true
+    },
+    "abstract_claims_in_role": {
+      "scope": false,
+      "accuracy": false
+    },
+    "abstract_contaminating_markers": [],
+    "bounded_abstract": false,
+    "sections": {
+      "Study area and data": true,
+      "Methodology": true,
+      "Discussion and conclusions": true
+    },
+    "bibliography_count": 0,
+    "sequential_all_71": false,
+    "bibliography_checkpoints": {
+      "1": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": false,
+        "n_parts": 0,
+        "pages": [],
+        "bounded_match": false
+      },
+      "36": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": false,
+        "n_parts": 0,
+        "pages": [],
+        "bounded_match": false
+      },
+      "71": {
+        "source_title_present": false,
+        "other_numbered_titles_in_same_record": [],
+        "valid_page_blocks": false,
+        "n_parts": 0,
+        "pages": [],
+        "bounded_match": false
+      }
+    }
+  }
+}

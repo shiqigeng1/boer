@@ -1,0 +1,15 @@
+{
+  "wilson_jats_numbered_references": 69,
+  "matched_by_number_and_unique_text_window": 69,
+  "wilson_author_surnames": 13,
+  "bert_title_authors_affiliation_abstract": true,
+  "bert_figure1_caption_source_blocks": 5,
+  "bert_figure1_graphic_bounds": [
+    73.63,
+    60.61,
+    524.45,
+    244.18
+  ],
+  "two_false_section_titles_removed": true,
+  "scope": "Development papers. Three-token reference anchors do not certify whole-entry equality."
+}

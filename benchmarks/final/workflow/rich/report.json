@@ -1,0 +1,37 @@
+{
+  "paper": "https://proceedings.mlr.press/v70/gehring17a.html",
+  "mode": "standard",
+  "ranked_top1": "physical page 7 table caption with 88/48 core limitation",
+  "table_rows_examined": 11,
+  "m40_s": [
+    221,
+    406
+  ],
+  "difference_s": 185,
+  "relative_change_percent": 83.71,
+  "verified_gtx1080ti_rows": [
+    "ConvS2S GPU (GTX-1080ti) b=1",
+    "ConvS2S GPU (GTX-1080ti) b=5"
+  ],
+  "final_status": "success",
+  "counterchecks": {
+    "sign": "case_result: /difference_s: answer differs from difference of the two printed operands",
+    "percent vs percentage points": "case_result: /increase_pct: answer differs from relative_change_pct of the two printed operands",
+    "missing printed configuration": "case_result: /listed_configurations: listed labels differ from the complete indexed table scope",
+    "invented configuration": "case_result: /listed_configurations: listed labels differ from the complete indexed table scope",
+    "wrong page in final answer": "case_result: wrong physical page for paper:p0007:b0016",
+    "wrong bbox in final answer": "case_result: quote differs from text inside the cited coordinates: paper:p0007:b0016",
+    "unauthorized digit substring": "case_result: quoted text absent at the supplied location: paper:p0007:b0018",
+    "empty translation": "case_result: $.cpu_comparison_zh has invalid text length",
+    "missing file in final answer": "case_result: /files: missing or empty deliverable absent.png",
+    "fake preview file in final answer": "case_result: /files: unexpected .png file header bad-preview.png",
+    "invented zero for missing row": "case_result: /missing_time_s: missing_row requires a null value and an absent literal row label"
+  },
+  "kept_prior_result": true,
+  "previous_interface": {
+    "unmodified_literal_query_hits": 0,
+    "accepted_wrong_page_inside_draft": true
+  },
+  "elapsed_s": 8.94,
+  "note": "Public development example; Chinese translation and scope interpreted by the reviewer."
+}

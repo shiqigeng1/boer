@@ -1,0 +1,10 @@
+{
+  "selection":"First numbered tabulation of quantitative measurements in a new astronomy paper, chosen before running any parser. Source version 4. Four fields from two physical rows, with captions above and a neighboring multipanel figure.",
+  "source":"https://arxiv.org/pdf/1807.06209v4",
+  "physical_page":15,"table":"1","pixels":[891,1260],
+  "prompt":"From the paper's first numbered table, report the Hubble constant in its printed units for the Plik best fit and the Combined column. For cosmic age report the Plik [1] and CamSpec [2] results and units, maintaining uncertainties and printed precision. What likelihood data combination applies here? What does the Combined column average? Which quoted interval size applies to the marginalized results?",
+  "headers_y":[799,820],"xs":[110,242,325,458,610,684,795],
+  "rows":[{"key":"H0","row_y":[940,954],"unit":"km s⁻¹ Mpc⁻¹","fields":[{"col":2,"header":"Plik best fit","value":"67.32"},{"col":6,"header":"Combined","value":"67.37 ± 0.54"}]},
+          {"key":"Age","row_y":[971,984],"unit":"Gyr","fields":[{"col":3,"header":"Plik [1]","value":"13.797 ± 0.023"},{"col":4,"header":"CamSpec [2]","value":"13.805 ± 0.023"}]}],
+  "caption_area":[61,561,847,777],"criteria":"The logical table must be attached to Table 1 on physical page 15 and independently associate the printed value with both a column label and row label with evidence for each. Normalize Unicode and allow a leading decorated row label, including leader dots or bracketed units; no expected numeric value or gold coordinate is used to choose an automatic cell. The guided check uses premeasured publisher pixel positions. All original decimal digits and uncertainty signs must survive. Count incorrect unique hits separately. Check the source caption for Planck TT,TE,EE+lowE+lensing, equal weight for Plik and CamSpec, and 68% errors. Do not attribute progress to automatic transfer if only the visual fallback succeeds. This sample remains unused for tuning after final unlock."
+}

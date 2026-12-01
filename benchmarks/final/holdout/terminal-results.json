@@ -1,0 +1,193 @@
+{
+  "candidate_manifest_sha256": "d184a410f7e3fdbb5cbdc6f29ea0d27f8362531df8b3ead8b339a97a94922a69",
+  "opened_papers": {
+    "rich": {
+      "questions": {
+        "a": {
+          "auto": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "guided": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "qualitative": {
+            "difference_correct": true,
+            "caption_facts": true,
+            "date": true
+          },
+          "published": "success",
+          "quote_count": 150
+        },
+        "b": {
+          "auto": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "guided": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "qualitative": {
+            "fact_count": 4,
+            "facts": {
+              "parameter": true,
+              "fit": true,
+              "invariance": true,
+              "unit_temperature": true
+            },
+            "section": true,
+            "decrease": true,
+            "dash": true
+          },
+          "published": "success",
+          "quote_count": 153
+        }
+      },
+      "figure_landmarks": 7,
+      "default_crop_landmarks": 7
+    },
+    "portable": {
+      "questions": {
+        "a": {
+          "auto": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "guided": {
+            "correct": 8,
+            "wrong": 0,
+            "fields": 8
+          },
+          "qualitative": {
+            "difference_correct": true,
+            "caption_facts": true,
+            "date": true
+          },
+          "published": "success",
+          "quote_count": 150
+        },
+        "b": {
+          "auto": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "guided": {
+            "correct": 3,
+            "wrong": 0,
+            "fields": 3
+          },
+          "qualitative": {
+            "fact_count": 4,
+            "facts": {
+              "parameter": true,
+              "fit": true,
+              "invariance": true,
+              "unit_temperature": true
+            },
+            "section": true,
+            "decrease": true,
+            "dash": true
+          },
+          "published": "success",
+          "quote_count": 153
+        }
+      },
+      "figure_landmarks": 7,
+      "default_crop_landmarks": 7
+    }
+  },
+  "reserve": {
+    "base": {
+      "rich": {
+        "automatic": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "guided": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "total": 4,
+        "caption_facts": {
+          "data_combination": true,
+          "interval": true,
+          "weight": true
+        },
+        "printed_row_labels_with_units": {
+          "H0": "H 0 [ km s−1 Mpc−1] . . .",
+          "Age": "Age [Gyr] . . . . . . . . ."
+        }
+      },
+      "portable": {
+        "automatic": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "guided": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "total": 4,
+        "caption_facts": {
+          "data_combination": true,
+          "interval": true,
+          "weight": true
+        },
+        "printed_row_labels_with_units": {
+          "H0": "H 0 [ km s−1 Mpc−1] . . .",
+          "Age": "Age [Gyr] . . . . . . . . ."
+        }
+      }
+    },
+    "candidate": {
+      "rich": {
+        "automatic": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "guided": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "total": 4,
+        "caption_facts": {
+          "data_combination": true,
+          "interval": true,
+          "weight": true
+        },
+        "printed_row_labels_with_units": {
+          "H0": "H 0 [ km s−1 Mpc−1] . . .",
+          "Age": "Age [Gyr] . . . . . . . . ."
+        }
+      },
+      "portable": {
+        "automatic": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "guided": {
+          "correct": 4,
+          "wrong": 0
+        },
+        "total": 4,
+        "caption_facts": {
+          "data_combination": true,
+          "interval": true,
+          "weight": true
+        },
+        "printed_row_labels_with_units": {
+          "H0": "H 0 [ km s−1 Mpc−1] . . .",
+          "Age": "Age [Gyr] . . . . . . . . ."
+        }
+      }
+    }
+  }
+}

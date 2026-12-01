@@ -5,7 +5,7 @@ import itertools
 import re
 import statistics
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 
 
 CAPTION_NUMBER = r"(?:[A-Z]?[.\-]?\d+(?:[.\-]\d+)*|[IVXLCDM]+\b|[一二三四五六七八九十Ⅰ-Ⅻ]+)"
@@ -13,6 +13,7 @@ TABLE_CAPTION = re.compile(r"^(?:table|tab\.|表|续表)\s*" + CAPTION_NUMBER, r
 FIGURE_CAPTION = re.compile(r"^(?:figure|fig\.?|图|圖)\s*" + CAPTION_NUMBER, re.I)
 SECTION_NUMBER = r"(?:[1-9]\d?(?:\.\d+)*|[A-Z](?:\.\d+)+)"
 NOTE_MARK = re.compile(r"(?:\d{1,2}|[*†‡§])")
+HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 
 
 def union(items):
@@ -61,6 +62,51 @@ def line_fragments(words, parent, width):
                 groups.append([])
         groups[-1].append(word)
     return [{"bbox": union(g), "text": join_words(g), "words": g, "parent": parent} for g in groups]
+
+
+def merge_cjk_font_runs(lines):
+    """Restore a Chinese line when an embedded Latin font split its run into overlapping fragments."""
+    groups = defaultdict(list)
+    for ln in lines:
+        if isinstance(ln["parent"],int):
+            groups[ln["parent"]].append(ln)
+    replaced = {}
+    removed = set()
+    for members in groups.values():
+        if len(members)<2:
+            continue
+        han = [w for ln in members for w in ln["words"] if HAN.search(w["text"])]
+        if not han or not any(re.search("[A-Za-z0-9]",ln["text"]) for ln in members):
+            continue
+        size = statistics.median(line_height(w) for w in han)
+        rows = []
+        for ln in sorted(members,key=middle_y):
+            if not rows or middle_y(ln)-middle_y(rows[-1][0]) > .58*size:
+                rows.append([])
+            rows[-1].append(ln)
+        for row in rows:
+            runs = []
+            right = float("-inf")
+            for ln in sorted(row,key=lambda item:item["bbox"][0]):
+                if not runs or ln["bbox"][0]-right > .38*size:
+                    runs.append([])
+                    right = ln["bbox"][2]
+                right=max(right,ln["bbox"][2])
+                runs[-1].append(ln)
+            for run in runs:
+                if len(run)<2 or any(ln.get("glyphs") or ln.get("math_markup_candidate") for ln in run):
+                    continue
+                if not any(a["bbox"][2]-b["bbox"][0]>.14*size for a,b in zip(run,run[1:])):
+                    continue
+                if not (any(HAN.search(ln["text"]) for ln in run) and any(re.search("[A-Za-z0-9]",ln["text"]) for ln in run)):
+                    continue
+                words = sorted((w for ln in run for w in ln["words"]),key=lambda w:w["bbox"][0])
+                source=max(run,key=lambda ln:len(HAN.findall(ln["text"])))
+                merged = dict(source,words=words,bbox=union(words),text=join_words(words),
+                              recovered_font_runs=len(run))
+                replaced[id(run[0])]=merged
+                removed.update(id(ln) for ln in run[1:])
+    return [replaced.get(id(ln),ln) for ln in lines if id(ln) not in removed]
 
 
 def annotate_typefaces(lines, glyphs):
@@ -209,6 +255,28 @@ def _wrapped_headings(lines, typical):
     for ln in lines:
         groups.setdefault(ln["parent"], []).append(ln)
     for group in groups.values():
+        # Hanging CJK subsection titles wrap below the first title character,
+        # with a gap to the left-aligned numeric hierarchy. Verify the actual
+        # Chinese glyphs' size/position, including when XML has no font label.
+        if 2<=len(group)<=3 and any(HAN.search(ln["text"]) for ln in group):
+            group.sort(key=middle_y)
+            head=group[0]
+            if re.match(r"^[1-9]\d?(?:\.\d{1,2}){1,3}\s*(?=[\u3400-\u9fff\uf900-\ufaff])",head["text"]):
+                leading=next(w for w in head["words"] if HAN.search(w["text"]))
+                h = line_height(leading)
+                aligned = all(ln["kind"] in {"heading","paragraph","heading_candidate"} and
+                              HAN.search(ln["text"]) and len(ln["text"])<=36 and
+                              not re.search(r"[，,。；;：:=<>！？]",ln["text"]) for ln in group)
+                if aligned and leading["bbox"][0]-head["bbox"][0]>h and all(
+                        abs(ln["bbox"][0]-leading["bbox"][0])<.35*h and
+                        .65*h< middle_y(ln)-middle_y(prev)<2.3*h and
+                        abs(line_height(ln["words"][0])-h)<.3*h and
+                        ln["bbox"][2]<head["bbox"][2]-h
+                        for prev,ln in zip(group,group[1:])):
+                    for ln in group:
+                        ln["kind"]="heading"
+                        ln["wrapped_heading"]=True
+                    continue
         if not 2 <= len(group) <= 4 or not any(ln["kind"] == "heading" for ln in group):
             continue
         group.sort(key=middle_y)
@@ -437,6 +505,7 @@ def _paragraph_breaks(lines, typical):
 
 
 def make_blocks(lines, elements, width, height, page_no):
+    lines = merge_cjk_font_runs(lines)
     prose_heights = [line_height(l) for l in lines if len(l["text"]) >= 30 and l["bbox"][2] - l["bbox"][0] > .19 * width
                      and sum(ch.isalpha() for ch in l["text"]) > .52 * len(l["text"])]
     if len(prose_heights) >= 8:

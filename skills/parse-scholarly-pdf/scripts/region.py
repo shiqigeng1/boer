@@ -53,7 +53,8 @@ def main():
                 h.update(chunk)
         if h.hexdigest() != doc["sha256"]:
             parser.error("the PDF digest differs from the indexed source")
-        x0,y0,x1,y1 = block.get("equation_review",{}).get("bbox",block["bbox"])
+        review = block.get("equation_review") or block.get("figure_review") or {}
+        x0,y0,x1,y1 = review.get("bbox",block["bbox"])
         w,h = page["size_pt"]
         scale = args.dpi/72
         left,top = math.floor(max(0,x0-args.pad)*scale), math.floor(max(0,y0-args.pad)*scale)

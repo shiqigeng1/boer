@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-01T15:21:20.529515+00:00",
+  "sha256": {
+    "protocol.json": "4fb28b32af643691674ec0ae84901d5281b2a2ab9df68c095643c42f9308a7e1",
+    "a.pdf": "76a3872d244793563a5b000b818cbaf0ca8972ab1145d32be474c05b2a8f3070",
+    "b.pdf": "df7c93f97204f8a3c2b10f6d5bf5265baac25f00c1ae3b473a3e1dbc102dacb2",
+    "a-page.png": "ce7cefc8944d2446d7c5cc70a399fb51b932200d0aa3373167db2036ba91fdba",
+    "b-page.png": "5ce80d747fea60f0d7b85db5c23fd349a1e22864bc74eb2f0be602149d883fe4"
+  }
+}
