@@ -1,0 +1,27 @@
+paper	page	source paragraph prefix
+mckinney	1	Python is being used increasingly
+mckinney	1	A major issue for would-be
+mckinney	1	In this paper we are concerned with data structures
+mckinney	1	Statistical data sets commonly arrive
+mckinney	1	Structured (or record) arrays
+mckinney	2	Beyond observational data
+mckinney	2	An Index stores the labels
+mckinney	2	These labels are used to provide
+mckinney	2	Operations between related
+seabold	2	It should not be the case
+seabold	2	First, we employ a distributed
+seabold	2	The design of the package itself
+seabold	2	Currently, we have five modules
+seabold	2	The last main part of the package
+seabold	4	We hope that the above discussion
+seabold	4	In addition to the authors of this paper
+wilson	2	Scientists writing software need to write
+wilson	2	Science often involves repetition
+wilson	2	A file containing commands
+wilson	3	In order to maximize reproducibility
+wilson	3	Programmers are most productive
+wilson	3	The standard solution in both industry
+wilson	3	Crucially, if several people
+wilson	3	Many good VCSes are open
+wilson	3	Anything that is repeated
+wilson	3	At larger scales

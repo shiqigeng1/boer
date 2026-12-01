@@ -1,0 +1,20 @@
+{
+  "table": {
+    "paper": "seabold",
+    "page": 4,
+    "side": "L",
+    "author_source": "my_paper.rst line 419 onward, code output, visibly typeset monospaced",
+    "row_headers": ["Real GDP", "Real Investment"],
+    "column_headers": ["Mean", "Std Dev."],
+    "body": [["7221.17", "3207.03"], ["1012.86", "583.66"]]
+  },
+  "equation": {
+    "paper": "seabold",
+    "page": 4,
+    "side": "L",
+    "author_source": "my_paper.rst line 372, eq2; numbered (2) in PDF",
+    "printed_label": "(2)",
+    "symbols_in_order": ["β", "β", "∆|Δ", "ε|ϵ"],
+    "subscripts_in_order": ["t", "1", "t", "3", "t", "t", "t"]
+  }
+}

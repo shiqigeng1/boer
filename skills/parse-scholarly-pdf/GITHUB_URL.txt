@@ -1,0 +1,2 @@
+https://github.com/shiqigeng1/boer/tree/main/skills/parse-scholarly-pdf
+SKILL.md

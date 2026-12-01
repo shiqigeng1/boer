@@ -1,0 +1,56 @@
+paper	page	side	role	source anchor (publication order)
+mckinney	1	L	heading	Introduction
+mckinney	1	L	text	Python is being used increasingly in scientific applications
+mckinney	1	L	text	A major issue for would-be statistical Python programmers
+mckinney	1	L	text	In this paper we are concerned with data structures and tools
+mckinney	1	R	heading	Statistical data sets
+mckinney	1	R	text	Statistical data sets commonly arrive in tabular format
+mckinney	1	R	text	Structured (or record) arrays such as this can be effective
+mckinney	1	R	text	R provides the data.frame class which can similarly store
+mckinney	2	L	text	pandas provides a similarly-named DataFrame class
+mckinney	2	L	text	This data can be reshaped into a different form
+mckinney	2	L	text	Beyond observational data, one will also frequently encounter
+mckinney	2	L	heading	pandas data model
+mckinney	2	R	text	An Index stores the labels in two ways
+mckinney	2	R	text	Creating this dict allows the objects to perform lookups
+mckinney	2	R	text	These labels are used to provide alignment when performing
+mckinney	2	R	heading	Data alignment
+mckinney	2	R	text	Operations between related, but differently-sized data sets
+mckinney	2	R	text	One might choose to explicitly align
+seabold	2	L	heading	Statsmodels: Development and Design
+seabold	2	L	text	It should not be the case that different conclusions
+seabold	2	L	text	First, we employ a distributed version control system
+seabold	2	L	text	The design of the package itself is straightforward
+seabold	2	L	text	With this in mind, we have a base class
+seabold	2	R	heading	Package Overview
+seabold	2	R	text	Currently, we have five modules in the main codebase
+seabold	2	R	text	In addition to the models and the related post-estimation
+seabold	2	R	text	The last main part of the package is the datasets
+seabold	2	R	heading	Examples
+seabold	2	R	text	All of the following examples use the datasets included
+seabold	4	L	text	Economic theory suggests that the following model
+seabold	4	L	text	Assuming that we have a correctly specified model
+seabold	4	L	heading	Conclusion and Outlook
+seabold	4	R	text	We hope that the above discussion gives some idea
+seabold	4	R	heading	Acknowledgements
+seabold	4	R	text	In addition to the authors of this paper
+wilson	2	L	text	Make incremental changes.
+wilson	2	L	text	Add assertions to programs to check their operation.
+wilson	2	L	text	Use a profiler to identify bottlenecks.
+wilson	2	L	text	Use an issue tracking tool.
+wilson	2	L	heading	Write Programs for People, Not Computers
+wilson	2	L	text	Scientists writing software need to write code that both executes
+wilson	2	R	heading	Let the Computer Do the Work
+wilson	2	R	text	Science often involves repetition of computational tasks
+wilson	2	R	text	A file containing commands for an interactive system
+wilson	3	L	text	In order to maximize reproducibility
+wilson	3	L	heading	Make Incremental Changes
+wilson	3	L	text	Programmers are most productive when they work in small steps
+wilson	3	L	text	The standard solution in both industry and open source
+wilson	3	L	text	Crucially, if several people have edited files simultaneously
+wilson	3	R	text	Many good VCSes are open source and freely available
+wilson	3	R	heading	Don't Repeat Yourself (or Others)
+wilson	3	R	text	Anything that is repeated in two or more places
+wilson	3	R	text	At larger scales, it is vital that scientific programmers
+wilson	3	R	heading	Plan for Mistakes
+wilson	3	R	text	The first line of defense is defensive programming

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "mckinney.pdf",
+    "url": "https://raw.githubusercontent.com/scipy-conference/scipy_proceedings_archive/d015f3f70567a517b23c1c3f559c31792e464dfa/scipy2010/papers/mckinney/mckinney.pdf",
+    "rev": "d015f3f70567a517b23c1c3f559c31792e464dfa",
+    "sha256": "e6d055a02501856d63aa7a2fe9d4f09184c5813e4362efa5fab137c38a93aa65",
+    "bytes": 125394
+  },
+  {
+    "file": "pandas_scipy.rst",
+    "url": "https://raw.githubusercontent.com/scipy-conference/scipy_proceedings_archive/d015f3f70567a517b23c1c3f559c31792e464dfa/scipy2010/papers/mckinney/pandas_scipy.rst",
+    "rev": "d015f3f70567a517b23c1c3f559c31792e464dfa",
+    "sha256": "02d7c027e6b2e2fa9cb720979a36d2c657366419f55de3b0816dcbaae2072737",
+    "bytes": 32888
+  },
+  {
+    "file": "seabold.pdf",
+    "url": "https://raw.githubusercontent.com/scipy-conference/scipy_proceedings_archive/d015f3f70567a517b23c1c3f559c31792e464dfa/scipy2010/papers/seabold/seabold.pdf",
+    "rev": "d015f3f70567a517b23c1c3f559c31792e464dfa",
+    "sha256": "e1d44df233fca087af63b1736ebd400bb6e10581ab9f2134d1d19e17b7b74054",
+    "bytes": 141640
+  },
+  {
+    "file": "my_paper.rst",
+    "url": "https://raw.githubusercontent.com/scipy-conference/scipy_proceedings_archive/d015f3f70567a517b23c1c3f559c31792e464dfa/scipy2010/papers/seabold/my_paper.rst",
+    "rev": "d015f3f70567a517b23c1c3f559c31792e464dfa",
+    "sha256": "5dc892737baa9ef17ce20ab3b18b9c82f8f000de27c0c1b748c9e11b0af7810b",
+    "bytes": 27704
+  },
+  {
+    "file": "wilson.pdf",
+    "url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.1001745&type=printable",
+    "sha256": "8e85cf1b7bc9738f152e16709105b8951cecbe8621b55933d17ecdf63f75ea47",
+    "bytes": 183769
+  },
+  {
+    "file": "wilson.xml",
+    "url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.1001745&type=manuscript",
+    "sha256": "c6320f13fc4aecf1a59c2ec3a04a8205324a15a6eac24c4218ded1a1cb67479d",
+    "bytes": 76564
+  }
+]
