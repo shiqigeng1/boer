@@ -1,0 +1,3 @@
+Synthetic teaching record, calibration run.
+Probe A: 12 mV
+Probe B: 8 mV

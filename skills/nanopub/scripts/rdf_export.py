@@ -52,6 +52,8 @@ def render(case, claim, creator, fmt, root=None, created=None):
         add("assertion", node, "rdf:value", lit(decimal) + "^^" + term("xsd:decimal"))
         for key in ("role", "operator", "unit", "applies_to"):
             add("assertion", node, "c:" + key, lit(quantity[key]))
+        if quantity.get("metric"):
+            add("assertion", node, "c:metric", lit(quantity["metric"]))
         for ev in quantity["evidence"]:
             add("provenance", node, "prov:wasDerivedFrom", local("evidence-" + str(ev)))
     add("assertion", c, "rdf:value", lit(claim["statement"]))

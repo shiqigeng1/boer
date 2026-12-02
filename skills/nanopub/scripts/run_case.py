@@ -1,9 +1,11 @@
 """Bind a curated draft, optionally export and query RDF, then deliver the case JSON."""
 import argparse
+from datetime import datetime, timezone
 import json
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from bind import bind
@@ -57,6 +59,8 @@ def rdf_files(bound, directory, creator, fmt):
 
 
 def run(args):
+    started = datetime.now(timezone.utc)
+    clock = time.monotonic()
     case = read_json(args.case)
     draft = read_json(args.draft)
     if type(draft.get("case_id")) != type(case["case_id"]) or draft["case_id"] != case["case_id"]:
@@ -120,22 +124,58 @@ def run(args):
                "uncertainty": uncertainties + issues, "changes": changes, "artifacts": assets}
     if coverage:
         default["coverage"] = coverage
+    mapping = args.map
+    if mapping is None and "output_map" in draft:
+        mapping = work / "output-map.json"
+        write_result(mapping, draft["output_map"])
+    if mapping:
+        # Case-specific decisions are supplied by the reader; the engine never infers
+        # an answer from a field label. Only keys selected by the projection are delivered.
+        default["case_fields"] = draft.get("case_fields", {})
+        if not isinstance(default["case_fields"], dict):
+            raise ValueError("case_fields must be an object with case-specific answers")
+        by_name = {Path(rel).name: rel for rel in assets}
+        default["files"] = {"graphs": [p for p in assets if Path(p).suffix in {".trig", ".nq"}]}
+        for key, filename in [("evidence_query", "evidence.rq"), ("evidence_results", "query-results.json"),
+                              ("quantity_query", "quantities.rq"), ("quantity_results", "quantities.srj")]:
+            if filename in by_name:
+                default["files"][key] = by_name[filename]
+        if args.method_log:
+            default["files"]["method_log"] = "method-log.md"
     write_result(work / "payload.json", default)
     staging = work / "result.json"
-    inspection = deliver(argparse.Namespace(case=args.case, payload=work / "payload.json", map=args.map,
+    inspection = deliver(argparse.Namespace(case=args.case, payload=work / "payload.json", map=mapping,
                          output=staging, check_only=False, artifact=[]))
+    if args.method_log:
+        end = datetime.now(timezone.utc)
+        lines = ["# Local extraction log", "",
+                 f"Case ID: {case['case_id']}", f"Program start (UTC): {started.isoformat()}",
+                 f"Workspace result written (UTC): {end.isoformat()}", f"Program seconds: {time.monotonic()-clock:.3f}",
+                 f"Supported assertions: {len(bound['claims'])}", f"Output status: {default['status']}",
+                 f"Generated RDF-related artifacts: {len(assets)}", "", "## Reader-supplied session information", ""]
+        details = draft.get("method", {})
+        for field in ("first_input_read", "commands_before_generation", "self_checks", "retries", "human_repairs"):
+            value = details.get(field) if isinstance(details, dict) else None
+            lines.append(f"- {field}: {json.dumps(value, ensure_ascii=False) if value is not None else 'not recorded'}")
+        (work / "method-log.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     args.output.mkdir(parents=True, exist_ok=True)
     final = args.output / "result.json"
     if final.exists():
         old = read_json(final)
         if old.get("case_id") != case["case_id"]:
             raise ValueError(f"Output belongs to another case. This run is available at {staging}.")
-        if old.get("status") == "success" and issues and not args.replace_with_partial:
+        status_fields = {"status", "run_status"}
+        if mapping:
+            status_fields.update(k for k, pointer in read_json(mapping).items() if pointer == "/status")
+        if any(old.get(key) == "success" for key in status_fields) and issues and not args.replace_with_partial:
             raise ValueError(f"Partial retry retained at {staging}; previous successful result preserved. "
                              "Use --replace-with-partial if the previous result needs correction.")
     if assets:
         shutil.copytree(directory, args.output / name)
-    # Publish JSON after its referenced artifacts are complete. Earlier runs remain usable.
+    if args.method_log:
+        temp_log = args.output / (work.name + ".log.tmp")
+        shutil.copyfile(work / "method-log.md", temp_log)
+        temp_log.replace(args.output / "method-log.md")
     write_result(final, read_json(staging))
     print(json.dumps({"result": str(final), "status": default["status"], "claims": len(bound["claims"]),
                       "issues": issues, "contract_review": inspection["manual_review"],
@@ -152,6 +192,7 @@ if __name__ == "__main__":
     p.add_argument("--rdf", choices=["trig", "nquads"], help="also deliver named graphs, query and bindings")
     p.add_argument("--creator", help="actual nanopublication curator, required for RDF")
     p.add_argument("--replace-with-partial", action="store_true", help="replace a prior success with this reviewed partial result")
+    p.add_argument("--method-log", action="store_true", help="write measured program timing and reader-supplied method details")
     args = p.parse_args()
     if args.rdf and not (args.creator or "").strip():
         p.error("--rdf requires --creator")

@@ -3,9 +3,11 @@ name: nanopub
 description: Extract independently testable scientific assertions from a paper, bind each to minimal located evidence and verified source metadata, and deliver case-specific JSON or queryable RDF nanopublications. Also use to audit existing claims, identify unsupported relations, or repair evidence links.
 ---
 
-# 论文断言与证据 · v2.0
+# 论文断言与证据 · v2.1
 
 从 /input/case.json、task.md 和实际材料确定目标、交付语言、证据范围和 output_contract。工作区用 /app/work，最终文件放 /app/output。抽取、修订既有断言和查询各按案例要求执行。材料残缺或时间紧时先交付有依据的部分，指出未完成的请求和缺少什么材料。
+
+**直接生成完整交付**。先按下文从材料编写一份 draft.json。案例字段名不同、还问来源裁决或未报告信息时，把这些回答放进 draft.case_fields，在 draft.output_map 中指定去向。同一次 run_case.py 调用可完成字段映射、命名图导出和查询。需要按指标检回数值时填 quantities 中的 applies_to、metric、value、unit、evidence；数值查询同时返回证据位置、原文、来源与编制者。[带自定义字段的可运行输入](examples/mapped-draft.json)
 
 ## 从原文建立草稿
 
@@ -25,9 +27,13 @@ S=/skills/weekly-skill
 python "$S/scripts/run_case.py" /input/case.json /app/work/draft.json
 ```
 
+要实际试用带数值、附加问题和自定义字段的教学例，可在空工作目录执行 `python "$S/scripts/run_case.py" "$S/examples/mapped-case.json" "$S/examples/mapped-draft.json" --rdf trig --creator "example reader" --work work --output out`。示意结果为 1 条比较断言、2 行带原文位置的数值和一份针对重复性的回答。案例有自定义问题时把本例的字段键改为实际契约。
+
 常见字段 case_id、status、assertions、sources、evidence、uncertainty、changes、artifacts 由脚本组装。多处证据的 claim_id、引文、行号、字符偏移和哈希来自实际绑定。有未覆盖目标、错误引文或待复核提示时，检查输出的 issues 和工作目录 bound.json。对每条提示核对具体论文内容，修正草稿；确属误报时在该断言的 review 中写明核对位置和理由再运行。科学证据本身有不确定性时仍可以正确完成抽取。
 
 同案的部分失败重试会将本轮结果保存在打印的工作目录，保留已有成功交付。确认原结果确需撤换时可加 `--replace-with-partial`。如果反复运行，检查 result.json 实际引用的附件目录。
+
+需要运行日志时加 `--method-log`。程序写入 method-log.md，记录本次软件调用起止时间、断言数及状态。人工或 Agent 阅读、干预和重试的过程另在 draft.method 中按真实情况填写 first_input_read、commands_before_generation、self_checks、retries、human_repairs；缺项会显示未记录。
 
 契约使用其他字段名时加 `--map /app/work/mapping.json`，例如 `{"findings":"/assertions","citations":"/sources","limitations":"/uncertainty","status":"/status"}`。映射只输出指定字段及 case_id。遇到嵌套、特殊语言、枚举或自定义附件格式，请按原约定调整工作目录的 payload.json，用下列命令写入并回读实际交付。结构检查通过后，对照 task.md 再查数量、语义及提示中列出的人工检查项。
 

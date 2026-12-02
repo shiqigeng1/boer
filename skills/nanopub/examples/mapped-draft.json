@@ -1,0 +1,20 @@
+{
+  "case_id": "teaching-probes",
+  "sources": [{"id":"s1","title":"Synthetic calibration record","version":"fixture","text_file":"mapped-source.txt"}],
+  "claims": [{
+    "id":"c1","subject":"Probe A","relation":"comparison","predicate":"had higher output voltage than","object":"Probe B",
+    "statement":"In the teaching calibration run, output voltage was higher for probe A (12 mV) than for probe B (8 mV).",
+    "force":"inferred","conditions":"Teaching calibration run only.",
+    "basis":"Both readings share units in the supplied record; the comparison is derived from those readings.",
+    "evidence":[
+      {"source_id":"s1","locator":"Calibration record, row A","role":"direct","quote":"Probe A: 12 mV"},
+      {"source_id":"s1","locator":"Calibration record, row B","role":"direct","quote":"Probe B: 8 mV"}
+    ],
+    "quantities":[
+      {"role":"reading","metric":"output voltage","applies_to":"Probe A","value":"12","operator":"=","unit":"mV","evidence":[1],"binding":{"evidence":1,"text":"Probe A: 12 mV","label":"Probe A"}},
+      {"role":"reading","metric":"output voltage","applies_to":"Probe B","value":"8","operator":"=","unit":"mV","evidence":[2],"binding":{"evidence":2,"text":"Probe B: 8 mV","label":"Probe B"}}
+    ]
+  }],
+  "case_fields":{"repeatability":"The teaching record supplies a single run. Repeatability is undetermined."},
+  "output_map":{"run_status":"/status","knowledge_units":"/assertions","sources":"/sources","open_question":"/case_fields/repeatability","attachments":"/files"}
+}

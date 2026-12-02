@@ -1,0 +1,4 @@
+{
+  "case_id": "teaching-probes",
+  "output_contract": ["case_id", "run_status", "knowledge_units", "sources", "open_question", "attachments"]
+}

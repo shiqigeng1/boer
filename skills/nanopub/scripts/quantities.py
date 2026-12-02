@@ -124,6 +124,8 @@ def quantities(claim, review_flags=None):
         if not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k].strip()
                                              for k in ("role", "applies_to", "unit")):
             raise ValueError("quantity requires role, applies_to, and unit (use '1' for dimensionless)")
+        if "metric" in item and not (isinstance(item["metric"], str) and item["metric"].strip()):
+            raise ValueError("quantity.metric must name the measured property or score")
         try:
             number = Decimal(str(item.get("value")))
         except InvalidOperation:
