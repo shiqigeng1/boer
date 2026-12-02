@@ -1,0 +1,18 @@
+PREFIX np: <http://www.nanopub.org/nschema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX dct: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?publication ?id ?statement ?source ?quote ?locator ?creator WHERE {
+  GRAPH ?head {
+    ?publication a np:Nanopublication ; np:hasAssertion ?a ;
+                 np:hasProvenance ?p ; np:hasPublicationInfo ?i .
+  }
+  GRAPH ?a { ?claim rdf:value ?statement ; dct:identifier ?id . }
+  GRAPH ?p {
+    ?a prov:wasDerivedFrom ?source .
+    ?claim prov:wasDerivedFrom ?anchor .
+    ?anchor oa:hasSource ?source ; oa:exact ?quote ; dct:description ?locator .
+  }
+  GRAPH ?i { ?publication dct:creator ?creator . }
+} ORDER BY ?id ?locator ?quote

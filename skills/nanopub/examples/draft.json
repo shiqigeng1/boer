@@ -1,0 +1,15 @@
+{
+  "case_id": "teaching-only",
+  "sources": [{"id": "note", "text_file": "source.txt", "title": "Synthetic teaching note", "version": "teaching fixture"}],
+  "claims": [{
+    "id": "C1",
+    "statement": "The two measured lengths were associated in the teaching sample.",
+    "subject": "first measured length",
+    "relation": "association",
+    "object": "second measured length",
+    "force": "reported",
+    "conditions": "in the teaching sample",
+    "basis": "The note directly reports a correlation; no intervention is described.",
+    "evidence": [{"source_id": "note", "lines": [1, 1], "locator": "Teaching note, paragraph 1", "quote": "In the teaching sample, the two measured lengths were correlated."}]
+  }]
+}
