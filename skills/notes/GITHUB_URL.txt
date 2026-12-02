@@ -1,2 +1,2 @@
-https://github.com/shiqigeng1/boer/tree/main/skills/notes
+https://github.com/shiqigeng1/boer/tree/notes-reading10-v2/skills/notes
 SKILL.md

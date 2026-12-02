@@ -1,0 +1,12 @@
+{
+  "case_id":"illustrative-tile",
+  "material":"reading.txt",
+  "output_contract":{
+    "case_id":"输入标识",
+    "notes":"依原文章节记录研究问题、方法、结果和局限，关键结论旁写位置。",
+    "sources":"实际材料",
+    "status":"运行情况",
+    "uncertainty":"不能由材料确定的事项",
+    "change_records":"实际做过的处理"
+  }
+}

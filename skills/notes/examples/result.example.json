@@ -1,0 +1,13 @@
+{
+  "case_id":"illustrative-tile",
+  "notes":[
+    {"section":"Question","claim":"在同一校准片上，缩短读出设置是否改变中位读出时间？","at":"reading.txt，Question 首段"},
+    {"section":"Methods","claim":"一台设备。每个光照条件下两种设置作12次配对扫描；这12对排除了预热读数。","at":"Methods，段首 We compared 至 do not include"},
+    {"section":"Results","claim":"明亮时默认/短设置的中位时间为30/20 ms；暗光时为40/40 ms。","at":"Table 1，bright、dim 行 × default、short 列，单位见表题"},
+    {"section":"Discussion","claim":"作者推测预热可能解释明亮条件的差异。文中没有测量预热。","at":"Discussion，两句"}
+  ],
+  "sources":["reading.txt（虚构的调用示例，无印刷页码）"],
+  "status":"success",
+  "uncertainty":["仅有一台设备和一块校准片的中位数，未给出变异或显著性检验。"],
+  "change_records":["逐行核对两种光照、两种设置及 ms 单位，核对排除标准和作者解释。"]
+}

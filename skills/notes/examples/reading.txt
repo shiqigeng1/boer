@@ -1,13 +1,17 @@
-Illustrative input only. Repeat scans of a calibration tile
+Illustrative material only — repeated scans of a calibration tile
+
+Question
+Does a shorter readout setting change the median time for one calibration tile?
 
 Methods
-We timed 12 scans of the same tile on one instrument at each setting.
+We compared both settings on one device. Each light condition had 12 paired scans.
+Calibration passes were excluded; the 12 pairs do not include warm-up readings.
 
 Results
-Table 1. Median readout time (ms); 12 paired scans per setting
-Setting        default        short
-bright              30           20
-dim                 40           40
+Table 1. Median readout time (ms)
+light      default     short
+bright     30          20
+dim        40          40
 
 Discussion
-The detector warm-up may explain the change in bright light. We did not measure warm-up.
+Warm-up might explain the change in bright light. We did not measure warm-up.
