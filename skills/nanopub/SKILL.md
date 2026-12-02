@@ -1,39 +1,43 @@
 ---
 name: nanopub
-description: Extract atomic scientific claims from papers, bind each to minimal located evidence and verified source metadata, and export case-specific JSON or queryable nanopublication named graphs. Use for evidence-backed assertion generation, checking, and structured export.
+description: Extract independently testable scientific assertions from a paper, bind each to minimal located evidence and verified source metadata, and deliver case-specific JSON or queryable RDF nanopublications. Also use to audit existing claims, identify unsupported relations, or repair evidence links.
 ---
 
-# 从论文到可核查断言 · v1.0
+# 论文断言与证据 · v2.0
 
-读取当前案例的 task.md、/input/case.json、材料及资源清单。先找清问题针对的段落、版本、交付语言和 output_contract 的字段、类型、嵌套、基数及文件名。以真实论文为事实依据。写下 case_id，在 /app/work 建立工作文件，在 /app/output/result.json 尽早保存包含原字段、状态和未完成原因的有效 JSON。交付时原样满足案例约定；下面的中间字段服务于提取和验证。
+从 /input/case.json、task.md 和实际材料确定目标、交付语言、证据范围和 output_contract。工作区用 /app/work，最终文件放 /app/output。抽取、修订既有断言和查询各按案例要求执行。材料残缺或时间紧时先交付有依据的部分，指出未完成的请求和缺少什么材料。
 
-## 读原文并判断关系
+## 从原文建立草稿
 
-1. 对每个可能单独为真的结果建一条记录。把决定真值的人群、比较组、方法、时间、阈值、方向、单位和区间留在该条断言中。共同范围可复用，分别指明每个片段的角色。合并重复断言前对比对象、版本、条件和极性。
-2. 写一个明确的主语、带方向的谓词、宾语和可独立阅读的句子。把“作者提出 P”编码为有归属的推测，把“未检出”连到特定检测限和样本。观察性关联保留关联谓词。限定条件不得只放在长引文里。置信依据写研究设计、支持类型和局限；论文报告的置信水平及其对象另记。
-3. 在原件中找足以支持该句的最短连续片段。结果在表格时记录表、行、列、表头、单位、脚注，条件或比较组在别处时再绑一处。逐项反查每个数字、否定词、比较方向和推断归属。报告冲突、无法分辨的符号和缺失元数据，并指出人工复核位置。分别标记作者报告、读者间接推断和作者解释。
-4. 核对实际版本中的题名、作者、年份、版本及可查标识符。未知值用案例约定的空值并说明原因。局部 claim/source ID 只在当前交付内标识资源。区分论文作者、测量数据来源和本次断言编制者。
+1. 按问题列出要解释的结果或需要审查的断言。一个句子可能报告两个可独立检验的结果，也可能只在一句条件和一句主句合读后提出一个结果。用“如果第一个是错的，第二个能否仍然为真”决定拆分。给每项任务目标记下对应 claim ID；缺失项写原因。作者的推测、基于模型的预测与观测结果分别归属。
+2. 给每条断言填 subject、predicate、object、statement、力道 force 和置信依据 basis。测量或比较应能从这一条恢复样本、对照、方向、单位、条件和不确定度。为每个数字问“它属于哪组、哪个指标和时间点”；对否定、无显著差异和上限指明否定对象及检测范围。保留论文自己的统计措辞。
+3. 每个片段写连续原文 quote、source_id、原件 locator 和作用 role。先找能让另一读者恢复谓词或数值的结果句，再按需要加条件、方法、表头、脚注。对每一段做删除试验，只保留删去后会改变结论或归属的片段。跨段证据分别记录。相邻表格或多条件段可用 anchors 标出 finding、subject、scope 等各自对应的局部原词。遇到翻译、表头跨列、上标或 OCR 负号，回到原图核对。
+4. 从该版本的文章首页、出版元数据或来源记录核对作者、年份、版本和标识符。把引用文献、数据集标识和论文自己的 DOI 分开记录。如果材料未给 DOI，使用本地 source ID，写明缺项；有多个版本时保留版本各自的 ID、定位与材料文件。明确纳米出版物编制者。
 
-## 绑定与交付
+用 [字段字典](references/fields.md) 编写 UTF-8 draft.json。正文 TXT 可直接绑定；遇到 PDF，可用 `python "$S/scripts/pages.py" --help` 查看按页提取、渲染及显式 OCR 的选项。页码和行列表头指向原件。引文在材料全文只出现一次时可省略 lines，遇到重复再指定工作文本的 1 起算行窗口。对多项任务用 targets 记录覆盖情况。数值需要单独取回时填 quantities，分别记录测量值、误差或界值的所属对象、角色、运算符、单位及证据序号。它们会写入可作数值比较的 RDF 项，随附查询会按组别取回数值和原文。
 
-按 [中间字段及示例](references/fields.md) 建立 draft.json。输入文本可直接使用，PDF 按页抽取，HTML/表格保留段落和单元格边界。提取的 UTF-8 文本放在 /app/work，记录原件、提取命令及版本；页码和位置指向原论文。无文本层时按可用资源对目标页 OCR，目视核对符号、表头与单位。原件无法读取或证据不足时保留可验证子集，在结果写明缺失、原因和待查位置。
+## 一次交付
 
-以下命令从工作目录执行，Skill 安装路径可替换。bind.py、rdf_export.py 使用 Python 3.9+ 标准库。引文匹配允许空白差异，保留命中的原文。输出 issues 中的记录需要逐条处理。
+以下示例以 Harbor 安装位置运行。把输入替换成本案真实路径。Python 3.9+ 可完成绑定与 JSON 交付。标准工作流由当前 Agent 从论文选择、拆分和判断断言，脚本完成位置和契约检查。
 
 ```sh
 S=/skills/weekly-skill
-python "$S/scripts/bind.py" draft.json bound.json
+python "$S/scripts/run_case.py" /input/case.json /app/work/draft.json
 ```
 
-将 bound.json 中逐条记录映射进案例要求的 /app/output/result.json，核对 case_id、原 output_contract 全部字段及每个字段的类型。包括完整的答案、证据与来源、运行状态、不确定性、实际变更或空变更列表。将无支撑的请求项列在缺失/冲突项中；即使 quote 匹配也要人工或由当前 Agent 对原文做语义复核。用 JSON 解析器重新打开最终文件，核查断言 ID 唯一、来源引用可解、所需文件存在、主结果与附件一致。
+常见字段 case_id、status、assertions、sources、evidence、uncertainty、changes、artifacts 由脚本组装。多处证据的 claim_id、引文、行号、字符偏移和哈希来自实际绑定。有未覆盖目标、错误引文或待复核提示时，检查输出的 issues 和工作目录 bound.json。对每条提示核对具体论文内容，修正草稿；确属误报时在该断言的 review 中写明核对位置和理由再运行。科学证据本身有不确定性时仍可以正确完成抽取。
 
-案例要求或用户需要命名图时，选其指定的序列化。每条断言生成一份含 Head、Assertion、Provenance、PublicationInfo 的本地未签名文件，供离线交换。每次生成使用新的本地 UUID 和真实编制时间；同案语义比较用 claim ID。运行时如有 RDFLib 7.x，可执行真实 SPARQL，结果保存到案例允许的附件位置。
+同案的部分失败重试会将本轮结果保存在打印的工作目录，保留已有成功交付。确认原结果确需撤换时可加 `--replace-with-partial`。如果反复运行，检查 result.json 实际引用的附件目录。
+
+契约使用其他字段名时加 `--map /app/work/mapping.json`，例如 `{"findings":"/assertions","citations":"/sources","limitations":"/uncertainty","status":"/status"}`。映射只输出指定字段及 case_id。遇到嵌套、特殊语言、枚举或自定义附件格式，请按原约定调整工作目录的 payload.json，用下列命令写入并回读实际交付。结构检查通过后，对照 task.md 再查数量、语义及提示中列出的人工检查项。
 
 ```sh
-python "$S/scripts/rdf_export.py" bound.json rdf-run1 --creator "actual extracting agent" --format trig
-python "$S/scripts/readback.py" bound.json rdf-run1 > joined-evidence.json
+python "$S/scripts/deliver.py" /input/case.json /app/work/shaped.json --output /app/output/result.json
+python "$S/scripts/deliver.py" /input/case.json /app/output/result.json --check-only
 ```
 
-N-Quads 用 `--format nquads`。案例另有词表、URI 或 RDF 形态时按约定映射，随之改写查询。用原件复核检回的证据与断言。环境缺少 RDFLib 时先探测其他 RDF 解析器/查询引擎；在允许安装依赖的环境可安装 `python -m pip install 'rdflib>=7,<8'`。无法执行时报告未验证项目及影响，保留 JSON 和已生成的文件。只交付本次任务要求的结果和附件。
+需要 RDF 时，在 run_case.py 命令后加 `--rdf trig --creator "实际编制者"` 或 `--rdf nquads`。脚本逐条写出四图、回读校验图内 RDF 项并执行 evidence.rq。结果行含断言、主谓宾、版本、引文、位置和编制者。回读依赖 RDFLib 7.x（可安装依赖时用 `python -m pip install 'rdflib>=7,<8'`）。环境缺库时保留生成物并记录查询未验证。指定单一文件、特别的本体、RDF 查询或附件文件名时按案例调整并重跑实际查询。产物是本地未签名的科研记录。
 
-最小调用可直接对 [教学输入](examples/draft.json) 运行 bind.py，再用上面的两条命令导出与查询。关系选择、拆分和边界自测见 [20 条教学判例](references/practice.md)。维护时同样测试引文跨行、重复位置、混合有效和无效断言，以及 RDF 关联遭到破坏的情况。
+**语义终检**。遮住 statement，只向读者提供证据以及必要表头，请其恢复谁、在什么条件下、发生了什么、结论有多强。和结构化主谓宾、原文版本逐项核对。同一段支持其中一个分句时，收窄断言或给另一分句另找证据。单纯回读 RDF 能发现导出与草稿不同，错误草稿仍须靠原文纠正。
+
+**可运行示例**。在可写目录执行 `python "$S/scripts/run_case.py" "$S/examples/case.json" "$S/examples/draft.json" --work work --output out`。合成教学输入的示意输出是 out/result.json 中一条 C1，关系 association，证据来自 Teaching note 第 1 段，状态 success。[20 个拆解与边界练习](references/practice.md)

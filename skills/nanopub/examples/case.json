@@ -1,0 +1,5 @@
+{
+  "case_id": "teaching-only",
+  "task": "Extract the relationship in the supplied synthetic teaching note.",
+  "output_contract": ["case_id", "status", "assertions", "sources", "evidence", "uncertainty", "changes", "artifacts"]
+}

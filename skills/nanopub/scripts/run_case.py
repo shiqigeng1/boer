@@ -1,0 +1,161 @@
+"""Bind a curated draft, optionally export and query RDF, then deliver the case JSON."""
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+from bind import bind
+from deliver import deliver, read_json, write_result
+from rdf_export import render
+from quantities import quantities
+
+
+def rdf_files(bound, directory, creator, fmt):
+    directory.mkdir()
+    ext = "trig" if fmt == "trig" else "nq"
+    issues, graphs = [], []
+    for index, claim in enumerate(bound["claims"], 1):
+        path = directory / f"claim-{index:03}.{ext}"
+        try:
+            graph = render(bound, claim, creator, fmt)
+        except (KeyError, TypeError, ValueError) as exc:
+            issues.append({"claim_id": claim["id"], "reason": "RDF export: " + str(exc)})
+            continue
+        path.write_text(graph, encoding="utf-8")
+        graphs.append(path)
+    if not graphs:
+        return issues, False
+    shutil.copyfile(Path(__file__).with_name("evidence.rq"), directory / "evidence.rq")
+    try:
+        from readback import check
+    except ImportError as exc:
+        issues.append({"reason": f"RDF written; parser/query unavailable ({exc})."})
+        return issues, False
+    rows, checked = [], []
+    for graph in graphs:
+        try:
+            rows.extend(check(graph, bound))
+            checked.append(graph)
+        except (ValueError, KeyError, TypeError) as exc:
+            issues.append({"artifact": graph.name, "reason": "RDF readback: " + str(exc)})
+    write_result(directory / "query-results.json", rows)
+    read_ids = {row["id"] for row in rows}
+    if any(claim.get("quantities") and claim["id"] in read_ids for claim in bound["claims"]):
+        from rdflib import Dataset
+        script = Path(__file__).with_name("quantities.rq")
+        shutil.copyfile(script, directory / script.name)
+        combined = Dataset()
+        for graph in checked:
+            combined.parse(graph, format=fmt)
+        table = combined.query(script.read_text("utf-8"))
+        if not len(table):
+            raise ValueError("numeric evidence query returned no bindings")
+        (directory / "quantities.srj").write_bytes(table.serialize(format="json"))
+    return issues, bool(checked)
+
+
+def run(args):
+    case = read_json(args.case)
+    draft = read_json(args.draft)
+    if type(draft.get("case_id")) != type(case["case_id"]) or draft["case_id"] != case["case_id"]:
+        raise ValueError("draft has the wrong case_id")
+    args.work.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="nanopub-", dir=args.work))
+    print(f"Working files: {work}", file=sys.stderr)
+    bound = bind(args.draft)
+    kept = []
+    for claim in bound["claims"]:
+        try:
+            list(quantities(claim, claim["review_flags"]))
+            kept.append(claim)
+        except ValueError as exc:
+            bound["issues"].append({"id": claim["id"], "reason": str(exc)})
+    bound["claims"] = kept
+    if bound["issues"]:
+        bound["binding_status"] = "partial" if kept else "no_verified_claims"
+    write_result(work / "bound.json", bound)
+    issues = list(bound["issues"])
+    coverage = draft.get("targets", [])
+    if not isinstance(coverage, list):
+        raise ValueError("draft.targets must be a list")
+    present = {claim["id"] for claim in bound["claims"]}
+    for target in coverage:
+        if not isinstance(target, dict) or not isinstance(target.get("target"), str):
+            raise ValueError("each targets entry needs a target description")
+        ids = target.get("claim_ids", [])
+        if not isinstance(ids, list) or not all(isinstance(cid, str) for cid in ids):
+            raise ValueError("target.claim_ids must be an array of claim IDs")
+        if not ids or not set(ids) <= present:
+            issues.append({"target": target["target"], "reason": target.get("reason") or
+                           "Requested finding has no complete set of bound claims."})
+    evidence = []
+    for claim in bound["claims"]:
+        review = claim.get("review")
+        if claim.get("review_flags") and not (isinstance(review, str) and review.strip()):
+            issues.append({"claim_id": claim["id"], "review_needed": claim["review_flags"]})
+        evidence.extend({**ref, "claim_id": claim["id"]} for ref in claim["evidence"])
+    if not bound["claims"] and not issues:
+        issues.append({"reason": "No supported claims in the draft."})
+    uncertainties = draft.get("uncertainty", [])
+    if not isinstance(uncertainties, list):
+        raise ValueError("draft.uncertainty must be a list")
+    assets = []
+    changes = ["Bound curated statements to material-file quotations and character spans."]
+    if args.rdf and bound["claims"]:
+        name = work.name + "-rdf"
+        directory = work / name
+        rdf_issues, queried = rdf_files(bound, directory, args.creator, args.rdf)
+        issues.extend(rdf_issues)
+        changes.append("Attempted named-graph export for each supported assertion.")
+        if queried:
+            changes.append("Parsed exported datasets and executed the evidence SELECT; see issues for exceptions.")
+        assets = [f"{name}/{p.name}" for p in sorted(directory.iterdir())]
+    used_sources = {ref["source_id"] for ref in evidence}
+    confirmed = [dict(source, identity_check=bound.get("source_checks", {}).get(source["id"]))
+                 for source in bound["sources"] if source["id"] in used_sources]
+    default = {"case_id": case["case_id"], "status": "partial" if issues else "success",
+               "assertions": bound["claims"], "sources": confirmed, "evidence": evidence,
+               "uncertainty": uncertainties + issues, "changes": changes, "artifacts": assets}
+    if coverage:
+        default["coverage"] = coverage
+    write_result(work / "payload.json", default)
+    staging = work / "result.json"
+    inspection = deliver(argparse.Namespace(case=args.case, payload=work / "payload.json", map=args.map,
+                         output=staging, check_only=False, artifact=[]))
+    args.output.mkdir(parents=True, exist_ok=True)
+    final = args.output / "result.json"
+    if final.exists():
+        old = read_json(final)
+        if old.get("case_id") != case["case_id"]:
+            raise ValueError(f"Output belongs to another case. This run is available at {staging}.")
+        if old.get("status") == "success" and issues and not args.replace_with_partial:
+            raise ValueError(f"Partial retry retained at {staging}; previous successful result preserved. "
+                             "Use --replace-with-partial if the previous result needs correction.")
+    if assets:
+        shutil.copytree(directory, args.output / name)
+    # Publish JSON after its referenced artifacts are complete. Earlier runs remain usable.
+    write_result(final, read_json(staging))
+    print(json.dumps({"result": str(final), "status": default["status"], "claims": len(bound["claims"]),
+                      "issues": issues, "contract_review": inspection["manual_review"],
+                      "bound": str(work / "bound.json")}, ensure_ascii=True))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("case", type=Path)
+    p.add_argument("draft", type=Path)
+    p.add_argument("--work", type=Path, default=Path("/app/work"))
+    p.add_argument("--output", type=Path, default=Path("/app/output"), help="delivery directory")
+    p.add_argument("--map", type=Path, help="optional top-level field projection; see deliver.py")
+    p.add_argument("--rdf", choices=["trig", "nquads"], help="also deliver named graphs, query and bindings")
+    p.add_argument("--creator", help="actual nanopublication curator, required for RDF")
+    p.add_argument("--replace-with-partial", action="store_true", help="replace a prior success with this reviewed partial result")
+    args = p.parse_args()
+    if args.rdf and not (args.creator or "").strip():
+        p.error("--rdf requires --creator")
+    try:
+        run(args)
+    except (ValueError, KeyError, TypeError, OSError) as err:
+        p.exit(1, f"Delivery incomplete: {err}\n")

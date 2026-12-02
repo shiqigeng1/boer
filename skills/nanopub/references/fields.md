@@ -11,7 +11,12 @@ draft.json 是工作输入，bound.json 是可核查的中间产物。交付 JSO
 | relation | association（关联）、comparison（比较）、measurement（测量或拟合）、limit（界限）、no_detection（未检出）、prediction（预测）、causal_effect（有依据的因果推断）、hypothesis（假说）、other（另附 predicate 说明） |
 | force, basis | reported、inferred 或 proposed；用 basis 说明证据强度、研究设计与判定理由。统计置信度、模型置信度和编制者判断分别记录 |
 | conditions, polarity, uncertainty | 保存样本与对照、阈值与单位、适用范围、肯定/否定的对象、无法定论之处。按材料可加字段 |
-| evidence[] | 每个片段含 source_id、locator（原件页/段/表行列或图注）、lines（工作文本 1 起算的闭区间）和 quote（连续原文）。可加 role 区分结果、限定条件、图注等。两段不相连则分成两条 |
+| evidence[] | 每个片段含 source_id、locator（原件页/段/表行列或图注）和 quote（连续原文）。全文唯一时自动定位。lines 可选，为工作文本 1 起算的闭区间。可加 role 标记 direct、condition 等作用。两段不相连则分成两条 |
+| evidence[].anchors | 可选对象。键为 finding、subject、scope、comparator、qualification，值为该引文中唯一的原词或连续短语。自动记录 anchor_offsets；用于复核限定语与判断证据是否过长 |
+| targets[] | 多目标案例可列出 target 和 claim_ids，例如 {"target":"探测上限","claim_ids":["C2"]}。无法确定则用空数组并写 reason。未被绑定的 ID 或空清单会使此次交付标为 partial |
+| claims[].quantities[] | 示例 {"role":"upper bound","applies_to":"teaching sample, parameter A","operator":"<","value":"1.2e-4","unit":"1","evidence":[1]}。value 为有限数，建议使用字符串保留精度，operator 取 =、≈、<、>、<=、>=，unit 为原单位，无量纲填 1。evidence 从本断言第一段原文起编号。将观测、模型预测、误差、比较组分别赋予明确角色和所属对象。RDF 导出为 xsd:decimal，数值查询按原文绑定；脚本不替读者验证浓度、数量级、组别或换算 |
+| review | 对某条 review_flags 的已完成核对说明，写原文位置、被怀疑的冲突和判定理由。修正了数值或关系时在交付的变更记录注明 |
+| quantities[].binding | 对简单并列组或表行，把数量和对应标签绑在同一原文片段，例如 `{"evidence":1,"text":"Group A: 12 mg","label":"Group A"}`。label 与 applies_to 匹配；遇到换算可写 mode 为 converted 并复核换算式。跨表头、多列或翻译别名时按原件逐项对齐，不适合用这个简式自动判定 |
 | start, end, text_sha256 | 自动写入解码并归一化换行后的 Unicode 字符偏移，左闭右开。哈希对应提取文本原始字节。通过原件检查抽取过程保持了表意 |
 | review_flags[] | 脚本对部分中英文措辞作提示，包括把相关写成因果、删去推测语气、把相容性写成排除。逐项回读并记录处置；即使列表为空，仍须核对语义、版本和外部标识符 |
 

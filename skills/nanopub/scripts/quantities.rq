@@ -1,0 +1,14 @@
+PREFIX np: <http://www.nanopub.org/nschema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX c: <urn:nanopub-skill:v1:>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX dct: <http://purl.org/dc/terms/>
+SELECT ?id ?appliesTo ?role ?operator ?value ?unit ?quote WHERE {
+  GRAPH ?head { ?pub np:hasAssertion ?a ; np:hasProvenance ?p . }
+  GRAPH ?a {
+    ?claim dct:identifier ?id ; c:quantity ?q .
+    ?q c:applies_to ?appliesTo ; c:role ?role ; c:operator ?operator ; rdf:value ?value ; c:unit ?unit .
+  }
+  GRAPH ?p { ?q prov:wasDerivedFrom/oa:hasSelector/oa:exact ?quote . }
+} ORDER BY ?id ?appliesTo ?role ?value ?quote

@@ -1,44 +1,57 @@
-"""Check this exporter’s graph profile and return the joined evidence rows."""
+"""Parse a local export, compare its RDF terms to the bound record and query the four graphs."""
 import argparse
+from datetime import datetime
 import json
 from pathlib import Path
+import uuid
 
-from rdflib import Dataset, Namespace, RDF, URIRef
+from rdflib import Dataset, RDF, URIRef, XSD
+from rdflib.namespace import DCTERMS
 
 from bind import load, require
+from rdf_export import NS, render
+
+
+def only(values, description):
+    terms = list(values)
+    require(len(terms) == 1, f"expected exactly one {description}; found {len(terms)}")
+    return terms[0]
 
 
 def check(path, expected):
     ds = Dataset()
     ds.parse(path, format="trig" if path.suffix == ".trig" else "nquads")
-    np = Namespace("http://www.nanopub.org/nschema#")
-    heads = list(ds.quads((None, RDF.type, np.Nanopublication, None)))
-    require(len(heads) == 1, "expected one nanopublication head")
-    pub, _, _, head = heads[0]
-    named = {head}
-    for p in (np.hasAssertion, np.hasProvenance, np.hasPublicationInfo):
-        links = list(ds.graph(head).objects(pub, p))
-        require(len(links) == 1 and isinstance(links[0], URIRef), "missing or ambiguous graph role")
-        named.add(links[0])
-    actual = {g for _, _, _, g in ds.quads((None, None, None, None))}
-    require(len(named) == 4 and pub not in named and named == actual, "graph partition mismatch")
+    def np(name):
+        return URIRef(NS["np"] + name)
+    pub, _, _, head = only(ds.quads((None, RDF.type, np("Nanopublication"), None)), "nanopublication")
+    require(str(pub).startswith("urn:uuid:"), "expected exporter-local UUID")
+    uuid.UUID(str(pub)[9:])
+    hg = ds.graph(head)
+    a, p, i = [only(hg.objects(pub, np(role)), role) for role in
+               ("hasAssertion", "hasProvenance", "hasPublicationInfo")]
+    roles = {head, a, p, i}
+    actual = set(ds.quads((None, None, None, None)))
+    require(len(roles) == 4 and roles == {g for _, _, _, g in actual}, "graph partition differs")
+    ag = ds.graph(a)
+    node = only(ag.subjects(RDF.type, RDF.Statement), "reified claim")
+    cid = str(only(ag.objects(node, DCTERMS.identifier), "claim id"))
+    claim = only((c for c in expected["claims"] if c["id"] == cid), "matching bound claim")
+    info = ds.graph(i)
+    curator = only(info.objects(pub, DCTERMS.creator), "curator")
+    stamp = only(info.objects(pub, DCTERMS.created), "creation time")
+    require(str(curator).strip() and stamp.datatype == XSD.dateTime and
+            isinstance(stamp.toPython(), datetime) and stamp.toPython().tzinfo is not None,
+            "invalid curator or timestamp")
+    # Hold edition identity and publication metadata constant. Compare RDF terms, independent
+    # of serialization, whitespace and triple order, including terms outside the SELECT.
+    reference = Dataset()
+    reference.parse(data=render(expected, claim, str(curator), "nquads", root=str(pub), created=str(stamp)),
+                    format="nquads")
+    required = set(reference.quads((None, None, None, None)))
+    require(actual == required, f"RDF differs from bound record: missing {len(required-actual)}, extra {len(actual-required)} quads")
     query = Path(__file__).with_name("evidence.rq").read_text("utf-8")
     rows = [{str(k): str(v) for k, v in row.asdict().items()} for row in ds.query(query)]
-    require(rows, "no assertion/source/publication join")
-    sources = {s["id"]: s for s in expected["sources"]}
-    by_id = {c["id"]: c for c in expected["claims"]}
-    claim = by_id[rows[0]["id"]]
-    require(all(r["id"] == claim["id"] and r["statement"] == claim["statement"] for r in rows),
-            "assertion differs from bound claim")
-    prov = ds.graph(next(ds.graph(head).objects(pub, np.hasProvenance)))
-    def source_id(uri):
-        values = list(prov.objects(URIRef(uri), URIRef("http://purl.org/dc/terms/identifier")))
-        require(len(values) == 1, "missing or ambiguous source identifier")
-        sid = str(values[0])
-        require(not sources[sid].get("uri") or sources[sid]["uri"] == uri, "source URI mismatch")
-        return sid
-    require({(source_id(r["source"]), r["quote"], r["locator"]) for r in rows} ==
-            {(e["source_id"], e["quote"], e["locator"]) for e in claim["evidence"]}, "evidence differs")
+    require(len(rows) == len(claim["evidence"]), "expected one joined row per evidence anchor")
     return rows
 
 
