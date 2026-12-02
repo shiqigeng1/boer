@@ -1,0 +1,39 @@
+# Full plan interface · 2.1
+
+This workflow uses Python 3.8+ standard library. The reader extracts scientific claims. The scripts index source passages, check assertions, run queries on disk, and assemble the requested JSON. The runnable [two-paper miniature](../examples/mini.py) shows a complete input, compact extraction plan, command and expected outputs. In an empty directory run `python -B /skills/weekly-skill/examples/mini.py`.
+
+## Read the papers and the questions
+
+In Harbor, open `/input/case.json`, the actual task.md and its material paths. Inspect the requested questions, exact output_contract and types before extraction. Use `/app/work` for working files. Write a first deliverable once you have sourced claims from both papers; then add coverage within the remaining time. Set `S=/skills/weekly-skill`.
+
+```sh
+python -B "$S/scripts/index_case.py" /input /app/work
+```
+
+Read `sources.json` and inspect the paragraph index. For a long paper retrieve the named objects, alternative spellings, outcome and qualifiers with `python -B "$S/scripts/passages.py" /app/work/paragraphs.json "term one" "acronym" --limit 5 --around 1`. It lists hits per paper with adjacent excerpts. Inspect missed synonyms, a second paper's definitions, negative results and limitations in the originals before deciding a question is unresolved. Compare source IDs, DOI, title and authors to each paper's manifest entry. Check warnings, source counts and the original texts. The combined material index, alternate representations and publisher XML can describe the same paper. Keep one identity per paper. The primary paper's root metadata belongs only to it. A local file hash describes the bytes read; compare to a publisher hash only where the byte scope is known.
+
+When the input has another layout, read the actual fields and write a paragraph array yourself: `{ref,source_id,paragraph_id,text}` per excerpt. Keep supplied JATS IDs. For two excerpts with the same original paragraph ID retain separate text rows and distinct local refs. Quotes must fit entirely within a source excerpt. JATS IDs are paragraph locators. For a linearized formula inspect the supplied XML; report unavailable image pixels, supplements or data where relevant to an answer.
+
+## Write one extraction plan
+
+Create `plan.json` with `graph`, `questions` and `result`. Optional `anchors` maps your shorthand to `[ref, verbatim short quote]`. In graph evidence use `{"cite":"your-key"}` or a full `{source_id,paragraph_id,quote}` object. Reuse an anchor only when its clause supports the new statement. This avoids retyping DOI strings and writing custom builders.
+
+- **Nodes** have `id,label,type,aliases,evidence`. Keep each paper's original wording. For an abbreviation record its defining phrase. For a name collision inspect type, defining passage, stable identifier and level of identity. Distinguish a method from a trained instance and a material from an experimental sample. Give separate IDs to unrelated objects even if type and shorthand match. Put material merge, separate and unresolved decisions in `graph.alignment` with reason, IDs or mentions, and evidence from each side. Preserve prior IDs and record redirects when updating a graph.
+- **Edges** have `id,source,relation,target,polarity,mode,scope,evidence`. Use a directed predicate with a consistent argument order. Keep the comparator, population, units, conditions and strength when they affect the answer. Give independent reports separate edge IDs. Keep condition-specific findings separate. Use `direct` for an explicit claim in the paper, `reported` for prior work, `hypothesis` for the author's proposed explanation, and `inferred` for derivations. For an inference include its premises and reason. Use `positive`, `negative` or `unasserted`. Negation of measuring, a failed significance test, an unconfirmed interpretation and absence of a physical property are different predicates.
+- **Provenance and boundaries.** Include `graph.sources`, `alignment`, `uncertainty` and `changes` as the task requires. An uncertainty record can specify `subject,relation,target,status:"unknown",reason,checked_context`; checked_context is an array of located excerpts inspected for the question. They describe the search boundary. Write the full scientific qualifier in the graph even if a shorthand is used in a query. Do not infer paper B's results from paper A's conditions.
+
+## Run the requested questions
+
+A reused local identifier such as “sample S1” can silently join the outcomes of two different specimens. Scope the specimen to its paper with `identity_scope:"paper_local"` and a distinct node ID. If the authors actually reused a particular specimen, document a merge in `alignment` with `ids:[node_id],decision:"merge",reason,evidence`. For a registered shared identity supply `identity_basis:"shared_identifier",identifier_namespace,shared_identifier` and cite both the registry name and exact ID in each paper. For explicit reuse supply `identity_basis:"explicit_cross_reference",origin_source_id` and a reuse quote marked `role:"cross_reference"` in each referring paper. A generic method or material can be a shared concept without implying a common physical instance.
+
+Each entry of `questions` has `id,question,start,steps`. Start by `{"id":"entity"}` or `{"name":"alias","type":"model"}`. An empty steps list resolves a name. Each hop specifies relation and `direction:"out"` or `"in"`. Defaults are direct, positive. Set `mode,polarity,source_id,scope` where needed; `node_id` constrains the node reached. Generate at least three distinct scientific questions. Include every question the case specifies. For a multi-part question run the necessary branches and assemble the complete answer in its required order. A direct, reported or inferred path answers a different question. For a comparison return the direction, both parties and the condition. Inspect `reason`, opposing evidence, uncertainty notes and truncation on empty or conflicting results.
+
+Map `result` to this case's actual nested field names. Use literals for reader-authored interpretations and `{"$from":"graph.nodes"}` etc. for real output values. Available roots are `case_id,graph,answers,sources,uncertainty,alignment,changes,issues,status,artifacts`; e.g. `answers.0` selects the first executed answer. Use `status` and `issues` wherever the contract permits; translate the status vocabulary when the case specifies different labels. Write the answer itself where requested, including a natural-language answer with backed claims if applicable. A filename is appropriate only for an artifact field.
+
+```sh
+python -B "$S/scripts/run_case.py" /input/case.json /app/work/paragraphs.json /app/work/plan.json /app/output
+```
+
+Open this run's `result.json`, `graph.json`, `queries.json` and `validation.json`. Check exit status and per-question status. Exit 2 or an issue requires review; a fatal input error can leave the previous complete output in place. Inspect `graph.validation.rejected` and `graph.validation.review`. Reopen the cited sentence and its antecedent for each disputed edge, including negation, condition, prior-work attribution and the endpoints. Amend the plan from the paper and rerun. The English polarity checks recognize a limited set of clause shapes. Successful substring checks alone cannot establish entailment.
+
+Match the output to the original contract even when it is prose or uses schema features beyond the structural validator. Preserve case_id, every required field and the actual graph/query files. In a partial delivery state what was read, what failed, the last usable evidence and the missing answer. The [build](../scripts/build.py) and [query](../scripts/query.py) commands also work separately on normalized JSON if the case needs a custom output representation.
