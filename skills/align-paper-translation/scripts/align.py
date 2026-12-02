@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from difflib import SequenceMatcher
 import hashlib
 import json
 import os
@@ -177,7 +178,8 @@ def draft_rows(path):
     return result, [key for key, count in counts.items() if count > 1]
 
 
-NUMBER = re.compile(r"(?:[+−±-][ \t]*)?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?(?:\s*[%‰])?")
+NUMBER = re.compile(r"(?P<prefix>百分之\s*)?(?P<value>(?:[+−±-][ \t]*)?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?)"
+                    r"(?:[ \t]*(?P<scale>percentage[ -]+points?(?![a-z])|(?:个\s*)?百分点|per[ -]?cent(?![a-z])|[%‰]))?", re.I)
 CITATION = re.compile(r"\[\s*\d+(?:\s*[,;–—−-]\s*\d+)*\s*\]|\\cite\w*\{[^}]+\}")
 FORMULA = re.compile(r"\$\$[\s\S]*?\$\$|(?<![\\$])\$(?!\$)[^$\n]+?\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\\begin\{(equation\*?|align\*?)\}[\s\S]*?\\end\{\1\}")
 # Recognize plain-text equations occupying a whole line. Prose and complex layout require review.
@@ -194,13 +196,93 @@ def canonical(text):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text)).replace("−", "-")
 
 
+# Interpret number words only inside an explicit percentage expression. Other
+# cardinal words (including names and identifiers) keep their original form.
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+EN_DIGITS = {name: i for i, name in enumerate(ONES)}
+EN_DIGITS.update({name: i * 10 for i, name in enumerate(TENS, 2)})
+EN_UNIT_WORD = "(?:" + "|".join(ONES[1:10]) + ")"
+EN_FRACTION_DIGIT = "(?:" + "|".join(ONES[:10]) + ")"
+EN_SMALL = "(?:" + "|".join(ONES) + "|(?:" + "|".join(TENS) + ")(?:[ -]" + EN_UNIT_WORD + ")?)"
+EN_INTEGER = rf"(?:{EN_UNIT_WORD}\s+hundred(?:\s+(?:and\s+)?{EN_SMALL})?|{EN_SMALL})"
+EN_WORD_PERCENT = re.compile(rf"\b(?P<sign>minus |negative )?(?P<int>{EN_INTEGER})"
+                             rf"(?:\s+point\s+(?P<frac>{EN_FRACTION_DIGIT}(?:\s+{EN_FRACTION_DIGIT})*))?"
+                             r"[\s-]*(?P<scale>percentage[ -]+points?\b|per[ -]?cent\b|%)", re.I)
+ZH_DIGITS = {ch: i for i, ch in enumerate("零一二三四五六七八九")}
+ZH_DIGITS.update({"〇": 0, "两": 2})
+ZH_DIGIT_CLASS = "".join(ZH_DIGITS)
+ZH_INTEGER = (r"(?:[" + ZH_DIGIT_CLASS + r"]百(?:零?[" + ZH_DIGIT_CLASS + r"]?十[" + ZH_DIGIT_CLASS +
+              r"]?|零[" + ZH_DIGIT_CLASS + r"])?|[" + ZH_DIGIT_CLASS + r"]?十[" + ZH_DIGIT_CLASS + r"]?|[" + ZH_DIGIT_CLASS + r"]+)")
+ZH_CARDINAL = ZH_INTEGER + r"(?:点[" + ZH_DIGIT_CLASS + r"]+)?"
+ZH_WORD_PERCENT = re.compile(r"(?P<prefix>负?百分之负?)(?P<pct>" + ZH_CARDINAL +
+                             r")(?![十百千万亿" + ZH_DIGIT_CLASS + r"])|(?<![十百千万亿" + ZH_DIGIT_CLASS +
+                             r"])(?P<sign>负?)(?P<pp>" + ZH_CARDINAL + r")\s*(?:个\s*)?百分点")
+
+
+def scaled_english(match):
+    # Do not read the tail of an unsupported larger or fractional expression
+    # as its entire value (e.g. "two thousand and six percent").
+    if re.search(r"\b(?:thousand|million|billion|point)(?:[\s,-]+and)?[\s,-]+$",
+                 match.string[max(0, match.start()-30):match.start()], re.I):
+        return match.group()
+    words = re.split(r"[\s-]+", match["int"].lower())
+    value = 0
+    for word in words:
+        if word == "hundred":
+            value *= 100
+        elif word != "and":
+            value += EN_DIGITS[word]
+    fraction = "." + "".join(str(EN_DIGITS[d]) for d in match["frac"].lower().split()) if match["frac"] else ""
+    return ("-" if match["sign"] else "") + str(value) + fraction + " " + match["scale"]
+
+
+def scaled_chinese(match):
+    integer, _, fraction = (match["pct"] or match["pp"]).partition("点")
+    if "十" in integer or "百" in integer:
+        total = digit = 0
+        for ch in integer:
+            if ch in ZH_DIGITS:
+                digit = ZH_DIGITS[ch]
+            else:
+                total += (digit or 1) * (100 if ch == "百" else 10)
+                digit = 0
+        value = str(total + digit)
+    else:
+        value = "".join(str(ZH_DIGITS[c]) for c in integer)
+    if fraction:
+        value += "." + "".join(str(ZH_DIGITS[c]) for c in fraction)
+    negative = "负" in (match["prefix"] or match["sign"] or "")
+    return ("-" if negative else "") + value + ("%" if match["pct"] else "个百分点")
+
+
+def quantities(text, with_units=False):
+    text = EN_WORD_PERCENT.sub(scaled_english, text)
+    text = ZH_WORD_PERCENT.sub(scaled_chinese, text)
+    values = []
+    for match in NUMBER.finditer(text):
+        scale = (match["scale"] or "").lower()
+        if "point" in scale or "百分点" in scale:
+            unit = " pp"
+        elif scale == "‰":
+            unit = "‰"
+        else:
+            unit = "%" if scale or match["prefix"] else ""
+        if with_units and not unit:
+            scientific = UNIT.match(text, match.end("value") - 1)
+            if scientific:
+                unit = " " + canonical(scientific["unit"]).replace("μ", "µ")
+        values.append(canonical(match["value"]).replace(",", "") + unit)
+    return values
+
+
 def markers(text):
     nfkc = unicodedata.normalize("NFKC", text)
     math_text = [re.sub(r"\s+", "", m.group()) for m in FORMULA.finditer(text)]
     for line in FORMULA.sub("", text).splitlines():
         if EQUATION_LINE.fullmatch(line) and len(line.split()) <= 12 and not re.search(r"[a-zA-Z]{5,}", line):
             math_text.append(re.sub(r"\s+", "", line))
-    result = {"numbers": [canonical(m.group()) for m in NUMBER.finditer(nfkc)],
+    result = {"numbers": quantities(nfkc),
               "citations": [canonical(m.group()).replace("–", "-").replace("—", "-")
                             for m in CITATION.finditer(nfkc)],
               "formulas": math_text,
@@ -257,15 +339,288 @@ def glossary(path):
     return result
 
 
-def inspect_pair(source, target, terms):
+# The patterns below identify lexical evidence. A matching cue does not prove
+# that both propositions are logically equivalent. Match longer idioms first.
+EN_CUES = [
+    ("additive", r"not\s+(?:only|just|merely)"),
+    ("upper_bound", r"(?:no|not)\s+more\s+than|at\s+most"),
+    ("lower_bound", r"(?:no|not)\s+(?:less|fewer)\s+than|at\s+least"),
+    ("restriction", r"only(?!\s+(?:if|when)\b)|solely|exclusively|restricted\s+to|limited\s+to"),
+    ("exception", r"unless|except(?:\s+for)?|other\s+than"),
+    ("negative", r"no\s+longer|neither|never|without|no|not|cannot|can['’]t|(?:did|does|do|was|were|is|are|could|would|has|have|had)n['’]t|fail(?:ed|s)?\s+to|absence\s+of|lack(?:ed|s|ing)?|unchanged|unaffected|absent|insignificant|non[- ]?(?:significant|negligible)"),
+]
+ZH_CUES = [
+    ("additive", r"不(?:仅仅?|但|只|光|单(?:单)?|止)|并非仅|既(?=.{1,40}(?:又|也))"),
+    ("upper_bound", r"不(?:超过|多于|高于|大于)|至多|最多|最高为"),
+    ("lower_bound", r"不(?:低于|少于|小于)|至少|最少|最低为"),
+    ("restriction", r"只有|仅(?:限于?|仅|当|在|有|为|靠|凭|由)?|(?<![一二三四五六七八九十两几数\d])只(?!身|数)|限于|局限(?:于)?|唯(?:一|有)|才"),
+    ("exception", r"除非|除了|除(?=.{1,50}(?:以外|之外|以?外))|以外|之外"),
+    ("negative", r"没有|并非|从未|从不|未能|未(?!来)|无法|无(?!线|机)|难以|不可行|不(?!确定[度性]|同|断|少|仅|只|光|单|止)|勿|缺(?:乏|失)|否认|保持不变"),
+]
+
+
+def cue_pattern(rules, english):
+    pieces = [f"(?P<{name}>{pattern})" for name, pattern in rules]
+    body = "(?:" + "|".join(pieces) + ")"
+    return re.compile(r"\b" + body + r"\b" if english else body, re.I)
+
+
+EN_CUE = cue_pattern(EN_CUES, True)
+ZH_CUE = cue_pattern(ZH_CUES, False)
+SHARED_TOKEN = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*(?![A-Za-z0-9_])")
+NON_SUBJECT = set("and or the in of at to by for as vs et al figure fig table eq p n m s h ms mm cm nm kg mg ml hz khz mhz ppm db v mv k w kw pa kpa ev mol mmol min l g a.u.".split())
+
+
+def anchors_for(source, target, terms):
+    groups = [(name, p, q) for name, p, _, q in terms if p.search(source)]
+    for name in dict.fromkeys(SHARED_TOKEN.findall(source)):
+        if name.casefold() in NON_SUBJECT or (len(name) == 1 and not name.isupper()):
+            continue
+        p = re.compile(literal_term(name))
+        if p.search(target) and all(name != explicit for explicit, _, _ in groups):
+            groups.append((name, p, p))
+    return groups
+
+
+def clause_info(text, groups, english):
+    hits = []
+    for name, p, q in groups:
+        hits.extend((m.start(), m.end(), name) for m in (p if english else q).finditer(text))
+    # Prefer the longest phrase when a locked term contains a shared symbol.
+    used = set()
+    names = []
+    for a, b, name in sorted(hits, key=lambda h: (h[0], h[0] - h[1])):
+        if a in used:
+            continue
+        used.update(range(a, b))
+        names.append(name)
+    masked = "".join(" " if i in used else ch for i, ch in enumerate(text))
+    for pattern in (FORMULA, CITATION, FIGURE):
+        masked = pattern.sub(" ", masked)
+    return {"text": text, "anchors": sorted(set(names)),
+            "quantities": quantities(unicodedata.normalize("NFKC", masked), with_units=True),
+            "cues": [{"kind": m.lastgroup, "text": m.group()} for m in
+                     (EN_CUE if english else ZH_CUE).finditer(text)]}
+
+
+CLAUSE_BREAK = re.compile(r"[。；;！!?？\n]+|(?<!\d)[,，]|[,，](?!\d)|(?<!\bFig)(?<!\bEq)(?<!\bvs)(?<!\bet al)\.(?=\s+[A-Z]|$)|\b(?:whereas|while|but)\b|然而|但是|反之", re.I)
+CONJUNCTION = re.compile(r"\band\b|而|并且|且|和|及|与", re.I)
+
+
+def clauses(text, groups, english):
+    chunks = []
+    for part in CLAUSE_BREAK.split(text):
+        start = 0
+        for cut in CONJUNCTION.finditer(part):
+            left = part[start:cut.start()].strip()
+            right = part[cut.end():].strip()
+            a = clause_info(left, groups, english)
+            b = clause_info(right, groups, english)
+            if (a["anchors"] and b["anchors"] and
+                    set(a["anchors"]) != set(b["anchors"]) and
+                    (a["quantities"] or a["cues"]) and (b["quantities"] or b["cues"])):
+                chunks.append(a)
+                start = cut.end()
+        tail = part[start:].strip()
+        if tail:
+            chunks.append(clause_info(tail, groups, english))
+    return chunks
+
+
+def cue_forms(clause):
+    return {c["kind"] for c in clause["cues"]}
+
+
+EN_CONDITION = cue_pattern([
+    ("both", r"if\s+and\s+only\s+if|(?:necessary\s+and\s+sufficient|sufficient\s+and\s+necessary)(?:\s+condition)?"),
+    ("necessary", r"only\s+(?:if|when)|necessary\s+(?:condition|for)|required\s+for|prerequisite\s+for"),
+    ("sufficient", r"if|sufficient\s+(?:condition|for)|suffices\s+for"),
+], True)
+ZH_CONDITION = cue_pattern([
+    ("both", r"当且仅当|充(?:分)?(?:且|又|和|与)必要(?:条件)?|充要(?:条件)?|必要(?:且|又|和|与)充分(?:条件)?"),
+    ("necessary", r"只有|仅(?:当|在)|唯(?:有|独)|必要条件|前提条件|必需条件"),
+    ("sufficient", r"只要|如果|假(?:如|若)|若(?!干)|充分条件|足以"),
+], False)
+SENTENCE_END = re.compile(r"[。；;！!?？\n]+|(?<!\bFig)(?<!\bEq)(?<!\bvs)\.(?=\s+[A-Z]|$)")
+PERSISTENCE_NEG = re.compile(r"\b(?:not|never|no longer|didn['’]t|couldn['’]t|failed to)\s+(?:persist|last|continue|endure|remain)(?:ed|s)?\b", re.I)
+CESSATION = re.compile(r"消失|消退|消散|停止|终止|结束|短暂|一过性")
+
+
+def conditional_roles(sentence, cue, english):
+    """Return text denoting the condition and text denoting its consequence."""
+    before = sentence[:cue.start()].strip(" ,，")
+    after = sentence[cue.end():].strip(" ,，")
+    if english and re.search(r"condition|necessary|sufficient|prerequisite|required|suffices", cue.group(), re.I):
+        return before, re.sub(r"^(?:for|of)\s+", "", after, flags=re.I)
+    if not english and "条件" in cue.group():
+        noun_form = re.search(r"(.+?)(?:是|为|构成)(.+?)的?$", before)
+        return (noun_form[1], noun_form[2]) if noun_form else ("", "")
+    if not english:
+        # In 只有 A，B 才成立 the comma or correlative divides condition/result.
+        parts = re.split(r"[,，]|(?:那么|则|才|便|就)(?!是)", after, maxsplit=1)
+        if len(parts) == 2:
+            return parts[0], before + " " + parts[1]
+    if before:
+        return after, before
+    parts = re.split(r"[,，]|\bthen\b", after, maxsplit=1, flags=re.I)
+    return (parts[0], parts[1]) if len(parts) == 2 else ("", "")
+
+
+def condition_review(source, target, groups):
+    def observations(text, pattern, english):
+        result = []
+        for sentence in (s.strip() for s in SENTENCE_END.split(text) if s.strip()):
+            for cue in pattern.finditer(sentence):
+                # "as if", "even if", and embedded yes/no questions have
+                # different semantics from a sufficient-condition statement.
+                if english and cue.group().lower() == "if" and re.search(
+                    r"\b(?:as|even|whether|ask(?:ed)?|check(?:ed)?|test(?:ed)?|determine(?:d)?|unclear)\s+$",
+                    sentence[:cue.start()], re.I
+                ):
+                    continue
+                condition, effect = conditional_roles(sentence, cue, english)
+                def names(fragment):
+                    return {name for name, p, q in groups if (p if english else q).search(fragment)}
+                first, second = names(condition), names(effect)
+                if cue.lastgroup == "necessary":
+                    first, second = second, first
+                result.append({"kind": cue.lastgroup, "cue": cue.group(), "sentence": sentence,
+                               "from": sorted(first - second), "to": sorted(second - first)})
+        return result
+
+    left = observations(source, EN_CONDITION, True)
+    if not left:
+        return []
+    right = observations(target, ZH_CONDITION, False)
+    if len(left) != 1 or len(right) != 1:
+        # Repeated connectives, ellipsis and bare temporal 才 need a human
+        # reading. Retain the observed forms without inferring their relation.
+        missing = (len(left) == 1 and left[0]["kind"] in ("necessary", "both") and not right
+                   and not re.search(r"才|仅|只|必须|须|需要|前提|方可|方能|条件|时|依赖", target))
+        return [{"check": "condition_direction", "level": "review" if missing else "advisory",
+                 "outcome": "no_target_condition" if missing else "direction_ambiguous",
+                 "source_conditions": left, "target_conditions": right}]
+    a, b = left[0], right[0]
+    def overlaps(key, other):
+        return bool(set(a[key]) & set(b[other]))
+    aligned = overlaps("from", "from") and overlaps("to", "to")
+    reversed_roles = overlaps("from", "to") and overlaps("to", "from")
+    same_kind = a["kind"] == b["kind"]
+    if "both" in (a["kind"], b["kind"]):
+        mismatch = not same_kind
+    elif aligned or reversed_roles:
+        mismatch = reversed_roles and not aligned
+    else:
+        mismatch = not same_kind
+    level = "review" if mismatch else "matched"
+    if mismatch and ("negative" in {m.lastgroup for m in EN_CUE.finditer(a["sentence"])} or
+                     "negative" in {m.lastgroup for m in ZH_CUE.finditer(b["sentence"])}):
+        level = "advisory"  # A contrapositive can reverse both roles and polarities.
+    return [{"check": "condition_direction", "level": level,
+             "outcome": "direction_review" if mismatch else "matched",
+             "source_conditions": left, "target_conditions": right}]
+
+
+def local_review(source, target, terms):
+    groups = anchors_for(source, target, terms)
+    left = clauses(source, groups, True)
+    right = clauses(target, groups, False)
+    target_forms_all = {cue for c in right for cue in cue_forms(c)}
+    evidence = condition_review(source, target, groups)
+    warnings = [e for e in evidence if e["level"] == "review"]
+    matched = set()
+    used_targets = set()
+    for i, a in enumerate(left):
+        scopes = cue_forms(a)
+        # Prefer a known entity over a coincidentally equal number. Do not use
+        # the expected cue itself as the criterion for pairing evidence.
+        ranks = [(len(set(a["anchors"]) & set(b["anchors"])),
+                  len(set(a["quantities"]) & set(b["quantities"]))) for b in right]
+        top = max(ranks, default=(0, 0))
+        choices = [j for j, score in enumerate(ranks) if score == top and any(top)]
+        if not choices and len(left) == len(right):
+            choices = [i]
+        j = choices[0] if len(choices) == 1 else None
+        b = right[j] if j is not None else None
+        def record(check, outcome, **details):
+            item = {"check": check, "outcome": outcome, "source_clause": a["text"],
+                    "target_clause": b["text"] if b else None, **details}
+            item["level"] = ("matched" if outcome == "matched" else "advisory" if outcome.endswith("_ambiguous")
+                             else "review")
+            if b is None:
+                item["target_candidates"] = [right[k]["text"] for k in choices] or [x["text"] for x in right]
+            evidence.append(item)
+            if item["level"] == "review":
+                warnings.append(item)
+
+        target_cues = list(b["cues"]) if b else []
+        target_forms = cue_forms(b) if b else set()
+        equivalent_anywhere = False
+        if "negative" in scopes and PERSISTENCE_NEG.search(a["text"]):
+            equivalent_anywhere = bool(CESSATION.search(target))
+            cessation = CESSATION.search(b["text"]) if b else None
+            if cessation:
+                negated = re.search(r"(?:未(?:能|曾)?|没有|从未|不曾|不会|并非|不)(?:完全|明显)?\s*$",
+                                    b["text"][:cessation.start()])
+                target_cues.append({"kind": "persistence" if negated else "negative", "text": cessation.group(),
+                                    "basis": "negated cessation" if negated else "cessation wording"})
+                if negated:
+                    target_forms.discard("negative")
+                else:
+                    target_forms.add("negative")
+        if scopes or (b and "negative" in target_forms and (any(top) or len(left) == len(right) == 1)):
+            missing = sorted(scopes - target_forms)
+            added_negative = "negative" in target_forms and "negative" not in scopes
+            if (missing or added_negative) and b and (any(top) or len(left) == len(right) == 1):
+                outcome = "check_wording"
+            elif set(missing) - target_forms_all - ({"negative"} if equivalent_anywhere else set()):
+                outcome = "no_target_cue"
+            else:
+                outcome = "clause_ambiguous" if not b or missing or added_negative else "matched"
+            record("scope_cue", outcome,
+                   source_cues=a["cues"], target_cues=target_cues, missing=missing,
+                   added=["negative"] if added_negative else [])
+        if not a["anchors"] or not a["quantities"]:
+            continue
+        shared = set(a["anchors"]) & set(b["anchors"]) if b else set()
+        same_values = b is not None and Counter(a["quantities"]) == Counter(b["quantities"])
+        # Several co-mentioned entities and values cannot be independently
+        # attributed by a lexical match, including "respectively" constructions.
+        ambiguous = (len(a["anchors"]) > 1 and len(a["quantities"]) > 1 or
+                     b and len(b["anchors"]) > 1 and len(b["quantities"]) > 1)
+        if not shared or ambiguous:
+            outcome = "attribution_ambiguous"
+        elif not same_values:
+            outcome = "value_mismatch"
+        elif a["quantities"] != b["quantities"]:
+            outcome = "value_order_review"
+        else:
+            outcome = "matched"
+            if j not in used_targets:
+                matched.add(i)
+                used_targets.add(j)
+        record("entity_quantity", outcome, source_anchors=a["anchors"], target_anchors=b["anchors"] if b else [],
+               source_values=a["quantities"], target_values=b["quantities"] if b else [])
+    # Suppress order-only alerts only when every quantitative clause has a
+    # distinct, verified counterpart and the literal order changed between them.
+    reordered = (len(matched) >= 2 and matched == {i for i,c in enumerate(left) if c["quantities"]}
+                 and used_targets == {j for j,c in enumerate(right) if c["quantities"]})
+    return warnings, evidence, reordered
+
+
+def inspect_pair(source, target, terms, evidence=None):
     warnings = []
+    local, details, reordered = local_review(source, target, terms)
+    if evidence is not None:
+        evidence.extend(details)
     before, after = markers(source), markers(target)
     for kind, tokens in before.items():
         left, right = Counter(tokens), Counter(after[kind])
         if left != right:
             warnings.append({"check": kind, "missing": list((left - right).elements()),
                              "added": list((right - left).elements())})
-        elif len(set(tokens)) > 1 and tokens != after[kind]:
+        elif (len(set(tokens)) > 1 and tokens != after[kind]
+              and not (reordered and kind in ("numbers", "units"))):
             warnings.append({"check": kind + "_order", "source": tokens, "target": after[kind]})
     for name, pattern, locked, target_pattern in terms:
         occurrences = len(pattern.findall(source))
@@ -275,15 +630,30 @@ def inspect_pair(source, target, terms):
                              "source_count": occurrences, "target_count": found})
     if source.strip() == target.strip() and re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{3,}|[\u3400-\u9fff]{4}", source):
         warnings.append({"check": "source_copy", "detail": "verify that leaving this text unchanged is intentional"})
-    return warnings
+    return warnings + local
 
 
 def quoted(text):
     return "\n".join("> " + line for line in text.split("\n"))
 
 
+def compare_drafts(previous, target, source, terms):
+    if previous is None:
+        return {"state": "no_previous_segment", "previous_target": None, "current_target": target,
+                "edits": [], "previous_warnings": None}
+    old = previous["target"]
+    edits = []
+    if old != target:
+        for tag, i, j, a, b in SequenceMatcher(None, old, target).get_opcodes():
+            if tag != "equal":
+                edits.append({"operation": tag, "old_span": [i, j], "new_span": [a, b],
+                              "old_text": old[i:j], "new_text": target[a:b]})
+    return {"state": "changed" if edits else "unchanged", "previous_target": old,
+            "current_target": target, "edits": edits, "previous_warnings": inspect_pair(source, old, terms)}
+
+
 def render(args):
-    inputs = [args.ledger, args.draft] + ([args.glossary] if args.glossary else [])
+    inputs = [p for p in (args.ledger, args.draft, args.glossary, args.previous) if p]
     outputs = [args.out_dir / name for name in ("bilingual.md", "alignment.json", "qa.json")]
     if {p.resolve() for p in inputs} & {p.resolve() for p in outputs}:
         raise ValueError("a rendered output would overwrite an input")
@@ -296,6 +666,11 @@ def render(args):
     terms = glossary(args.glossary)
     ids = [row["id"] for row in segments]
     known = set(ids)
+    previous = None
+    if args.previous:
+        previous, repeated = draft_rows(args.previous)
+        if repeated or previous.keys() - known:
+            raise ValueError(f"ambiguous previous draft IDs: duplicates={repeated}; extras={sorted(previous.keys() - known)}")
     present = [key for key in draft if key in known]
     expected_order = [key for key in ids if key in draft]
     structure = {"missing_ids": [key for key in ids if key not in draft],
@@ -304,8 +679,11 @@ def render(args):
                  [{"expected": a, "observed": b} for a, b in zip(expected_order, present) if a != b]}
     report = {"input_id": input_id, **structure, "untranslated_ids": [], "unreviewed_ids": [],
               "checks": [], "unresolved": [], "uncertainties": [],
-              "scope": "Literal checks and source cues support manual review of translation, reading order, sentence coverage, references, condition scope and quantities. A reviewed flag records the draft author's assertion."}
+              "scope": "Literal markers, local cue forms and clause-level entity/quantity comparisons support manual review. Advisory evidence identifies uncertain attribution. Review flags and explanations are author assertions. A changed target records an actual text edit, not proof of a correction."}
     aligned = []
+    if previous is not None:
+        report["revision_summary"] = {"previous_file": args.previous.name, "changed_ids": [],
+                                      "unchanged_ids": [], "no_previous_segment_ids": []}
     human = ["# Bilingual alignment", "", f"Source inventory: {input_id}", ""]
     partial = any(structure.values())
     for row in segments:
@@ -323,14 +701,29 @@ def render(args):
             report["untranslated_ids"].append(key)
         if not reviewed:
             report["unreviewed_ids"].append(key)
-        warnings = inspect_pair(source, target, terms) if available else []
-        unresolved = sorted({item["check"] for item in warnings} - resolutions.keys())
+        evidence = []
+        warnings = inspect_pair(source, target, terms, evidence) if available else []
+        unresolved = set()
+        for item in warnings:
+            signature = json_bytes([key, source, target, item])
+            item["fingerprint"] = "sha256:" + hashlib.sha256(signature).hexdigest()
+            explanation = resolutions.get(item["fingerprint"])
+            if previous is None and item["check"] not in ("entity_quantity", "scope_cue", "condition_direction"):
+                explanation = explanation or resolutions.get(item["check"])
+            if explanation:
+                item["review_explanation"] = explanation
+            else:
+                unresolved.add(item["check"])
+        unresolved = sorted(unresolved)
         if unresolved:
             report["unresolved"].append({"id": key, "loc": row["loc"], "checks": unresolved})
         cues = list(dict.fromkeys(m.group() for m in CUE.finditer(source)))
-        if warnings or cues:
-            report["checks"].append({"id": key, "loc": row["loc"], "warnings": warnings,
-                                     "source_cues": cues, "resolutions": resolutions, "unresolved": unresolved})
+        before, after = markers(source), markers(target)
+        literal_evidence = {k: {"source": v, "target": after[k]} for k, v in before.items() if v or after[k]}
+        checked = {"id": key, "loc": row["loc"], "warnings": warnings, "source_cues": cues,
+                   "resolutions": resolutions, "unresolved": unresolved, "available": available,
+                   "literal_evidence": literal_evidence, "local_evidence": evidence}
+        report["checks"].append(checked)
         if uncertainty:
             report["uncertainties"].append({"id": key, "loc": row["loc"], "text": uncertainty})
         partial |= not available or not reviewed or bool(uncertainty) or bool(unresolved)
@@ -339,6 +732,21 @@ def render(args):
                         "reviewed": reviewed, "resolutions": resolutions, "status": status})
         human.extend([f"## {key} · {row['loc']}", "", "**原文 / Source**", "", quoted(source), "",
                       "**译文 / Translation**", "", quoted(target or "[待译 / untranslated]"), ""])
+        if previous is not None:
+            revision = compare_drafts(previous.get(key), target, source, terms)
+            aligned[-1]["revision"] = revision
+            report["revision_summary"][revision["state"] + "_ids"].append(key)
+            checked["revision_state"] = revision["state"]
+            human.extend(["**旧译 / Previous translation**", "",
+                          quoted(revision["previous_target"] if key in previous else "[无此段旧译]"), ""])
+            human.extend([f"文本变动 · {revision['state']}", ""])
+            for edit in revision["edits"]:
+                human.extend([f"- {edit['operation']} · {json.dumps(edit['old_text'], ensure_ascii=False)} → "
+                              f"{json.dumps(edit['new_text'], ensure_ascii=False)}"])
+            if revision["edits"]:
+                human.append("")
+        if unresolved:
+            human.extend(["**待核 / Current checks**", "", ", ".join(unresolved), ""])
         if note:
             human.extend(["**复核说明 / Note**", "", quoted(note), ""])
         if uncertainty:
@@ -367,6 +775,7 @@ def main():
     build.add_argument("draft", type=Path)
     build.add_argument("--out-dir", required=True, type=Path)
     build.add_argument("--glossary", type=Path)
+    build.add_argument("--previous", type=Path, help="compare current target text against an earlier draft with the same ID format")
     args = parser.parse_args()
     try:
         (prepare if args.command == "prepare" else render)(args)
