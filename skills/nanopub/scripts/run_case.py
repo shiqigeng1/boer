@@ -13,12 +13,14 @@ from deliver import deliver, read_json, write_result
 from rdf_export import render
 from quantities import quantities
 from queries import EVIDENCE_QUERY, QUANTITIES_QUERY
+from materials import stage_sources
+from replay import sha, verify
 
 
 def rdf_files(bound, directory, creator, fmt):
     directory.mkdir()
     ext = "trig" if fmt == "trig" else "nq"
-    issues, graphs = [], []
+    issues, graphs = [], {}
     for index, claim in enumerate(bound["claims"], 1):
         path = directory / f"claim-{index:03}.{ext}"
         try:
@@ -27,22 +29,22 @@ def rdf_files(bound, directory, creator, fmt):
             issues.append({"claim_id": claim["id"], "reason": "RDF export: " + str(exc)})
             continue
         path.write_text(graph, encoding="utf-8")
-        graphs.append(path)
+        graphs[path] = claim["id"]
     if not graphs:
-        return issues, False
+        return issues, {}
     (directory / "evidence.rq").write_bytes(EVIDENCE_QUERY.encode("utf-8"))
     try:
         from readback import check
     except ImportError as exc:
         issues.append({"reason": f"RDF written; parser/query unavailable ({exc})."})
-        return issues, False
+        return issues, {}
     rows, checked = [], []
     for graph in graphs:
         try:
             rows.extend(check(graph, bound))
             checked.append(graph)
         except (ValueError, KeyError, TypeError) as exc:
-            issues.append({"artifact": graph.name, "reason": "RDF readback: " + str(exc)})
+            issues.append({"artifact": graph.name, "claim_id": graphs[graph], "reason": "RDF readback: " + str(exc)})
     write_result(directory / "query-results.json", rows)
     read_ids = {row["id"] for row in rows}
     if any(claim.get("quantities") and claim["id"] in read_ids for claim in bound["claims"]):
@@ -55,7 +57,7 @@ def rdf_files(bound, directory, creator, fmt):
         if not len(table):
             raise ValueError("numeric evidence query returned no bindings")
         (directory / "quantities.srj").write_bytes(table.serialize(format="json"))
-    return issues, bool(checked)
+    return issues, {graphs[path]: (Path(directory.name) / path.name).as_posix() for path in checked}
 
 
 def run(args):
@@ -106,6 +108,8 @@ def run(args):
     if not isinstance(uncertainties, list):
         raise ValueError("draft.uncertainty must be a list")
     assets = []
+    queried = {}
+    rdf_issues = []
     changes = ["Bound curated statements to material-file quotations and character spans."]
     if args.rdf and bound["claims"]:
         name = work.name + "-rdf"
@@ -116,14 +120,26 @@ def run(args):
         if queried:
             changes.append("Parsed exported datasets and executed the evidence SELECT; see issues for exceptions.")
         assets = [f"{name}/{p.name}" for p in sorted(directory.iterdir())]
-    used_sources = {ref["source_id"] for ref in evidence}
-    confirmed = [dict(source, identity_check=bound.get("source_checks", {}).get(source["id"]))
-                 for source in bound["sources"] if source["id"] in used_sources]
+    rdf_assets = assets
+    confirmed = []
+    source_index = None
+    if evidence:
+        source_dir = work / (work.name + "-sources")
+        confirmed, source_index = stage_sources(bound, args.draft.parent, source_dir, getattr(args, "source_mode", "auto"))
+        source_path = source_dir / "source-index.json"
+        assets = rdf_assets + [source_path.relative_to(work).as_posix()]
+        changes.append("Bundled source texts or located context windows with raw-byte digests for offline replay.")
     default = {"case_id": case["case_id"], "status": "partial" if issues else "success",
                "assertions": bound["claims"], "sources": confirmed, "evidence": evidence,
                "uncertainty": uncertainties + issues, "changes": changes, "artifacts": assets}
     if coverage:
         default["coverage"] = coverage
+    by_name = {Path(rel).name: rel for rel in rdf_assets}
+    files = {"graphs": [p for p in rdf_assets if Path(p).suffix in {".trig", ".nq"}]}
+    for key, filename in [("evidence_query", "evidence.rq"), ("evidence_results", "query-results.json"),
+                          ("quantity_query", "quantities.rq"), ("quantity_results", "quantities.srj")]:
+        if filename in by_name:
+            files[key] = by_name[filename]
     mapping = args.map
     if mapping is None and "output_map" in draft:
         mapping = work / "output-map.json"
@@ -134,12 +150,9 @@ def run(args):
         default["case_fields"] = draft.get("case_fields", {})
         if not isinstance(default["case_fields"], dict):
             raise ValueError("case_fields must be an object with case-specific answers")
-        by_name = {Path(rel).name: rel for rel in assets}
-        default["files"] = {"graphs": [p for p in assets if Path(p).suffix in {".trig", ".nq"}]}
-        for key, filename in [("evidence_query", "evidence.rq"), ("evidence_results", "query-results.json"),
-                              ("quantity_query", "quantities.rq"), ("quantity_results", "quantities.srj")]:
-            if filename in by_name:
-                default["files"][key] = by_name[filename]
+        default["files"] = dict(files)
+        if source_index is not None:
+            default["source_index"] = source_path.relative_to(work).as_posix()
         if args.method_log:
             default["files"]["method_log"] = "method-log.md"
     write_result(work / "payload.json", default)
@@ -152,12 +165,21 @@ def run(args):
                  f"Case ID: {case['case_id']}", f"Program start (UTC): {started.isoformat()}",
                  f"Workspace result written (UTC): {end.isoformat()}", f"Program seconds: {time.monotonic()-clock:.3f}",
                  f"Supported assertions: {len(bound['claims'])}", f"Output status: {default['status']}",
-                 f"Generated RDF-related artifacts: {len(assets)}", "", "## Reader-supplied session information", ""]
+                 f"Generated RDF-related artifacts: {len(rdf_assets)}", "", "## Reader-supplied session information", ""]
         details = draft.get("method", {})
         for field in ("first_input_read", "commands_before_generation", "self_checks", "retries", "human_repairs"):
             value = details.get(field) if isinstance(details, dict) else None
             lines.append(f"- {field}: {json.dumps(value, ensure_ascii=False) if value is not None else 'not recorded'}")
         (work / "method-log.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if source_index is not None:
+        source_index["rdf"] = files
+        if args.rdf:
+            source_index["rdf_coverage"] = {"verified_graphs": queried,
+                "bound_claims_missing_verified_rdf": sorted(present - queried.keys()), "issues": rdf_issues}
+        source_index["delivery_sha256"] = {rel: sha((work / rel).read_bytes()) for rel in ["result.json", *rdf_assets]}
+        write_result(source_path, source_index)
+        (source_dir / "index-sha256.txt").write_text(sha(source_path.read_bytes()) + "\n", encoding="ascii")
+        verify(source_path)
     args.output.mkdir(parents=True, exist_ok=True)
     final = args.output / "result.json"
     if final.exists():
@@ -170,8 +192,10 @@ def run(args):
         if any(old.get(key) == "success" for key in status_fields) and issues and not args.replace_with_partial:
             raise ValueError(f"Partial retry retained at {staging}; previous successful result preserved. "
                              "Use --replace-with-partial if the previous result needs correction.")
-    if assets:
+    if rdf_assets:
         shutil.copytree(directory, args.output / name)
+    if source_index is not None:
+        shutil.copytree(source_dir, args.output / source_dir.name)
     if args.method_log:
         temp_log = args.output / (work.name + ".log.tmp")
         shutil.copyfile(work / "method-log.md", temp_log)
@@ -179,7 +203,9 @@ def run(args):
     write_result(final, read_json(staging))
     print(json.dumps({"result": str(final), "status": default["status"], "claims": len(bound["claims"]),
                       "issues": issues, "contract_review": inspection["manual_review"],
-                      "bound": str(work / "bound.json")}, ensure_ascii=True))
+                      "bound": str(work / "bound.json"),
+                      "source_index": str(args.output / source_path.relative_to(work)) if source_index is not None else None},
+                     ensure_ascii=True))
 
 
 if __name__ == "__main__":
@@ -193,6 +219,8 @@ if __name__ == "__main__":
     p.add_argument("--creator", help="actual nanopublication curator, required for RDF")
     p.add_argument("--replace-with-partial", action="store_true", help="replace a prior success with this reviewed partial result")
     p.add_argument("--method-log", action="store_true", help="write measured program timing and reader-supplied method details")
+    p.add_argument("--source-mode", choices=["auto", "full", "excerpts"], default="auto",
+                   help="auto keeps UTF-8 working texts up to 16 KiB whole and transfers larger texts as context windows")
     args = p.parse_args()
     if args.rdf and not (args.creator or "").strip():
         p.error("--rdf requires --creator")

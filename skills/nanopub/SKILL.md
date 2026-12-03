@@ -3,11 +3,19 @@ name: nanopub
 description: Extract independently testable scientific assertions from a paper, bind each to minimal located evidence and verified source metadata, and deliver case-specific JSON or queryable RDF nanopublications. Also use to audit existing claims, identify unsupported relations, or repair evidence links.
 ---
 
-# 论文断言与证据 · v2.1.1
+# 论文断言与证据 · v2.2
 
 从 /input/case.json、task.md 和实际材料确定目标、交付语言、证据范围和 output_contract。工作区用 /app/work，最终文件放 /app/output。抽取、修订既有断言和查询各按案例要求执行。材料残缺或时间紧时先交付有依据的部分，指出未完成的请求和缺少什么材料。
 
 **直接生成完整交付**。先按下文从材料编写一份 draft.json。案例字段名不同、还问来源裁决或未报告信息时，把这些回答放进 draft.case_fields，在 draft.output_map 中指定去向。同一次 run_case.py 调用可完成字段映射、命名图导出和查询。需要按指标检回数值时填 quantities 中的 applies_to、metric、value、unit、evidence；数值查询同时返回证据位置、原文、来源与编制者。[带自定义字段的可运行输入](examples/mapped-draft.json)
+
+## 独立读者如何回源
+
+正常运行 `scripts/run_case.py` 后，把整份输出目录交给读者。每次有证据的交付都会生成 `nanopub-…-sources/source-index.json` 和旁边的 `replay.py`。在任意目录运行 `python "<该目录>/replay.py"`，可离线复核最终 JSON、各文件摘要和引文在文本中的起止位置；加 `--rdf` 用 RDFLib 7 重跑已有查询，检查返回的断言、来源、原句、定位、创建者及保存值。输出存在多次运行的目录时，选生成命令打印的 source_index；脚本也会核对当前 result.json 的 SHA-256。请在最终调整合同、映射、草稿后重新生成整份交付。
+
+索引按证据的来源版本保留输入工作文本原始字节的 SHA-256。字符位置以去除 UTF-8 BOM、将 CRLF/CR 统一为 LF 后的 Unicode 文本计算，从 0 起算，结束位置不含。默认逐字节附上不超过 16 KiB 的已用工作文本；较长文本仅附引文前后各至多 240 个字符的窗口，并记录各窗口起点、结尾及自身哈希。可用 `--source-mode excerpts` 限制为窗口，或在需要且获准移交整份工作文本时选择 `--source-mode full`。窗口只能据其片段核验，独立核对原件摘要仍需取得完整输入。OCR 文本的副本不能替代原始页面核对表头和符号。
+
+读者先从证据查询结果找到 claim id、引文、locator 和来源，再在索引同一条记录打开 segment 读相邻上下文，逐项比对对象、统计力道、量值和置信范围。哈希与字符匹配只验证文件和引文的位置；证据是否支持断言仍需读原句。自定义输出合同如允许单列索引，可把该字段映射到 `/source_index`；原有字段投影可照用。
 
 ## 从原文建立草稿
 
