@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 from build import build, read, write
 from index_case import collect, publish_files
 from passages import browse
-from query import Graph, answer
-from run_case import FILES, contract_errors, render_result
+from query import execute
+from run_case import FILES, contract_errors, render_result, stage_replay
 
 
 def citations(at, rows):
@@ -137,105 +137,6 @@ def journal(path, rows, sources):
     return dict(draft,nodes=list(nodes.values()),edges=edges), groups,template
 
 
-def supported(branch):
-    if branch["status"] in ("ok","ambiguous","opposite_only","mixed_evidence"):
-        return True
-    return branch["status"]=="unknown" and bool(branch["boundary_notes"])
-
-
-def facts(branches, graph):
-    """Create readable answer rows only from nodes and hops actually returned by the graph."""
-    found = {}
-    def describe(n):
-        return {k:n[k] for k in ("id","label","type")}
-    def add(hop,role):
-        key = (role,hop["edge_id"])
-        found[key] = dict(hop,source_label=graph.nodes[hop["source"]]["label"],
-                          target_label=graph.nodes[hop["target"]]["label"],role=role)
-    for b in branches:
-        for m in b["matches"]:
-            for path in m["paths"]:
-                if not path:
-                    n=m["node"]
-                    found["node",n["id"]] = dict(describe(n),evidence=n["evidence"])
-                for hop in path:
-                    add(hop,"returned claim")
-        for n in b.get("candidates",[]):
-            found["candidate",n["id"]] = dict(describe(n),role="ambiguous candidate",evidence=n["evidence"])
-        for other in b.get("opposing_evidence",[]):
-            add(other["edge"],"opposite assertion")
-        for note in b.get("boundary_notes",[]):
-            found["boundary",json.dumps(note,sort_keys=True)] = note
-    return list(found.values())
-
-
-def get_questions(case, groups):
-    known = {}
-    for pos,q in enumerate(case.get("questions",[]),1):
-        if isinstance(q,str):
-            known["Q"+str(pos)] = q
-        elif isinstance(q,dict):
-            key = str(q.get("id",q.get("question_id","Q"+str(pos))))
-            if key in known:
-                raise ValueError("duplicate case question "+key)
-            known[key] = q.get("question") or q.get("text") or ""
-    for qid,branches in groups.items():
-        known.setdefault(qid,branches[0].get("question") or qid)
-    return known
-
-
-def summary(items):
-    lines = []
-    for item in items:
-        if "target_label" in item:
-            extras = [item["polarity"],item["mode"]]
-            if item.get("scope"):
-                extras.append(item["scope"])
-            if item["role"] == "opposite assertion":
-                extras.append(item["role"])
-            structure = {"id","edge_id","source","source_label","relation","target","target_label","direction",
-                         "mode","polarity","scope","role","evidence"}
-            for key,value in item.items():
-                if key not in structure:
-                    extras.append(key+"="+json.dumps(value,ensure_ascii=False))
-            lines.append("%s — %s → %s (%s)" % (item["source_label"],item["relation"],item["target_label"],", ".join(extras)))
-        elif "reason" in item:
-            lines.append(item["reason"])
-        elif "label" in item:
-            lines.append(item["label"]+" ("+item["type"]+")")
-    return lines
-
-
-def execute(case, groups, data, issues):
-    graph = Graph(data)
-    results = []
-    for qid,text in get_questions(case,groups).items():
-        branches = []
-        for q in groups.get(qid,[]):
-            try:
-                b = answer(graph,dict(q,question=text))
-            except (ValueError,TypeError,KeyError,AttributeError) as exc:
-                b = dict(id=qid,question=text,status="invalid",reason=str(exc),matches=[],truncated=False)
-            branches.append(b)
-        if not branches:
-            state = "pending"
-        elif not all(supported(b) for b in branches):
-            state = "incomplete"
-        elif len(branches)==1:
-            state = branches[0]["status"]
-        elif all(b["status"]=="unknown" for b in branches):
-            state = "unknown"
-        else:
-            state = "answered"
-        if state in ("pending","incomplete"):
-            issues.append(qid+": "+state)
-        values = facts(branches,graph)
-        results.append(dict(id=qid,question=text,status=state,summary=summary(values),answer=values,branches=branches))
-    if sum(bool(r["branches"]) for r in results)<3:
-        issues.append("fewer than three distinct scientific questions executed")
-    return results
-
-
 def default_result(schema, ctx):
     """Bind recognizable fields by name. Leave unsupported fields for explicit mapping."""
     aliases = {"graph_file":"graph_file","queries_file":"queries_file","case_id":"case_id","status":"status",
@@ -278,11 +179,14 @@ def publish(inp, log, dest, final):
         issues = []
         if data["validation"]["rejected"]:
             issues.append("check graph.validation.rejected")
+        if any(d["status"] == "conflict" for d in data["validation"]["source_comparisons"]):
+            issues.append("disputed graph records; inspect graph.validation.source_comparisons")
         coverage = data["validation"]["coverage"]
         if len(coverage)<2 or not all(c["nodes"] and c["edges"] for c in coverage.values()):
             issues.append("need supported nodes and edges from both papers")
         results = execute(case,groups,data,issues)
-        write(stage/"queries.json",{"answers":results})
+        write(stage/"queries.json",{"request_groups":dict(groups), "questions":case.get("questions",[]), "answers":results})
+        stage_replay(stage)
         if not final:
             issues.append("checkpoint; review all requested branches before running --final")
         schema = case.get("output_contract",{})

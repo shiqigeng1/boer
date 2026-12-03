@@ -1,4 +1,4 @@
-# Full plan interface · 2.1
+# Full plan interface · 3.2
 
 This workflow uses Python 3.8+ standard library. The reader extracts scientific claims. The scripts index source passages, check assertions, run queries on disk, and assemble the requested JSON. The runnable [two-paper miniature](../examples/mini.py) shows a complete input, compact extraction plan, command and expected outputs. In an empty directory run `python -B /skills/weekly-skill/examples/mini.py`.
 
@@ -15,6 +15,8 @@ Read `sources.json` and inspect the paragraph index. For a long paper retrieve t
 When the input has another layout, read the actual fields and write a paragraph array yourself: `{ref,source_id,paragraph_id,text}` per excerpt. Keep supplied JATS IDs. For two excerpts with the same original paragraph ID retain separate text rows and distinct local refs. Quotes must fit entirely within a source excerpt. JATS IDs are paragraph locators. For a linearized formula inspect the supplied XML; report unavailable image pixels, supplements or data where relevant to an answer.
 
 ## Write one extraction plan
+
+For a quantitative or directional edge, put `source_binding` and any structured `measurement` directly on that edge in the full plan. They have the same shape as the two keys under `extra` in the [incremental example](../SKILL.md). Bind the paper's wording independently of the graph value. Include an additional anchored premise on the edge when a caption says “the candidate” and the body identifies it by name. A replayed conflict carries the conflicting clause, the edge's supporting passages and the evidence for its endpoints. On a successful comparison, the returned hop includes `source_checks` with the two readings and the conversion basis. When the comparison is uncertain, preserve the paper's notation and tell the reader which field needs inspection.
 
 Create `plan.json` with `graph`, `questions` and `result`. Optional `anchors` maps your shorthand to `[ref, verbatim short quote]`. In graph evidence use `{"cite":"your-key"}` or a full `{source_id,paragraph_id,quote}` object. Reuse an anchor only when its clause supports the new statement. This avoids retyping DOI strings and writing custom builders.
 

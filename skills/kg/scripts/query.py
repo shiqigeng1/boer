@@ -7,6 +7,10 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+if sys.flags.isolated:
+    # The portable CLI uses the audited module delivered next to this file.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from consistency import audit_edge
 
 
 MAX_PATHS = 256       # Per traversal depth, per question
@@ -28,6 +32,7 @@ class Graph:
         self.anchors = defaultdict(set)
         self.boundaries = defaultdict(list)
         self.rejected = defaultdict(list)
+        self.conflicting = defaultdict(list)
         for item in data.get("validation", {}).get("rejected", []):
             if item.get("kind") == "edge":
                 for endpoint, direction in (("source", "out"), ("target", "in")):
@@ -51,6 +56,28 @@ class Graph:
             source, relation, target = edge["source"], edge["relation"], edge["target"]
             if source not in self.nodes or target not in self.nodes:
                 raise ValueError("missing endpoint on edge %s" % edge["id"])
+            diagnostics = audit_edge(edge, self.nodes, include_verified=True)
+            conflicts = [item for item in diagnostics if item["status"] == "conflict"]
+            if conflicts:
+                for item in conflicts:
+                    # A measurement in a title or caption can use an alias whose identity
+                    # is established in another paragraph. Keep that premise on the warning.
+                    item = dict(item, supporting_context=edge["evidence"],
+                                endpoint_evidence={k:self.nodes[k]["evidence"] for k in (source,target)})
+                    # Either the recorded or the paper's orientation can be the reader's starting point.
+                    keys = set()
+                    for view in (item["structured"], item["paper"]):
+                        keys.add((view["source"], view["relation"], "out", view["target"]))
+                        keys.add((view["target"], view["relation"], "in", view["source"]))
+                    for src, verb, direction, other in keys:
+                        self.conflicting[src, verb, direction].append((edge, other, item))
+                continue
+            reviews = [d for d in diagnostics if d["status"] == "unverified"]
+            checks = [d for d in diagnostics if d["status"] == "verified"]
+            if reviews:
+                edge = dict(edge, evidence_review=reviews)
+            if checks:
+                edge = dict(edge, source_checks=checks)
             self.adjacent[source, relation, "out"].append((edge, target))
             self.adjacent[target, relation, "in"].append((edge, source))
         for item in data["nodes"] + data["edges"]:
@@ -119,7 +146,7 @@ def match_step(edge, step, neighbor):
 
 def claim_key(hop):
     # Equal endpoints with different study arms or numerical qualifiers are distinct assertions.
-    excluded = {"id", "edge_id", "evidence", "direction", "polarity"}
+    excluded = {"id", "edge_id", "evidence", "direction", "polarity", "source_binding", "evidence_review", "source_checks"}
     qualifiers = {key: value for key, value in hop.items() if key not in excluded}
     return json.dumps(qualifiers, ensure_ascii=False, sort_keys=True)
 
@@ -155,6 +182,7 @@ def answer(graph, query):
         return result
 
     frontier = [(starts[0], [])]
+    conflicts_seen = set()
     opposing_keys = set()
     for depth, step in enumerate(steps, 1):
         paths = []
@@ -165,6 +193,14 @@ def answer(graph, query):
         desired = step.get("polarity", "positive")
         for node_id, path in frontier:
             examined.add(node_id)
+            for edge, neighbor, item in graph.conflicting.get((node_id, step["relation"], step["direction"]), ()):
+                if (edge["polarity"] != desired or match_step(edge, step, neighbor) is None
+                        or ("source_id" in step and item["evidence"]["source_id"] != step["source_id"])):
+                    continue
+                key = (depth, json.dumps(item, sort_keys=True))
+                if key not in conflicts_seen:
+                    conflicts_seen.add(key)
+                    result.setdefault("evidence_conflicts", []).append(dict(item, step=depth))
             edges = graph.adjacent.get((node_id, step["relation"], step["direction"]), ())
             for edge, neighbor in edges:
                 if checks == MAX_EDGE_CHECKS:
@@ -222,7 +258,122 @@ def answer(graph, query):
             result.update(status="mixed_evidence", reason="Both signs occur for a returned directed claim with matching recorded qualifiers. Compare the cited contexts.")
     if result["truncated"]:
         result.update(status="incomplete", reason="Traversal reached a limit; returned paths are partial.")
+    if conflicts_seen:
+        result.update(status="evidence_conflict", reason="The stored edge and its source disagree. See evidence_conflicts for both readings. Other matches remain available.")
     return result
+
+
+def supported(branch):
+    if branch["status"] in ("ok","ambiguous","opposite_only","mixed_evidence"):
+        return True
+    return branch["status"]=="unknown" and bool(branch["boundary_notes"])
+
+
+def facts(branches, graph):
+    """Create readable answer rows only from nodes and hops actually returned by the graph."""
+    found = {}
+    def describe(n):
+        return {k:n[k] for k in ("id","label","type")}
+    def add(hop,role):
+        key = (role,hop["edge_id"])
+        found[key] = dict(hop,source_label=graph.nodes[hop["source"]]["label"],
+                          target_label=graph.nodes[hop["target"]]["label"],role=role)
+    for b in branches:
+        for m in b["matches"]:
+            for path in m["paths"]:
+                if not path:
+                    n=m["node"]
+                    found["node",n["id"]] = dict(describe(n),evidence=n["evidence"])
+                for hop in path:
+                    add(hop,"returned claim")
+        for n in b.get("candidates",[]):
+            found["candidate",n["id"]] = dict(describe(n),role="ambiguous candidate",evidence=n["evidence"])
+        for other in b.get("opposing_evidence",[]):
+            add(other["edge"],"opposite assertion")
+        for item in b.get("evidence_conflicts", []):
+            found["conflict",json.dumps(item,sort_keys=True)] = item
+        for note in b.get("boundary_notes",[]):
+            found["boundary",json.dumps(note,sort_keys=True)] = note
+    return list(found.values())
+
+
+def get_questions(case, groups):
+    known = {}
+    for pos,q in enumerate(case.get("questions",[]),1):
+        if isinstance(q,str):
+            known["Q"+str(pos)] = q
+        elif isinstance(q,dict):
+            key = str(q.get("id",q.get("question_id","Q"+str(pos))))
+            if key in known:
+                raise ValueError("duplicate case question "+key)
+            known[key] = q.get("question") or q.get("text") or ""
+    for qid,branches in groups.items():
+        known.setdefault(qid,branches[0].get("question") or qid)
+    return known
+
+
+def summary(items):
+    lines = []
+    for item in items:
+        if item.get("status") == "conflict":
+            def reading(view):
+                qty = view.get("quantity") or {}
+                return "%s — %s → %s %s %s" % (view.get("source_label",view["source"]),view["relation"],
+                    view.get("target_label",view["target"]),qty.get("value",""),qty.get("unit",""))
+            lines.append("Evidence conflict on %s. Stored: %s. Paper: %s. Source: %s" %
+                         (item["edge_id"],reading(item["structured"]),reading(item["paper"]),
+                          json.dumps(item["evidence"],ensure_ascii=False)))
+        elif "target_label" in item:
+            extras = [item["polarity"],item["mode"]]
+            if item.get("scope"):
+                extras.append(item["scope"])
+            if item["role"] == "opposite assertion":
+                extras.append(item["role"])
+            if item.get("evidence_review"):
+                extras.append("source comparison requires review")
+            structure = {"id","edge_id","source","source_label","relation","target","target_label","direction",
+                         "mode","polarity","scope","role","evidence","source_binding","evidence_review","source_checks"}
+            for key,value in item.items():
+                if key not in structure:
+                    extras.append(key+"="+json.dumps(value,ensure_ascii=False))
+            lines.append("%s — %s → %s (%s)" % (item["source_label"],item["relation"],item["target_label"],", ".join(extras)))
+        elif "reason" in item:
+            lines.append(item["reason"])
+        elif "label" in item:
+            lines.append(item["label"]+" ("+item["type"]+")")
+    return lines
+
+
+def execute(case, groups, data, issues):
+    graph = Graph(data)
+    results = []
+    for qid,text in get_questions(case,groups).items():
+        branches = []
+        for q in groups.get(qid,[]):
+            try:
+                b = answer(graph,dict(q,question=text))
+            except (ValueError,TypeError,KeyError,AttributeError) as exc:
+                b = dict(id=qid,question=text,status="invalid",reason=str(exc),matches=[],truncated=False)
+            branches.append(b)
+        if not branches:
+            state = "pending"
+        elif any(b["status"] == "evidence_conflict" for b in branches):
+            state = "evidence_conflict"
+        elif not all(supported(b) for b in branches):
+            state = "incomplete"
+        elif len(branches)==1:
+            state = branches[0]["status"]
+        elif all(b["status"]=="unknown" for b in branches):
+            state = "unknown"
+        else:
+            state = "answered"
+        if state in ("pending","incomplete","evidence_conflict"):
+            issues.append(qid+": "+state)
+        values = facts(branches,graph)
+        results.append(dict(id=qid,question=text,status=state,summary=summary(values),answer=values,branches=branches))
+    if sum(bool(r["branches"]) for r in results)<3:
+        issues.append("fewer than three distinct scientific questions executed")
+    return results
 
 
 def read_json(path):
@@ -237,12 +388,19 @@ def main():
     if args.answers.resolve() in (args.graph.resolve(), args.queries.resolve()):
         parser.error("answers must have its own path")
     try:
-        graph = Graph(read_json(args.graph))
+        data = read_json(args.graph)
         queries = read_json(args.queries)
-        if not isinstance(queries, list):
+        if isinstance(queries, dict) and "request_groups" in queries:
+            rows = execute({"questions":queries["questions"]},queries["request_groups"],data,[])
+            queries = None
+        else:
+            if isinstance(queries, dict):
+                queries = queries["requests"]
+            rows = []
+        graph = Graph(data) if queries is not None else None
+        if queries is not None and not isinstance(queries, list):
             raise ValueError("queries must be an array")
-        rows = []
-        for query in queries:
+        for query in queries or []:
             try:
                 rows.append(answer(graph, query))
             except (KeyError, TypeError, ValueError, AttributeError) as error:

@@ -230,10 +230,11 @@ def assemble(case, rows, plan, output):
             original = q if isinstance(q, dict) else {}
             responses.append(dict(id=original.get("id"), question=original.get("question"), status="invalid",
                                   matches=[], truncated=False, reason=str(exc)))
-    write(output/"queries.json", {"answers":responses})
+    write(output/"queries.json", {"requests":questions,"answers":responses})
+    stage_replay(output)
     responses = read(output/"queries.json")["answers"]
     for a in responses:
-        if a.get("truncated") or a.get("status") in ("incomplete", "invalid","error"):
+        if a.get("truncated") or a.get("status") in ("incomplete", "invalid","error","evidence_conflict"):
             issues.append("incomplete query %s: %s" % (a["id"], a.get("reason", "")))
         if a["status"] == "unknown" and not a.get("boundary_notes") and not a.get("opposing_evidence"):
             issues.append("query %s: no source-anchored explanation for the empty result" % a["id"])
@@ -249,6 +250,8 @@ def assemble(case, rows, plan, output):
         issues.append("incomplete two-paper node/edge coverage")
     if graph["validation"]["rejected"]:
         issues.append("rejected graph records; inspect graph.validation.rejected")
+    if any(d["status"] == "conflict" for d in graph["validation"]["source_comparisons"]):
+        issues.append("disputed graph records; inspect graph.validation.source_comparisons")
     if (not isinstance(plan.get("limitations", []), list) or
             any(not isinstance(x, str) or not x.strip() for x in plan.get("limitations", []))):
         raise ValueError("limitations must be an array of nonempty strings")
@@ -270,7 +273,7 @@ def assemble(case, rows, plan, output):
         result["case_id"] = ctx["case_id"]
     if issues:
         for field in ("status", "run_status", "execution_status"):
-            if result.get(field) == "success":
+            if result.get(field) in ("success","complete"):
                 result[field] = "partial"
         if isinstance(result.get("issues"), list):
             result["issues"] = result["issues"] + [x for x in issues if x not in result["issues"]]
@@ -284,7 +287,13 @@ def assemble(case, rows, plan, output):
     return check
 
 
-FILES = ("graph.json", "queries.json", "validation.json", "result.json")
+def stage_replay(output):
+    # These two standard-library modules form a portable reader for the saved graph.
+    for name in ("query.py", "consistency.py"):
+        (output/name).write_bytes(Path(__file__).with_name(name).read_bytes())
+
+
+FILES = ("graph.json", "queries.json", "query.py", "consistency.py", "validation.json", "result.json")
 
 
 def run(case_path, paragraphs_path, plan_path, output):

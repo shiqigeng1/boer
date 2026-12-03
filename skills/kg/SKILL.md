@@ -1,9 +1,9 @@
 ---
 name: query-literature-graph
-description: Extract a queryable graph from research papers with source-bound entities, directed and qualified claims, and actual answers saved under the case's output contract.
+description: Build and query evidence-backed graphs of research papers, align entities, and detect disagreements between stored measurements or directed relations and cited passages.
 ---
 
-# Query a literature graph · 2.1.1
+# Query a literature graph · 3.2
 
 Python 3.8+ standard library. In Harbor set `S=/skills/weekly-skill`; work in `/app/work` and write deliverables directly to `/app/output`. For a local assignment use its actual input and final output directories.
 
@@ -16,11 +16,15 @@ python -B "$S/scripts/index_case.py" /input /app/work
 python -B "$S/scripts/quick_case.py" /input /app/work/claims.jsonl /app/output
 ```
 
-Each line is one JSON object. This fictional miniature shows the **form** of a fact, two supported names for its subject, and a question branch. Substitute what the actual papers assert.
+Each line is one JSON object. For a key directional or quantitative claim, read the sentence first and record its own roles and quantity in `extra.source_binding`. Store the independently editable measurement in `extra.measurement`. Use the same predicate convention throughout. This fictional example reports a lead between two stations:
 
 ```json
-{"s":["device","Amber sensor","instrument",["AS"]],"r":"measured","t":["drift","drift","quantity"],"scope":"sensor reading","at":["p1","The Amber sensor (AS) measured drift."],"for":"Q1"}
+{"s":["east","East station","site"],"r":"precedes","t":["west","West station","site"],"at":["P","p1","East station preceded West station by 8 ms."],"extra":{"measurement":{"value":8,"unit":"ms"},"source_binding":{"source_id":"P","paragraph_id":"p1","clause":"East station preceded West station by 8 ms.","source":"east","source_mention":"East station","relation":"precedes","target":"west","target_mention":"West station","quantity":{"field":"measurement.value","unit_field":"measurement.unit","span":"8 ms"}}},"for":"Q1"}
 ```
+
+Use the actual paper ID, paragraph ID, contiguous clause and exact mentions. Supply aliases from the paper when the clause uses short names. With several numbers in a clause, bind the complete quantity span for the requested measurement, including any printed uncertainty. If the paper gives two parallel numerical series “respectively” and prints the unit only after the final member, bind the specific numerical token, cite the complete sentence, and supply the experimental condition separately as `extra.condition={"value":12,"unit":"h"}` using the real condition and unit. Preserve qualifiers such as approximate values. For a directed claim without a quantity, omit the quantity descriptor. When a role needs several sentences or the unit is unsupported, cite the context and flag the interpretation for review. The reader supplies the interpretation of each verb and its roles; an accurate transcription alone cannot establish them.
+
+Reopen the delivered graph with the portable reader already written by either entry point. From the output directory run `python -B query.py graph.json queries.json replay.json`. It executes the saved requests against the current graph. Keep the two generated files `query.py` and `consistency.py` together as delivered. Report each `evidence_conflict` from the returned answer, including both endpoint labels and directions, graph and paper quantities and units, and the paper ID, paragraph and quote. Confirm unaffected answers and flag disputed paths as unresolved. Inspect `source_checks` on the returned hop for a verified comparison; `evidence_review` explains an unsupported one. Report an unsupported conversion with the original unit and passage. Correct genuine transcription errors using the original, rebuild, then rerun. Keep the paper binding intact when correcting a graph field.
 
 - Node arrays give ID, label, type and optional aliases. Use a previously defined ID string again. Choose a verb with a fixed argument order. For a negative, withheld, attributed or inferred claim set `polarity` (`positive,negative,unasserted`) and `mode` (`direct,reported,hypothesis,inferred`). Carry comparators, conditions and units into retrievable claims. Each quote must establish the predicate as well as identify both endpoints. Attach a second premise when a pronoun or “the opposite” needs its antecedent.
 - Give different samples, trained models and study conditions separate IDs. Merge cross-paper names when the two definitions establish identity. Use an alignment record with `decision,reason,ids,evidence` to document the decision. A shared abbreviation or sample number can identify different things. For author initials, verify the paper's own author list and contribution sentence. Query both the short and long forms after export; the builder records supported unique expansions in `validation.author_alias_decisions`. The original paragraph ID is scoped by the paper, and quotes must fit a single original excerpt.

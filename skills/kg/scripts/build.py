@@ -6,6 +6,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from consistency import audit_edge
 
 
 def read(path):
@@ -201,7 +202,12 @@ def verified(items, index, kind, nodes, rejected, review):
                     raise ValueError("split direct claims by paper or mark a joint inference")
                 if item.get("scope") is not None and not isinstance(item["scope"], str):
                     raise ValueError("scope must be a string")
-                reason = semantic_check(item, nodes, index)
+                try:
+                    reason = semantic_check(item, nodes, index)
+                except ValueError as exc:
+                    if "(reversed)" not in str(exc) or not any(d["status"] == "conflict" for d in audit_edge(item, nodes)):
+                        raise
+                    reason = "Direction conflict is retained for source comparison and excluded from traversal."
                 if reason:
                     review.append({"id": identifier, "reason": reason})
             accepted.append(item)
@@ -358,6 +364,8 @@ def build(paragraphs, draft):
     notes = checked_notes(draft, index, rejected)
     nodes, edges = check_identities(nodes, edges, notes, rejected)
     resolved_authors = author_aliases(nodes, draft.get("sources", []))
+    by_id = {node["id"]:node for node in nodes}
+    diagnostics = [d for edge in edges for d in audit_edge(edge, by_id)]
     aliases = defaultdict(set)
     for node in nodes:
         for name in [node["label"]] + node["aliases"]:
@@ -371,6 +379,7 @@ def build(paragraphs, draft):
         coverage[source] = {"nodes": sum(map(has_source, nodes)), "edges": sum(map(has_source, edges))}
     return dict(draft, **notes, nodes=nodes, edges=edges, validation={
         "rejected": rejected, "review": review, "author_alias_decisions": resolved_authors,
+        "source_comparisons": diagnostics,
         "ambiguous_names": collisions, "coverage": coverage,
         "checks": "per-excerpt locator and verbatim quote, endpoints, IDs, evidential mode, "
                   "paper-local instance identity, polarity and simple direct-clause disagreements; "
