@@ -3,7 +3,7 @@ name: nanopub
 description: Extract independently testable scientific assertions from a paper, bind each to minimal located evidence and verified source metadata, and deliver case-specific JSON or queryable RDF nanopublications. Also use to audit existing claims, identify unsupported relations, or repair evidence links.
 ---
 
-# 论文断言与证据 · v2.1
+# 论文断言与证据 · v2.1.1
 
 从 /input/case.json、task.md 和实际材料确定目标、交付语言、证据范围和 output_contract。工作区用 /app/work，最终文件放 /app/output。抽取、修订既有断言和查询各按案例要求执行。材料残缺或时间紧时先交付有依据的部分，指出未完成的请求和缺少什么材料。
 

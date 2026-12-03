@@ -10,6 +10,7 @@ from rdflib.namespace import DCTERMS
 
 from bind import load, require
 from rdf_export import NS, render
+from queries import EVIDENCE_QUERY
 
 
 def only(values, description):
@@ -49,8 +50,7 @@ def check(path, expected):
                     format="nquads")
     required = set(reference.quads((None, None, None, None)))
     require(actual == required, f"RDF differs from bound record: missing {len(required-actual)}, extra {len(actual-required)} quads")
-    query = Path(__file__).with_name("evidence.rq").read_text("utf-8")
-    rows = [{str(k): str(v) for k, v in row.asdict().items()} for row in ds.query(query)]
+    rows = [{str(k): str(v) for k, v in row.asdict().items()} for row in ds.query(EVIDENCE_QUERY)]
     require(len(rows) == len(claim["evidence"]), "expected one joined row per evidence anchor")
     return rows
 

@@ -12,6 +12,7 @@ from bind import bind
 from deliver import deliver, read_json, write_result
 from rdf_export import render
 from quantities import quantities
+from queries import EVIDENCE_QUERY, QUANTITIES_QUERY
 
 
 def rdf_files(bound, directory, creator, fmt):
@@ -29,7 +30,7 @@ def rdf_files(bound, directory, creator, fmt):
         graphs.append(path)
     if not graphs:
         return issues, False
-    shutil.copyfile(Path(__file__).with_name("evidence.rq"), directory / "evidence.rq")
+    (directory / "evidence.rq").write_bytes(EVIDENCE_QUERY.encode("utf-8"))
     try:
         from readback import check
     except ImportError as exc:
@@ -46,12 +47,11 @@ def rdf_files(bound, directory, creator, fmt):
     read_ids = {row["id"] for row in rows}
     if any(claim.get("quantities") and claim["id"] in read_ids for claim in bound["claims"]):
         from rdflib import Dataset
-        script = Path(__file__).with_name("quantities.rq")
-        shutil.copyfile(script, directory / script.name)
+        (directory / "quantities.rq").write_bytes(QUANTITIES_QUERY.encode("utf-8"))
         combined = Dataset()
         for graph in checked:
             combined.parse(graph, format=fmt)
-        table = combined.query(script.read_text("utf-8"))
+        table = combined.query(QUANTITIES_QUERY)
         if not len(table):
             raise ValueError("numeric evidence query returned no bindings")
         (directory / "quantities.srj").write_bytes(table.serialize(format="json"))
