@@ -1,0 +1,29 @@
+{
+  "case_id": "synthetic-branch-merge-001",
+  "editable_svg": "diagram.svg",
+  "edited_svg": "edited/diagram-after-move.svg",
+  "preview_png": "diagram.png",
+  "edited_preview_png": "edited/diagram-after-move.png",
+  "preview_pdf": "diagram.pdf",
+  "provenance": "edited/diagram-after-move.provenance.json",
+  "render_report": "edited/independent.render_report.json",
+  "sources": [
+    {
+      "id": "synthetic-note",
+      "version": "synthetic-v1",
+      "locators": [
+        "Feeds",
+        "Reaction and separation",
+        "Split, product, and recycle",
+        "Requested editorial change"
+      ]
+    }
+  ],
+  "uncertainty": [
+    "Synthetic example only; no apparatus safety or performance claim is made."
+  ],
+  "change_records": [
+    "Illustrative operation: reactor moved by (+80, +70), with incident connectors and annotation leaders recalculated."
+  ],
+  "status": "illustrative_example_not_a_run_result"
+}
