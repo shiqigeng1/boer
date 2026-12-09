@@ -1,0 +1,184 @@
+---
+name: academic-slide-template-adapter
+description: Adapt scientific papers, research materials, or an existing PPT/PPTX into a specified academic presentation template with real master/layout inheritance, editable content, evidence mapping, speaker notes, and page-by-page rendering checks. Use for 学术 PPT 模板套用、科研汇报迁移、paper+template→PPTX+PDF, and long-title/figure/legend/footnote overflow repair. Do not use for general prose writing, poster design, or requests without a scientific presentation or template-adaptation component.
+---
+
+# Academic slide template adapter
+
+## Outcome and non-negotiables
+
+Turn the actual inputs into a scientific presentation whose content is supported by the sources and whose slides remain editable after adaptation. A recolored screenshot, a default-theme deck, or a visually plausible but unreviewed export is not completion.
+
+1. Read `/input/case.json` and `/input/task.md` in full. The case, its `output_contract`, explicit page count, audience, duration, filenames, and template constraints override defaults below.
+2. Work only under `/app/work`; write final artifacts under `/app/output`. Never modify `/input` or the loaded Skill directory. Use the actual loaded Skill directory for resources, not the process working directory. In Harbor it is normally `/skills/weekly-skill`.
+3. Inventory the actual inputs. Distinguish the paper/supplement, target template, starting deck, figures, tables, and data. Do not infer scientific content from a filename or domain label.
+4. Preserve exact requested slide count and source fidelity. Never invent a numerical result, citation, chart value, successful render, font availability, or comparison score.
+5. Save an honest partial `/app/output/result.json` as soon as the input and output contract are known; retain all original contract fields and `case_id`. Improve it incrementally. Use `complete` only after the checks below pass.
+
+## Executable resources
+
+Resolve `SKILL_ROOT` from this Skill's loaded location. The three entry points accept explicit paths and return nonzero on failure.
+
+```bash
+python "$SKILL_ROOT/scripts/pptx_adapter.py" --help
+python "$SKILL_ROOT/scripts/render_slides.py" --help
+python "$SKILL_ROOT/scripts/check_delivery.py" --help
+```
+
+`pptx_adapter.py` requires `python-pptx>=1.0,<2`; `render_slides.py` uses an available Office renderer plus `pdftoppm`, and optionally Pillow for a contact sheet. Check imports and executables before building. If dependency installation is authorized and network access exists, install into a work-local target rather than changing system packages, and record the resolved versions. If installation is unavailable, use the provided Office/scientific tools where possible; otherwise preserve source inventories and a partial result with the exact missing dependency. Do not repeatedly retry an unavailable install.
+
+## 1. Establish provenance and constraints
+
+1. Enumerate `/input` recursively. Record each relevant file's role, byte size, SHA-256, and source path in `/app/output/source-manifest.json`. Include template and starting-deck identities separately. Locate and read `environment/resources.yaml` when present so the declared PDF, Office, font, and scientific tools are used rather than assumed.
+2. Record the case ID, required output fields, slide count, aspect ratio if specified, audience, duration, required language, and any font/export requirements in `/app/work/task-constraints.json`.
+3. Extract source text page by page with the provided PDF parser or `pdftotext`. Use the original PDF when parsed text is absent. Inspect original figures and tables when extraction is ambiguous. Do not equate OCR output with verified text without checking it.
+4. Run template and starting-deck inventories, using actual paths rather than these illustrative names:
+
+```bash
+python "$SKILL_ROOT/scripts/pptx_adapter.py" inspect \
+  --deck /input/template.pptx \
+  --report /app/output/template-report.json
+python "$SKILL_ROOT/scripts/pptx_adapter.py" inspect \
+  --deck /input/starting-deck.pptx \
+  --report /app/work/starting-deck-report.json
+```
+
+5. Record slide dimensions, master/layout part names, layout names, placeholder types and boxes, theme fonts/colors, existing text/tables/charts/images, notes, and font sizes. A `.potx` may need conversion to `.pptx` by the available Office renderer; record that conversion and preserve the original hash.
+6. Inventory fonts actually available in the renderer. Match requested/theme fonts before laying out text. If a font is missing, select a metrically reasonable installed fallback, document the substitution, and rerender; do not merely set an unavailable font name.
+
+## 2. Build the evidence ledger before the slide plan
+
+Create `/app/work/evidence-ledger.json`. Every scientific statement used in a title, body, caption, table, chart, or note must map to a source locator. For quantitative results retain value, unit, comparator, experimental condition, sample size, and uncertainty when reported. Distinguish:
+
+- `observation`: text, data, figure, or table directly present in a source;
+- `computed`: a reproducible calculation from supplied data, with code and inputs;
+- `inference`: a conclusion drawn by the Agent, explicitly labeled;
+- `uncertainty`: a limitation or ambiguity with a specific source or missing-evidence basis.
+
+Use locators such as `paper.pdf p. 6 §3.2`, `Fig. 2b`, `Table 1 row 3`, `starting-deck.pptx slide 4`, or a dataset path plus query. A figure citation supports what that figure shows, not a broader causal claim. Preserve negative results and source qualifiers. Do not manufacture limitations unrelated to the study; use stated limitations or clearly identify a scope boundary.
+
+Plan the main line as research question → method → evidence/results → limitations → conclusion. Give each slide one decision-relevant message and a logical verbal transition. Respect the audience and time budget. Preserve a long formal paper title exactly on the cover; slide titles may be concise claims only when the evidence supports the claim.
+
+## 3. Map content to the real target template
+
+Create `/app/work/slide-plan.json` using `references/slide-spec.md`. Build from the target template, never from an unrelated default presentation:
+
+```bash
+python "$SKILL_ROOT/scripts/pptx_adapter.py" build \
+  --spec /app/work/slide-plan.json \
+  --output /app/work/adapted.pptx \
+  --report /app/work/build-report.json \
+  --evidence-map /app/work/evidence-map.json \
+  --notes-output /app/work/speaker-notes.md
+```
+
+The builder opens the template, retains its masters/layouts/theme, removes only template-example slides, and adds slides attached to selected target layouts. It writes editable title/body text, native tables, native charts when data are supplied, separately addressable pictures, page footers, and speaker notes.
+
+Layout selection and fallback:
+
+- Select a target layout by role and placeholder compatibility, not just by layout index. Record the selected layout name and part for each slide.
+- Prefer real title/body/content placeholders. If no suitable placeholder exists, choose a more compatible layout. If explicit boxes are unavoidable, align them to the measured template grid and record `placeholder_fallback`; do not claim that these boxes themselves inherit placeholder behavior.
+- For a starting deck, recover its scientific content and media into the structured plan. Do not paste full-slide images or retain orphaned source-theme elements. Keep any required source animation/media only if the runtime supports it and the task requires it; otherwise state the limitation.
+- Keep the target slide size. Use actual target placeholder boxes and visible master decorations to define the safe content region. Reserve a separate footnote/citation strip and page-number area.
+- Preserve theme fonts and colors unless the task requires explicit formatting. Use a consistent accent color and adequate contrast; do not introduce an unrelated visual theme.
+
+### Layout decision rules
+
+The task's explicit sizes take precedence. Otherwise use these preferred minima: slide title 28 pt, body 18 pt, plot axis/legend 14 pt, and citation/footnote 11 pt. Treat 24/16/12/10 pt respectively as hard-stop minima, not targets. Do not use automatic shrink-to-fit as a substitute for layout decisions.
+
+- **Long title:** retain the full text, wrap at a semantic boundary, enlarge the title region or use a compatible layout, and reduce adjacent content. Split a content slide only when the permitted slide count allows. Never truncate a formal title or silently remove qualifiers.
+- **Body overflow:** tighten wording without changing facts, rebalance content, or reflow into columns. If the hard-stop body size cannot contain the content, stop and revise the page plan instead of shrinking further.
+- **Figures:** use `contain` for scientific plots and preserve aspect ratio. Keep every axis label, scale bar, panel label, and legend visible. Never stretch a plot or crop away evidence. Enlarge a panel only when its source locator and crop are documented.
+- **Charts and tables:** reconstruct a native editable chart/table from actual supplied values. If only a source figure exists, insert that figure and state that its graphical marks are not data-editable; do not reverse-engineer values from pixels unless explicitly requested and validated.
+- **Captions and references:** keep figure/table numbers consistent with the source and with in-slide references. Captions stay adjacent to their objects; source footnotes remain distinct from explanatory footnotes.
+- **Footers and page numbers:** apply one position and type scale across all slides, excluding an explicitly exempt cover. Avoid collisions with master-provided decorations.
+- **Notes:** put the spoken expansion, transition, and detailed source locators in speaker notes. Notes supplement rather than repeat the entire slide. Read them back after saving; a missing or misplaced notes relationship must be repaired or reported.
+
+Every substantive slide must have at least one evidence entry. Cover and closing slides map to the paper/deck metadata or the conclusion sources they use. Empty evidence arrays are allowed only for purely logistical slides and must say why.
+
+## 4. 审计结构、内容和可编辑性
+
+Run the static audit and reopen the output independently:
+
+```bash
+python "$SKILL_ROOT/scripts/pptx_adapter.py" audit \
+  --deck /app/work/adapted.pptx \
+  --spec /app/work/slide-plan.json \
+  --report /app/output/layout-audit.json
+```
+
+Resolve all errors and inspect warnings individually. The audit checks package integrity, slide count, source-text retention, notes, evidence coverage, target-layout relationships, editable object counts, out-of-bounds shapes, suspicious overlaps, font floors, picture aspect ratios, and full-slide rasterization. It does not certify scientific correctness or visual quality.
+
+Perform a second edit-readback check: change a non-scientific token in a work copy (for example append `EDIT_TEST` to a subtitle), save, reopen, confirm the token and original master/layout remain, then discard the test copy. Confirm that the final file does not contain `EDIT_TEST`. Native table/chart elements must remain native; a movable raster source figure is not equivalent to editable chart data.
+
+Copy the generated evidence map and speaker notes to `/app/output/evidence-map.json` and `/app/output/speaker-notes.md`, updating them if the final plan changed. Write `/app/output/change-log.json` with source-to-target layout mapping, title reflow, font substitutions, scaling/cropping, content omissions (if any), and unresolved limitations.
+
+## 5. Render and inspect every page
+
+Use the provided Office renderer where available. A typical LibreOffice route is:
+
+```bash
+python "$SKILL_ROOT/scripts/render_slides.py" \
+  --deck /app/work/adapted.pptx \
+  --output-dir /app/output/rendered \
+  --pdf /app/output/presentation.pdf \
+  --manifest /app/output/render-manifest.json \
+  --review /app/output/render-review.md \
+  --engine auto
+```
+
+The wrapper supports `soffice`/`libreoffice` and Windows PowerPoint automation, exports PDF, rasterizes each page to PNG with `pdftoppm`, and writes a manifest. Record the renderer and versions. If an independent PowerPoint PNG export is available, retain it as a second view; a PNG made from the exported PDF is not an independent renderer comparison.
+
+Open **each final PNG**, not only the cover or contact sheet. Also inspect the contact sheet for cross-slide consistency. For every slide, check:
+
+1. all text is visible, with no clipping, overflow, unexpected line break, or font substitution;
+2. title, body, caption, legend, footnote, page number, and template decorations do not overlap;
+3. font hierarchy and alignment are consistent and readable at full-slide scale;
+4. charts match their source values and labels; plots are not distorted and all axes/legends/panels remain legible;
+5. figures, tables, equation glyphs, and special characters survived export;
+6. page order and slide count match the plan;
+7. notes extracted from the saved PPTX match that slide's intended narration and locators.
+
+Record per-page observations and any intentional overlap/crop in `/app/output/render-review.md`; list every reviewed PNG. After the actual review, replace every `PENDING`, set `visual_status: pass` only if justified, and update `render-manifest.json` with `review_status: "complete"` and the complete `reviewed_pages` list. After any change, rerender and review every affected page and rerun the cross-slide review. Never write `visual_status: pass` unless this inspection actually occurred.
+
+If rendering fails, preserve the editable PPTX, audit, logs, and explicit unreviewed pages; set status `partial` or `failed` as appropriate. Do not substitute a synthetic thumbnail for the actual render.
+
+## 6. Finalize the structured result
+
+Use contract-required names. Unless otherwise specified, retain:
+
+- `presentation.pptx`, `presentation.pdf`, `rendered/slide-*.png`;
+- `result.json`, `evidence-map.json`, `source-manifest.json`, `template-report.json`;
+- `layout-audit.json`, `render-manifest.json`, `render-review.md`;
+- `speaker-notes.md`, `change-log.json`.
+
+In `result.json`, preserve all original `output_contract` fields and `case_id`; include honest status, input identifiers and hashes, artifact paths, evidence/source locators, per-slide layout and render status, uncertainties, and change records. Copy adapted PPTX from work to output only after its final audit. Run:
+
+```bash
+python "$SKILL_ROOT/scripts/check_delivery.py" \
+  --case /input/case.json \
+  --output-dir /app/output \
+  --report /app/output/delivery-check.json
+```
+
+A nonzero result requires repair or an honest partial status. Final completion requires a readable/editable PPTX, target-template relationships, complete source mapping, successful PDF/PNG export, every page reviewed, and no unresolved audit error.
+
+## Minimal example
+
+`examples/minimal/` contains an explicitly synthetic long-title case and a fixture generator; it is not an organizer test case or a prepared answer. With dependencies available:
+
+```bash
+python "$SKILL_ROOT/examples/minimal/make_fixture.py" --output-dir /app/work/example-input
+# Read the generated task.md/case.json/source.md. The fixture generator
+# already resolves absolute paths in its generated slide-plan.json.
+python "$SKILL_ROOT/scripts/pptx_adapter.py" build \
+  --spec /app/work/example-input/slide-plan.json \
+  --output /app/work/example-output/example.pptx \
+  --report /app/work/example-output/build-report.json
+```
+
+Expected illustrative outputs are an editable PPTX, build/audit JSON, PDF and one PNG per page after rendering. The bundled values and conclusions are synthetic and must never be reused as scientific evidence in a real case.
+
+## Skill-use record for this submission
+
+The development session loaded `skill-creator` to constrain the working copy, minimal file structure, frontmatter, meaningful fixture, failure checks, and readback. Reuse that Skill only when creating or improving a locally reusable Skill. No other existing App Skill was invoked; this presentation adaptation logic is provided by the current work itself.
