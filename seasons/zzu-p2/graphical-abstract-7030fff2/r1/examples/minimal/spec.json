@@ -1,0 +1,42 @@
+{
+  "schema_version": "editable-graphical-abstract/v1",
+  "case_file": "case.json",
+  "case_id": "example-synthetic-ga-001",
+  "source_version": "synthetic-interface-v1",
+  "output_stem": "graphical_abstract",
+  "title": "Synthetic abstract (example)",
+  "subtitle": "Interface fixture; not an experimental result",
+  "summary": "Synthetic input A connects to synthetic result B; no scientific claim is made.",
+  "canvas": {"width": 800, "height": 500, "background": "#F7FAFC"},
+  "style": {"font_families": ["Arial", "DejaVu Sans", "Microsoft YaHei"]},
+  "export": {"dpi": 96, "shrink_scale": 0.5, "min_font_px": 24, "min_shrink_font_px": 12},
+  "panels": [
+    {"id": "input", "title": "1  INPUT", "x": 40, "y": 140, "width": 330, "height": 250, "accent": "#007C83"},
+    {"id": "result", "title": "2  RESULT", "x": 430, "y": 140, "width": 330, "height": 250, "accent": "#D55E00"}
+  ],
+  "elements": [
+    {"id": "node-a", "type": "circle", "cx": 120, "cy": 260, "r": 45, "fill": "#56B4E9", "stroke": "#0072B2", "stroke_width": 3, "role": "entity", "evidence": ["E1"]},
+    {"id": "label-a", "type": "text", "x": 120, "y": 315, "width": 140, "size": 24, "anchor": "middle", "text": "Input A", "role": "entity", "evidence": ["E1"]},
+    {"id": "method-text", "type": "text", "x": 215, "y": 205, "width": 280, "size": 24, "text": "Synthetic relation", "role": "relation", "evidence": ["E1"]},
+    {"id": "relation-arrow", "type": "arrow", "x1": 190, "y1": 260, "x2": 500, "y2": 260, "stroke": "#12304A", "stroke_width": 5, "role": "relation", "evidence": ["E1"]},
+    {"id": "node-b", "type": "circle", "cx": 560, "cy": 260, "r": 45, "fill": "#F0E442", "stroke": "#D55E00", "stroke_width": 3, "role": "entity", "evidence": ["E1"]},
+    {"id": "label-b", "type": "text", "x": 560, "y": 315, "width": 160, "size": 24, "anchor": "middle", "text": "Result B", "role": "entity", "evidence": ["E1"]},
+    {"id": "result-text", "type": "text", "x": 605, "y": 205, "width": 280, "size": 24, "text": "Synthetic relation", "role": "relation", "evidence": ["E1"]},
+    {"id": "scope-note", "type": "text", "x": 400, "y": 420, "width": 700, "size": 24, "anchor": "middle", "weight": "bold", "text": "Example only — no experimental conclusion", "role": "limit", "evidence": ["E1"]}
+  ],
+  "probe": {"text_id": "label-a", "geometry_id": "node-b"},
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "The entirely synthetic fixture defines input A, result B and their connecting relation.",
+      "source": {"document": "source.md", "version": "synthetic-interface-v1"},
+      "text_file": "source.md",
+      "locator": "source.md, paragraph 1",
+      "quote": "Synthetic input A connects to synthetic result B in this interface fixture.",
+      "element_ids": ["node-a", "label-a", "method-text", "relation-arrow", "node-b", "label-b", "result-text", "scope-note"],
+      "claim_type": "synthetic_interface"
+    }
+  ],
+  "uncertainty": ["The fixture is synthetic and contains no experimental data."],
+  "changes": ["Generated the example from the supplied synthetic source; no manual source edits."]
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "example-synthetic-001",
+  "source_version": "synthetic-v1",
+  "materials": [
+    "data.csv"
+  ],
+  "output_contract": {
+    "case_id": "string",
+    "status": "passed | partial | failed",
+    "figure_svg": "relative path",
+    "figure_png": "relative path",
+    "figure_pdf": "relative path",
+    "provenance": "relative path",
+    "render_report": "relative path",
+    "sources": "array of source identifiers, versions, hashes, and locators",
+    "uncertainty": "array of unresolved limitations",
+    "change_records": "array of actual modifications"
+  },
+  "note": "Synthetic interface example only. This is not an organizer test case or a prepared answer."
+}
