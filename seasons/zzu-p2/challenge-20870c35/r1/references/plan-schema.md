@@ -1,0 +1,115 @@
+# `evidence-led-talk-plan/v1` 字段约定
+
+计划是中间事实源，不是预先写好的正式案例答案。完整可运行输入见 `examples/synthetic-two-version/plan.json`。
+
+## 顶层
+
+```json
+{
+  "schema_version": "evidence-led-talk-plan/v1",
+  "case_id": "原案例标识",
+  "evidence": [],
+  "versions": [],
+  "uncertainties": [],
+  "change_records": []
+}
+```
+
+`change_records` 至少记录证据取舍、模板适配和渲染修正；每项写明 `stage`、`change`、`reason`。没有不确定性时使用空数组，不写“无”来掩盖尚未检查的项目。
+
+## Evidence
+
+```json
+{
+  "id": "E-P",
+  "kind": "primary_result",
+  "source_file": "paper.pdf",
+  "locator": "p. 6, Fig. 2b",
+  "source_excerpt": "原文 caption 或句子",
+  "claim": "页面允许表达的、保留适用范围的结论",
+  "qualifiers": "n、对照、区间、条件或明确 none",
+  "core": true
+}
+```
+
+`kind` 常用值：`question`、`method`、`primary_result`、`secondary_result`、`limitation`、`conclusion`、`context`、`other`。`source_file` 相对计划文件或给绝对路径。文本来源的 `source_excerpt` 必须经空白归一化后逐字出现；PDF/图像由 Agent 对照原页核验。核心证据至少包含 `question`、`method`、`primary_result`、`limitation`。
+
+## Version
+
+```json
+{
+  "version_id": "short-review",
+  "audience": {
+    "profile": "评审专家",
+    "prior_knowledge": "已具备的知识",
+    "decision": "听完后需要形成的判断",
+    "concerns": ["证据强度", "外推边界"]
+  },
+  "total_seconds": 300,
+  "qa_seconds": 60,
+  "buffer_seconds": 0,
+  "time_basis": "5 分钟总额含 60 秒问答",
+  "slide_count": 4,
+  "compression_of": "long-group",
+  "compression_changes": [
+    {"evidence_id": "E-S", "action": "backup", "reason": "次要结果用于答问，主时间保留主要效应及限制"}
+  ],
+  "slides": [],
+  "backup_slides": [],
+  "qa": []
+}
+```
+
+基准长版省略 `compression_of` 并使用空 `compression_changes`。`slide_count` 只计 `slides`。每版的全部核心证据必须出现在主讲的 `slides`，不能只存在于备注、账本或备用页。
+
+## Slide
+
+```json
+{
+  "id": "S3",
+  "kind": "result",
+  "title": "可编辑页标题",
+  "claim": "本页唯一、逐字出现在页面上的主张",
+  "audience_purpose": "该页服务当前听众决策的作用",
+  "evidence_ids": ["E-P", "E-L"],
+  "on_slide_text": ["可编辑页标题", "本页唯一、逐字出现在页面上的主张", "20.0 分钟", "15.0 分钟"],
+  "visual": {
+    "kind": "native_table",
+    "evidence_ids": ["E-P"],
+    "rows": [["A", "20.0 分钟"], ["B", "15.0 分钟"]]
+  },
+  "speaker_notes": "解释比较、读图顺序和不能推出的结论",
+  "transition": "下一页因此转向结论边界",
+  "seconds": 100,
+  "layout": "实际母版中的版式名称"
+}
+```
+
+`kind` 常用值：`title`、`background`、`method`、`result`、`conclusion`、`other`、`backup`。`on_slide_text` 列出需要在实际 PPTX 中逐字匹配的标题、主张、数字和限制，必须包含 `claim`。`visual.kind` 可为 `none`、`source_figure`、`native_table`、`editable_chart`、`equation`、`text`；`source_figure` 还需真实存在的 `asset_path`，`native_table` 需 `rows`。视觉证据 ID 必须同时列入本页 `evidence_ids`。
+
+结论页 `kind` 必须为 `conclusion`，并同时引用核心限制以及核心主要结果或源结论。备注中写入 `[Time]`、`[Claim]`、`[Talk]`、`[Transition]`、`[Sources]`，以便 `check-deck` 验证。
+
+## Q&A
+
+```json
+{
+  "category": "limitation",
+  "question": "能否推广到真实场景？",
+  "answer_points": ["只能据源材料回答的范围"],
+  "evidence_ids": ["E-L", "E-C"],
+  "backup_slide_ids": [],
+  "boundary": "材料未提供外部验证，不能判断真实场景有效性"
+}
+```
+
+每版至少覆盖 `method`、`data`、`limitation`。`backup_slide_ids` 只能引用已声明备用页；没有时使用空数组。`limitation`、`interpretation`、`generalization` 必须填写 `boundary`。
+
+## 工具边界与依赖
+
+- `talk_guard.py`：Python 3.9+，仅标准库；`check-plan`、`export`、`check-deck` 不需要第三方包。
+- `render --backend soffice`：需要 LibreOffice/soffice 与 `pdftoppm`；可用 `SOFFICE` 环境变量指定可执行文件。
+- `render --backend powerpoint`：Windows + 实现 `PowerPoint.Application` COM 接口的演示软件（例如 Microsoft PowerPoint 或 WPS 演示），使用同目录 `render_powerpoint.ps1`；记录应用自报名称与版本，不预设厂商。
+- PPTX 生成由 Agent 使用运行环境已有的演示库或 Office Open XML 完成；这些工具不随校验器自动安装。缺少生成或渲染工具时如实交付部分结果。
+- 所有命令返回非零即需调查；`scientific_content_certified: false` 是固定边界，表示机械检查不能替代科学复核。
+
+本 Skill 不捆绑二进制，也不自动安装依赖。Python、LibreOffice、`pdftoppm` 或兼容 COM 的演示软件应来自用户机器或评测环境已声明的资源；可执行文件通过 `PATH`、`SOFFICE` 或本 Skill 的相对脚本路径定位。交付时记录实际版本与渲染器，不能在未核验时声称采用某一厂商或版本。若环境允许另行安装，使用相应工具的官方发行渠道并记录版本；缺少权限或依赖时保留部分产物和错误。
