@@ -1,0 +1,221 @@
+{
+  "schema_version": "evidencebound-pathway-job/v1",
+  "case_id": "example-literature-p53-mdm2-001",
+  "output_stem": "pathway",
+  "source_case": "case.json",
+  "source_task": "task.md",
+  "original_output_contract": {
+    "case_id": "identifier supplied by this case",
+    "status": "honest execution status including pending inspection",
+    "editable_source": "relative path to editable SVG",
+    "exports": {
+      "svg": "relative path to SVG",
+      "png": "relative path to rendered PNG",
+      "pdf": "relative path to rendered PDF"
+    },
+    "evidence_sources": "relative paths to source and edge ledgers",
+    "uncertainty": "material limitations and unresolved relations",
+    "change_records": "actual changes and checks",
+    "render_report": "relative path to mechanical render report"
+  },
+  "required_result_fields": [
+    "case_id", "status", "editable_source", "exports.svg", "exports.png", "exports.pdf",
+    "evidence_sources", "uncertainty", "change_records", "render_report"
+  ],
+  "figure": {"title": "Public-literature example: selected IR–ATM/p53–mdm2 relations"},
+  "style": {"dpi": 180, "font_size_pt": 10},
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Activation of the ATM Kinase by Ionizing Radiation and Phosphorylation of p53 — Canman et al., Science (1998)",
+      "doi": "10.1126/science.281.5383.1677",
+      "url": "https://europepmc.org/article/MED/9733515",
+      "version": "Europe PMC PubMed-indexed abstract record, obtained 2026-12-09; abstract only for this example",
+      "path": "sources.md"
+    },
+    {
+      "id": "S2",
+      "title": "mdm2 expression is induced by wild type p53 activity — Barak et al., The EMBO Journal (1993)",
+      "doi": "10.1002/j.1460-2075.1993.tb05678.x",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC413229/",
+      "version": "PMC413229 abstract section on full-text page, obtained 2026-12-09; no page-by-page full-text review claimed",
+      "path": "sources.md"
+    },
+    {
+      "id": "S3",
+      "title": "Mdm2 promotes the rapid degradation of p53 — Haupt et al., Nature (1997)",
+      "doi": "10.1038/387296a0",
+      "url": "https://www.nature.com/articles/387296a0",
+      "version": "Publisher and Europe PMC abstracts, obtained 2026-12-09; abstract only for this example",
+      "path": "sources.md"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "c_localization_unresolved",
+      "label": "Localization not established by the supplied excerpts — not a shared-organelle claim",
+      "kind": "unresolved",
+      "order": 0,
+      "generated_from_missing_evidence": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_ir",
+      "label": "Ionizing radiation",
+      "entity_type": "process",
+      "compartment": "c_localization_unresolved",
+      "localization": "not_determined",
+      "rank": 0,
+      "evidence": [{"source_id": "S1", "locator": "sources.md S1, abstract sentence 3", "excerpt": "Ionizing radiation, but not ultraviolet radiation, rapidly enhanced this p53-directed kinase activity of endogenous ATM."}]
+    },
+    {
+      "id": "n_atm",
+      "label": "ATM (protein kinase)",
+      "entity_type": "protein",
+      "compartment": "c_localization_unresolved",
+      "localization": "not_determined",
+      "rank": 1,
+      "evidence": [{"source_id": "S1", "locator": "sources.md S1, abstract sentence 2", "excerpt": "Immunoprecipitated ATM had intrinsic protein kinase activity and phosphorylated p53 on serine-15 in a manganese-dependent manner."}]
+    },
+    {
+      "id": "n_p53",
+      "label": "p53 (protein)",
+      "entity_type": "protein",
+      "compartment": "c_localization_unresolved",
+      "localization": "not_determined",
+      "rank": 2,
+      "evidence": [{"source_id": "S3", "locator": "sources.md S3, abstract sentences 1–2", "excerpt": "The Mdm2 oncoprotein is a potent inhibitor of p53. Mdm2 binds the transcriptional activation domain of p53 and blocks its ability to regulate target genes and to exert antiproliferative effects."}]
+    },
+    {
+      "id": "n_mdm2_gene",
+      "label": "mdm2 (gene; source nomenclature)",
+      "entity_type": "gene",
+      "compartment": "c_localization_unresolved",
+      "localization": "not_determined",
+      "rank": 3,
+      "nomenclature_note": "The supplied sources use mdm2/mdm-2 with historical typography. This example does not silently convert the label to a human or mouse controlled identifier.",
+      "evidence": [{"source_id": "S2", "locator": "sources.md S2, abstract sentence 4", "excerpt": "Based on these data and on recent findings implicating p53 as a transcription factor, we suggest that the mdm2 gene is a target for activation by wt p53."}]
+    },
+    {
+      "id": "n_mdm2_protein",
+      "label": "Mdm2 / mdm2 protein",
+      "entity_type": "protein",
+      "compartment": "c_localization_unresolved",
+      "localization": "not_determined",
+      "rank": 4,
+      "evidence": [
+        {"source_id": "S2", "locator": "sources.md S2, abstract sentence 1", "excerpt": "In the present study we show that p95 is a product of the mdm2 putative proto-oncogene."},
+        {"source_id": "S3", "locator": "sources.md S3, abstract sentence 2", "excerpt": "Mdm2 binds the transcriptional activation domain of p53 and blocks its ability to regulate target genes and to exert antiproliferative effects."}
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_ir_atm_kinase",
+      "source": "n_ir",
+      "target": "n_atm",
+      "relation": "activation",
+      "direction": "source_to_target",
+      "directness": "not_determined",
+      "unresolved_aspects": ["directness"],
+      "label": "IR enhances p53-directed ATM kinase activity",
+      "uncertainty": "Activity enhancement is reported; these abstract excerpts do not establish the direct molecular sensor or intervening steps.",
+      "evidence": [{"source_id": "S1", "locator": "sources.md S1, abstract sentence 3", "excerpt": "Ionizing radiation, but not ultraviolet radiation, rapidly enhanced this p53-directed kinase activity of endogenous ATM."}]
+    },
+    {
+      "id": "e_atm_p53_s15",
+      "source": "n_atm",
+      "target": "n_p53",
+      "relation": "phosphorylation",
+      "direction": "source_to_target",
+      "directness": "direct",
+      "unresolved_aspects": [],
+      "site": "Ser15",
+      "label": "ATM phosphorylates p53 Ser15 (immunoprecipitated ATM)",
+      "scope_qualifiers": ["Manganese-dependent activity with immunoprecipitated ATM", "Author suggestion for the in-vivo relationship is not promoted to an established direct in-vivo assertion"],
+      "evidence": [
+        {"source_id": "S1", "locator": "sources.md S1, abstract sentence 2", "excerpt": "Immunoprecipitated ATM had intrinsic protein kinase activity and phosphorylated p53 on serine-15 in a manganese-dependent manner."},
+        {"source_id": "S1", "locator": "sources.md S1, abstract sentence 4", "excerpt": "These observations, along with the fact that phosphorylation of p53 on serine-15 in response to ionizing radiation is reduced in ataxia telangiectasia cells, suggest that ATM is a protein kinase that phosphorylates p53 in vivo."}
+      ]
+    },
+    {
+      "id": "e_p53_mdm2_transcription",
+      "source": "n_p53",
+      "target": "n_mdm2_gene",
+      "relation": "activation",
+      "direction": "source_to_target",
+      "directness": "not_determined",
+      "unresolved_aspects": ["directness"],
+      "label": "wt p53 induces mdm2 expression",
+      "uncertainty": "Expression induction is reported, and direct involvement is suggested by Barak et al.; the direct promoter-level mechanism is not established by these excerpts.",
+      "evidence": [
+        {"source_id": "S2", "locator": "sources.md S2, abstract sentences 3–4", "excerpt": "The induction occurs with very rapid kinetics and does not require de novo protein synthesis, suggesting a direct involvement of p53 in the process. Based on these data and on recent findings implicating p53 as a transcription factor, we suggest that the mdm2 gene is a target for activation by wt p53."},
+        {"source_id": "S3", "locator": "sources.md S3, abstract sentence 3", "excerpt": "On the other hand, p53 activates the expression of the mdm2 gene in an autoregulatory feedback loop."}
+      ]
+    },
+    {
+      "id": "e_mdm2_p53_binding",
+      "source": "n_mdm2_protein",
+      "target": "n_p53",
+      "relation": "binding",
+      "direction": "undirected",
+      "directness": "direct",
+      "unresolved_aspects": [],
+      "label": "Mdm2 binds the p53 transcriptional-activation domain",
+      "evidence": [{"source_id": "S3", "locator": "sources.md S3, abstract sentence 2", "excerpt": "Mdm2 binds the transcriptional activation domain of p53 and blocks its ability to regulate target genes and to exert antiproliferative effects."}]
+    },
+    {
+      "id": "e_mdm2_p53_inhibition",
+      "source": "n_mdm2_protein",
+      "target": "n_p53",
+      "relation": "inhibition",
+      "direction": "source_to_target",
+      "directness": "direct",
+      "unresolved_aspects": [],
+      "label": "Mdm2 blocks p53 target-gene regulation",
+      "scope_qualifiers": ["The target of this inhibition is transcriptional-regulatory activity; this is not a general claim that every p53 function is abolished."],
+      "evidence": [{"source_id": "S3", "locator": "sources.md S3, abstract sentence 2", "excerpt": "Mdm2 binds the transcriptional activation domain of p53 and blocks its ability to regulate target genes and to exert antiproliferative effects."}]
+    },
+    {
+      "id": "e_mdm2_p53_degradation",
+      "source": "n_mdm2_protein",
+      "target": "n_p53",
+      "relation": "degradation",
+      "direction": "source_to_target",
+      "directness": "not_determined",
+      "unresolved_aspects": ["directness"],
+      "label": "Mdm2 promotes p53 degradation",
+      "uncertainty": "The Mdm2-dependent degradation effect and its requirement for p53 binding are reported; a specific ubiquitination mechanism is not established by the supplied abstract text and is not drawn.",
+      "evidence": [{"source_id": "S3", "locator": "sources.md S3, abstract sentences 4–5", "excerpt": "We now report that Mdm2 also promotes the rapid degradation of p53 under conditions in which p53 is otherwise stabilized. This effect of Mdm2 requires binding of p53; moreover, a small domain of p53, encompassing the Mdm2-binding site, confers Mdm2-dependent detstabilization upon heterologous proteins."}]
+    }
+  ],
+  "data_mappings": [],
+  "omissions": [
+    {
+      "id": "o_uv_atm",
+      "candidate": "UV radiation → ATM activation",
+      "reason": "Not drawn as activation or as universal inhibition: the reported assay found no rapid enhancement by UV, which is a bounded negative result.",
+      "evidence": {"source_id": "S1", "locator": "sources.md S1, abstract sentence 3", "excerpt": "Ionizing radiation, but not ultraviolet radiation, rapidly enhanced this p53-directed kinase activity of endogenous ATM."}
+    }
+  ],
+  "uncertainty": [
+    "This is an abstract-bounded illustrative subset, not a complete p53 pathway. S1 and S3 were used only at abstract level; S2 citations refer to the abstract section on its PMC full-text page.",
+    "ATM–p53 phosphorylation is scoped to the immunoprecipitated-ATM experiment; the authors separately suggest the in-vivo relation.",
+    "The supplied excerpts do not establish common subcellular localization; placement in one unresolved band is not evidence for colocalization."
+  ],
+  "change_records": [
+    "Generated an illustrative literature-bound schematic; no organizer case, unreported measurement, controlled-species normalization, or source-file modification was used.",
+    "Mechanical rendering is requested at 180 DPI for this local interface example; source-to-image and PDF visual checks remain pending at job creation."
+  ],
+  "result": {
+    "case_id": "example-literature-p53-mdm2-001",
+    "status": "partial",
+    "editable_source": "pathway.svg",
+    "exports": {"svg": "pathway.svg", "png": "pathway.png", "pdf": "pathway.pdf"},
+    "evidence_sources": "pathway.sources.tsv; pathway.nodes.tsv; pathway.edges.tsv; pathway.provenance.json",
+    "uncertainty": "Abstract-bounded example; experimental qualifiers and unresolved directness are kept in edges and ledgers; pending actual rendered-image/PDF visual inspection.",
+    "change_records": "Generated only from supplied public-literature excerpts; no manual source edits. Awaiting independent image inspection before completion.",
+    "render_report": "pathway.render_report.json"
+  }
+}

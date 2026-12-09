@@ -1,0 +1,22 @@
+{
+  "case_id": "example-literature-p53-mdm2-001",
+  "source_version": "Actual pathway.svg generated from job.json before editing; record its source SHA-256 during execution",
+  "operations": [
+    {
+      "op": "set_text",
+      "match": {"id": "text-node-n_ir-label"},
+      "expected_count": 1,
+      "value": "Ionizing radiation (IR)",
+      "source_ref": {
+        "document": "sources.md — S1 Canman et al. (1998)",
+        "locator": "S1 title and abstract sentence 3 in the supplied excerpt snapshot"
+      },
+      "reason": "Define the IR abbreviation already used in the edge label without changing the entity identity."
+    }
+  ],
+  "uncertainty": [
+    "This illustrative label edit does not change any node location, relation, direction, or scientific scope.",
+    "The editor changes source-preserving text/style only; it does not infer or validate a biological mechanism.",
+    "The independently rendered result must also update its source/change ledger, not only the visible label."
+  ]
+}
