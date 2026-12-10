@@ -1,0 +1,31 @@
+{
+  "case_id": "public-mzi-two-detectors-001",
+  "editable_svg": "mzi.svg",
+  "edited_svg": "edited/mzi-after-edit.svg",
+  "preview_png": "mzi.png",
+  "edited_preview_png": "edited/mzi-after-edit.png",
+  "preview_pdf": "mzi.pdf",
+  "provenance": "edited/mzi-after-edit.provenance.json",
+  "render_report": "edited/independent.render_report.json",
+  "trace_report": "edited/mzi-after-edit.trace_report.json",
+  "sources": [
+    {
+      "id": "wikipedia-mzi",
+      "version": "wikipedia-mzi-2026-12-10",
+      "locators": [
+        "Evidence A: first and second half-silvered mirrors, two mirrors, two detectors",
+        "Evidence B: no-sample constructive detector 1 and destructive detector 2",
+        "Independent connections C1–C8 in source.md"
+      ]
+    }
+  ],
+  "uncertainty": [
+    "Illustrative example only; detector numbers encode the source's functional complementarity rather than a vendor's port labels.",
+    "No intensity, visibility, alignment tolerance, or laser-safety claim is made."
+  ],
+  "change_records": [
+    "Illustrative operation: sample cell moved by (+40, 0) along the sample beam; incident connectors and label positions recalculated.",
+    "Illustrative operation: detector 1 label lengthened and re-wrapped at word boundaries; terminal traces and unrelated paths rechecked."
+  ],
+  "status": "illustrative_example_not_a_run_result"
+}

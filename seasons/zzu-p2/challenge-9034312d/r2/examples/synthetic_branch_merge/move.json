@@ -1,0 +1,20 @@
+{
+  "case_id": "synthetic-branch-merge-001",
+  "source_version": "synthetic-v1",
+  "operations": [
+    {
+      "op": "move_node",
+      "node": "reactor",
+      "dx": 80,
+      "dy": 70,
+      "source_ref": {
+        "document": "synthetic-note",
+        "locator": "Requested editorial change, sentence 1"
+      },
+      "reason": "Exercise connector, arrow, node-label, edge-label, and annotation-leader rewiring after a requested layout change."
+    }
+  ],
+  "uncertainty": [
+    "The synthetic move changes layout only; it does not validate apparatus safety or experimental feasibility."
+  ]
+}

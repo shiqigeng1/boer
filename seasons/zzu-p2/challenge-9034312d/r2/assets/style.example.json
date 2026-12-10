@@ -1,0 +1,21 @@
+{
+  "font_family": "Noto Sans CJK SC,Source Han Sans SC,Microsoft YaHei,SimHei,Arial,DejaVu Sans,sans-serif",
+  "font_size": 16,
+  "small_font_size": 12,
+  "title_font_size": 24,
+  "node_fill": "#FFFFFF",
+  "node_stroke": "#263238",
+  "stage_fill": "#F5F7FA",
+  "background": "#FFFFFF",
+  "edge_width": 2.2,
+  "stub": 26,
+  "flows": {
+    "material": {"color": "#0072B2", "dash": null, "arrow": true},
+    "energy": {"color": "#D55E00", "dash": "8 5", "arrow": true},
+    "information": {"color": "#6A51A3", "dash": "3 4", "arrow": true},
+    "recycle": {"color": "#009E73", "dash": "9 4 2 4", "arrow": true},
+    "waste": {"color": "#7A5195", "dash": "7 4", "arrow": true},
+    "dependency": {"color": "#4D4D4D", "dash": null, "arrow": true},
+    "association": {"color": "#4D4D4D", "dash": null, "arrow": false}
+  }
+}

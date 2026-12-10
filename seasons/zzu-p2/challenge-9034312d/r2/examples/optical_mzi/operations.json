@@ -1,0 +1,24 @@
+{
+  "case_id": "public-mzi-two-detectors-001",
+  "source_version": "wikipedia-mzi-2026-12-10",
+  "operations": [
+    {
+      "op": "move_node",
+      "node": "sample",
+      "dx": 40,
+      "dy": 0,
+      "source_ref": {"document": "wikipedia-mzi", "locator": "requested layout regression: move sample cell without changing the sample-arm connection"},
+      "reason": "Move the sample cell inside the sample arm; C3 and C4 must remain attached to its input and output ports, with the same upstream BS1 and downstream mirror M2."
+    },
+    {
+      "op": "set_text",
+      "match": {"id": "node-detector1-label"},
+      "value": "Detector 1: constructive output without sample (complementary readout)",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence B: detector 1 constructive without sample"},
+      "reason": "Use a longer, source-verified readout label; the label must remain wrapped inside the detector shape and must not cover BS2 or the output-2 path."
+    }
+  ],
+  "uncertainty": [
+    "The layout move and longer wording are editorial changes; optical topology and the source's qualitative complementarity are unchanged."
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "schema_version": "sourcebound-setup-route-job/v1",
+  "case_id": "public-mzi-two-detectors-001",
+  "source_version": "wikipedia-mzi-2026-12-10",
+  "title": "Mach–Zehnder interferometer: two beamsplitters, two detectors",
+  "caption": "Redrawn from a public textual description (Wikipedia, Mach–Zehnder interferometer, CC BY-SA). Qualitative topology; no measured intensities.",
+  "output_stem": "mzi",
+  "style_path": "../../assets/style.example.json",
+  "canvas": {"width": 1420, "height": 800, "margin": 40, "background": "#FFFFFF"},
+  "export": {"dpi": 300, "renderer": "auto"},
+  "sources": [
+    {"id": "wikipedia-mzi", "path": "source.md", "version": "wikipedia-mzi-2026-12-10"}
+  ],
+  "groups": [],
+  "nodes": [
+    {
+      "id": "laser", "label": "Collimated\nlaser input", "kind": "source", "shape": "rect",
+      "x": 70, "y": 420, "w": 150, "h": 76, "step": 1,
+      "ports": {"out": {"side": "E", "label": "out"}},
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence A: collimated beam"}
+    },
+    {
+      "id": "bs1", "label": "BS1 50:50", "kind": "split", "shape": "beamsplitter",
+      "x": 320, "y": 408, "w": 64, "h": 64, "step": 2,
+      "ports": {
+        "in_w": {"side": "W", "label": "in"},
+        "out_ref_n": {"side": "N", "label": "RB"},
+        "out_sample_e": {"side": "E", "label": "SB"}
+      },
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence A: first half-silvered mirror splits the beam"}
+    },
+    {
+      "id": "mirror1", "label": "Mirror M1", "kind": "apparatus", "shape": "rounded",
+      "x": 295, "y": 260, "w": 120, "h": 62, "step": 3,
+      "ports": {"in_s": {"side": "S"}, "out_e": {"side": "E"}},
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence A: reference beam reflected by a mirror"}
+    },
+    {
+      "id": "sample", "label": "Sample cell\nphase shift φ", "kind": "apparatus", "shape": "rounded",
+      "x": 490, "y": 408, "w": 180, "h": 64, "step": 3,
+      "ports": {"in_w": {"side": "W"}, "out_e": {"side": "E"}},
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence A/B: sample placed in the sample beam"}
+    },
+    {
+      "id": "mirror2", "label": "Mirror M2", "kind": "apparatus", "shape": "rounded",
+      "x": 800, "y": 408, "w": 120, "h": 62, "step": 4,
+      "ports": {"in_w": {"side": "W"}, "out_n": {"side": "N"}},
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence A: sample beam reflected by a mirror"}
+    },
+    {
+      "id": "bs2", "label": "BS2 50:50", "kind": "join", "shape": "beamsplitter",
+      "x": 830, "y": 260, "w": 64, "h": 64, "step": 5,
+      "ports": {
+        "in_ref_w": {"side": "W", "label": "RB"},
+        "in_sample_s": {"side": "S", "label": "SB"},
+        "out_d1_e": {"side": "E", "label": "1"},
+        "out_d2_n": {"side": "N", "label": "2"}
+      },
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence A: second half-silvered mirror, two detectors"}
+    },
+    {
+      "id": "detector1", "label": "Detector 1\nconstructive, no sample", "kind": "sink", "shape": "ellipse",
+      "x": 1050, "y": 242, "w": 250, "h": 100, "step": 6,
+      "ports": {"in_w": {"side": "W"}},
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence B: constructive interference at detector 1 without sample"}
+    },
+    {
+      "id": "detector2", "label": "Detector 2\ndestructive, no sample", "kind": "sink", "shape": "ellipse",
+      "x": 740, "y": 80, "w": 250, "h": 86, "step": 6,
+      "ports": {"in_s": {"side": "S"}},
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence B: destructive interference at detector 2 without sample"}
+    }
+  ],
+  "edges": [
+    {
+      "id": "c1_laser_bs1", "source": "laser", "target": "bs1",
+      "source_port": "out", "target_port": "in_w", "kind": "material",
+      "label": "collimated input", "route": "direct", "label_t": 0.25, "label_offset": -45,
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C1"}
+    },
+    {
+      "id": "c2_bs1_m1", "source": "bs1", "target": "mirror1",
+      "source_port": "out_ref_n", "target_port": "in_s", "kind": "material",
+      "label": "reference beam (RB)", "route": "direct",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C2"}
+    },
+    {
+      "id": "c3_bs1_sample", "source": "bs1", "target": "sample",
+      "source_port": "out_sample_e", "target_port": "in_w", "kind": "material",
+      "label": "sample beam (SB)", "route": "direct", "label_offset": -45,
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C3"}
+    },
+    {
+      "id": "c4_sample_m2", "source": "sample", "target": "mirror2",
+      "source_port": "out_e", "target_port": "in_w", "kind": "material",
+      "label": "SB after sample", "route": "direct", "label_offset": -45,
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C4"}
+    },
+    {
+      "id": "c5_m1_bs2", "source": "mirror1", "target": "bs2",
+      "source_port": "out_e", "target_port": "in_ref_w", "kind": "material",
+      "label": "RB to BS2", "route": "direct",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C5"}
+    },
+    {
+      "id": "c6_m2_bs2", "source": "mirror2", "target": "bs2",
+      "source_port": "out_n", "target_port": "in_sample_s", "kind": "material",
+      "label": "SB to BS2", "route": "direct",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C6"}
+    },
+    {
+      "id": "c7_bs2_d1", "source": "bs2", "target": "detector1",
+      "source_port": "out_d1_e", "target_port": "in_w", "kind": "material",
+      "label": "output 1", "route": "direct",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C7; Evidence B"}
+    },
+    {
+      "id": "c8_bs2_d2", "source": "bs2", "target": "detector2",
+      "source_port": "out_d2_n", "target_port": "in_s", "kind": "material",
+      "label": "output 2", "route": "direct",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C8; Evidence B"}
+    }
+  ],
+  "annotations": [
+    {
+      "id": "readout_note", "text": "No sample: detector 1 constructive;\ndetector 2 destructive (source statement)",
+      "x": 1010, "y": 430, "w": 320, "h": 64,
+      "anchor_node": "detector1", "follow_node": false,
+      "source_ref": {"document": "wikipedia-mzi", "locator": "Evidence B: no-sample complementarity"}
+    }
+  ],
+  "sequences": [
+    {
+      "id": "reference_arm", "nodes": ["laser", "bs1", "mirror1", "bs2"],
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connections C1–C2–C5"}
+    },
+    {
+      "id": "sample_arm", "nodes": ["laser", "bs1", "sample", "mirror2", "bs2"],
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connections C1–C3–C4–C6"}
+    }
+  ],
+  "expected_terminal_traces": [
+    {
+      "id": "output_1_readout", "from": "laser", "terminal": "detector1",
+      "last_edge": "c7_bs2_d1",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C7 and expected reader traces"}
+    },
+    {
+      "id": "output_2_readout", "from": "laser", "terminal": "detector2",
+      "last_edge": "c8_bs2_d2",
+      "source_ref": {"document": "wikipedia-mzi", "locator": "connection C8 and expected reader traces"}
+    }
+  ],
+  "legend": {
+    "title": "Optical path", "x": 1090, "y": 580, "w": 270,
+    "items": [{"kind": "material", "label": "directed light propagation"}]
+  },
+  "uncertainty": [
+    "Detector numbers encode the source's functional complementarity, not a particular vendor's port labels.",
+    "BS1/BS2 are drawn as conventional half-silvered splitters; the article also permits non-50:50 implementations.",
+    "No intensity, visibility, alignment tolerance, or laser-safety claim is made."
+  ],
+  "change_records": []
+}
