@@ -1,0 +1,25 @@
+{
+  "schema_version": "independent-revision-answer-key/v1",
+  "source": "Synthetic interface fixture only; replace every value with an independent read of the actual source.",
+  "readback_format": ".1f",
+  "series": {
+    "a": {"label": "Series A", "color": "#0072B2", "value_field": "a", "low_field": "a_low", "high_field": "a_high"},
+    "b": {"label": "Series B", "color": "#D55E00", "value_field": "b", "low_field": "b_low", "high_field": "b_high"}
+  },
+  "before_series_order": ["a", "b"],
+  "after_series_order": ["b", "a"],
+  "before_records": {
+    "1": {"a": 2.0, "a_low": 1.8, "a_high": 2.1, "b": 3.0, "b_low": 2.7, "b_high": 3.4},
+    "2": {"a": 2.5, "a_low": 2.2, "a_high": 2.9, "b": 3.5, "b_low": 3.3, "b_high": 3.6}
+  },
+  "value_overrides": [
+    {
+      "year": 2,
+      "series": "a",
+      "before": 2.5,
+      "after": 2.6,
+      "keep_absolute_bounds": true,
+      "reason": "Synthetic example of one declared value-only revision; not a scientific observation."
+    }
+  ]
+}
