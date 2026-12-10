@@ -1,0 +1,147 @@
+{
+  "schema_version": "sourcebound-setup-route-job/v1",
+  "case_id": "public-hmp60-cr1000-monitor-001",
+  "source_version": "hmp60-9-17-cr1000-5-13",
+  "title": "Environmental temperature/RH monitor: documented power and data ports",
+  "caption": "Schematic redraw from HMP60 Table 7-1 / Appendix B and CR1000 sections 5.1.3 and C.2. No measured values or installation-safety claim.",
+  "output_stem": "environment-monitor",
+  "style_path": "../../assets/style.example.json",
+  "canvas": {"width": 1400, "height": 900, "margin": 40, "background": "#FFFFFF"},
+  "export": {"dpi": 180, "renderer": "auto"},
+  "sources": [
+    {"id": "manual-evidence", "path": "source.md", "version": "hmp60-9-17-cr1000-5-13"}
+  ],
+  "groups": [],
+  "nodes": [
+    {
+      "id": "dc_supply", "label": "External DC supply", "kind": "source", "shape": "rounded",
+      "x": 60, "y": 100, "w": 250, "h": 160,
+      "ports": {
+        "positive": {"side": "E", "offset": 0.25, "label": "+POWER", "label_inside": true, "flow_kinds": ["energy"], "io": "out"},
+        "return": {"side": "E", "offset": 0.75, "label": "0 V / G", "label_inside": true, "flow_kinds": ["energy"], "io": "both"}
+      },
+      "source_ref": {"document": "manual-evidence", "locator": "CR1000 §5.1.3.4.1 external power source; connection P1/P2"}
+    },
+    {
+      "id": "hmp60", "label": "HMP60 probe\nT + RH sensor", "kind": "sensor", "shape": "cylinder",
+      "x": 60, "y": 450, "w": 250, "h": 230,
+      "ports": {
+        "brown_power": {"side": "E", "offset": 0.15, "flow_kinds": ["energy"], "io": "in"},
+        "black_temperature": {"side": "E", "offset": 0.32, "flow_kinds": ["information"], "io": "out"},
+        "white_humidity": {"side": "E", "offset": 0.49, "flow_kinds": ["information"], "io": "out"},
+        "blue_reference": {"side": "E", "offset": 0.66, "flow_kinds": ["energy"], "io": "both"},
+        "clear_shield": {"side": "E", "offset": 0.83, "flow_kinds": ["association"], "io": "both"}
+      },
+      "source_ref": {"document": "manual-evidence", "locator": "HMP60 §6 and Table 7-1; connections P3–P7"}
+    },
+    {
+      "id": "cr1000", "label": "CR1000\ndatalogger", "kind": "apparatus", "shape": "rect",
+      "x": 560, "y": 100, "w": 330, "h": 620,
+      "ports": {
+        "power_in": {"side": "W", "offset": 0.08, "label": "POWER IN", "label_inside": true, "flow_kinds": ["energy"], "io": "in"},
+        "power_return": {"side": "W", "offset": 0.16, "label": "G (return)", "label_inside": true, "flow_kinds": ["energy"], "io": "both"},
+        "sensor_12v": {"side": "W", "offset": 0.28, "label": "12V OUT", "label_inside": true, "flow_kinds": ["energy"], "io": "out"},
+        "se1": {"side": "W", "offset": 0.40, "label": "SE1", "label_inside": true, "flow_kinds": ["information"], "io": "in"},
+        "se2": {"side": "W", "offset": 0.50, "label": "SE2", "label_inside": true, "flow_kinds": ["information"], "io": "in"},
+        "sensor_ground": {"side": "W", "offset": 0.62, "label": "G / ref", "label_inside": true, "flow_kinds": ["energy"], "io": "both"},
+        "shield_ground": {"side": "W", "offset": 0.74, "label": "shield GND", "label_inside": true, "flow_kinds": ["association"], "io": "both"},
+        "rs232": {"side": "E", "offset": 0.82, "label": "RS-232 DB9", "label_inside": true, "flow_kinds": ["information"], "io": "both"}
+      },
+      "source_ref": {"document": "manual-evidence", "locator": "CR1000 §§5.1.3.1–5.1.3.5 and Appendix C.2.1"}
+    },
+    {
+      "id": "pc_recorder", "label": "PC / LoggerNet\nrecord + retrieval", "kind": "sink", "shape": "rounded",
+      "x": 1100, "y": 340, "w": 240, "h": 150,
+      "ports": {
+        "rs232": {"side": "W", "offset": 0.5, "label": "DB9", "label_inside": true, "flow_kinds": ["information"], "io": "both"}
+      },
+      "source_ref": {"document": "manual-evidence", "locator": "CR1000 §5.1.3.5 and Appendix C.2.1; connection P8"}
+    }
+  ],
+  "edges": [
+    {
+      "id": "p1_supply_power", "source": "dc_supply", "target": "cr1000",
+      "source_port": "positive", "target_port": "power_in", "kind": "energy", "direction": "forward",
+      "route": "direct", "label": "+9.6–16 Vdc POWER IN", "label_t": 0.5, "label_offset": -18,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P1; CR1000 §5.1.3.4.1 and §5.1.5"}
+    },
+    {
+      "id": "p2_supply_return", "source": "cr1000", "target": "dc_supply",
+      "source_port": "power_return", "target_port": "return", "kind": "energy", "direction": "none",
+      "route": "direct", "label": "power return / G", "label_t": 0.5, "label_offset": 18,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P2; CR1000 §§5.1.3.3–5.1.3.4"}
+    },
+    {
+      "id": "p3_brown_power", "source": "cr1000", "target": "hmp60",
+      "source_port": "sensor_12v", "target_port": "brown_power", "kind": "energy", "direction": "forward",
+      "route": "direct", "label": "Brown: 12 V power", "label_t": 0.5, "label_offset": -18,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P3; HMP60 Table 7-1 / Appendix B"}
+    },
+    {
+      "id": "p4_blue_reference", "source": "hmp60", "target": "cr1000",
+      "source_port": "blue_reference", "target_port": "sensor_ground", "kind": "energy", "direction": "none",
+      "route": "direct", "label": "Blue: G + signal reference", "label_t": 0.5, "label_offset": 20,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P4; HMP60 Table 7-1 / Appendix B"}
+    },
+    {
+      "id": "p5_clear_shield", "source": "hmp60", "target": "cr1000",
+      "source_port": "clear_shield", "target_port": "shield_ground", "kind": "association", "direction": "none",
+      "route": "direct", "label": "Clear: EMF shield", "label_t": 0.5, "label_offset": -18,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P5; HMP60 Table 7-1 / Appendix B"}
+    },
+    {
+      "id": "p6_black_temperature", "source": "hmp60", "target": "cr1000",
+      "source_port": "black_temperature", "target_port": "se1", "kind": "information", "direction": "forward",
+      "route": "direct", "label": "Black: temperature 0–1 V → SE1", "label_t": 0.5, "label_offset": -18,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P6; HMP60 Appendix B"}
+    },
+    {
+      "id": "p7_white_humidity", "source": "hmp60", "target": "cr1000",
+      "source_port": "white_humidity", "target_port": "se2", "kind": "information", "direction": "forward",
+      "route": "direct", "label": "White: RH 0–1 V → SE2", "label_t": 0.5, "label_offset": -18,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P7; HMP60 Appendix B"}
+    },
+    {
+      "id": "p8_rs232_pc", "source": "cr1000", "target": "pc_recorder",
+      "source_port": "rs232", "target_port": "rs232", "kind": "information", "direction": "both",
+      "route": "direct", "label": "RS-232 DB9: configuration + data retrieval", "label_t": 0.5, "label_offset": -22,
+      "source_ref": {"document": "manual-evidence", "locator": "connection P8; CR1000 §5.1.3.5 / Appendix C.2.1"}
+    }
+  ],
+  "annotations": [],
+  "sequences": [],
+  "expected_terminal_traces": [
+    {
+      "id": "temperature_to_record", "from": "hmp60", "terminal": "pc_recorder",
+      "flow_kind": "information", "first_edge": "p6_black_temperature", "last_edge": "p8_rs232_pc",
+      "require_unique_last_edge": true,
+      "source_ref": {"document": "manual-evidence", "locator": "P6 + P8; temperature signal reaches acquisition and PC recording"}
+    },
+    {
+      "id": "humidity_to_record", "from": "hmp60", "terminal": "pc_recorder",
+      "flow_kind": "information", "first_edge": "p7_white_humidity", "last_edge": "p8_rs232_pc",
+      "require_unique_last_edge": true,
+      "source_ref": {"document": "manual-evidence", "locator": "P7 + P8; RH signal reaches acquisition and PC recording"}
+    },
+    {
+      "id": "sensor_power_delivery", "from": "dc_supply", "terminal": "hmp60",
+      "flow_kind": "energy", "last_edge": "p3_brown_power",
+      "require_unique_last_edge": true,
+      "source_ref": {"document": "manual-evidence", "locator": "P1 + P3; external supply powers logger and probe"}
+    }
+  ],
+  "legend": {
+    "title": "Connection semantics", "x": 1070, "y": 80, "w": 290,
+    "items": [
+      {"kind": "energy", "label": "POWER / return — not data"},
+      {"kind": "information", "label": "DATA / measurement"},
+      {"kind": "association", "label": "SHIELD — no data arrow"}
+    ]
+  },
+  "uncertainty": [
+    "Ground/reference and shield are nondirectional schematic relations, not measurement channels.",
+    "RS-232 is bidirectional; measurement traces are read from probe to PC while configuration traffic can travel both ways.",
+    "The drawing does not replace manufacturer installation, grounding, power-budget, or safety procedures."
+  ],
+  "change_records": []
+}

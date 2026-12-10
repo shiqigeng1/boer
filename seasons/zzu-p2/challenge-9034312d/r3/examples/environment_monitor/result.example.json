@@ -1,0 +1,31 @@
+{
+  "case_id": "public-hmp60-cr1000-monitor-001",
+  "editable_svg": "environment-monitor.svg",
+  "edited_svg": "edited/environment-monitor-after-move.svg",
+  "preview_png": "environment-monitor.png",
+  "edited_preview_png": "edited/environment-monitor-after-move.png",
+  "preview_pdf": "environment-monitor.pdf",
+  "provenance": "edited/environment-monitor-after-move.provenance.json",
+  "render_report": "edited/independent.render_report.json",
+  "trace_report": "edited/environment-monitor-after-move.trace_report.json",
+  "sources": [
+    {
+      "id": "manual-evidence",
+      "version": "hmp60-9-17-cr1000-5-13",
+      "locators": [
+        "HMP60 Table 7-1 and Appendix B: Brown 12V, Blue G/reference, Clear shield, Black SE1, White SE2",
+        "CR1000 sections 5.1.3 and C.2: POWER IN, 12V output, analog inputs, RS-232 PC link",
+        "Independent P1–P8 table in source.md"
+      ]
+    }
+  ],
+  "uncertainty": [
+    "Illustrative example only; ground/reference and shield are nondirectional relations, not measurement channels.",
+    "No power-budget, calibration, installation-safety, or PC-side pinout claim is made."
+  ],
+  "change_records": [
+    "Illustrative operation: HMP60 moved by (+45, +25); all incident connectors were recalculated.",
+    "Illustrative audit: P1–P8 port names, flow kinds, I/O roles, and channel-specific traces rechecked after movement."
+  ],
+  "status": "illustrative_example_not_a_run_result"
+}

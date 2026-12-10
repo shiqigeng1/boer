@@ -1,0 +1,18 @@
+{
+  "case_id": "public-hmp60-cr1000-monitor-001",
+  "source_version": "hmp60-9-17-cr1000-5-13",
+  "output_contract": {
+    "editable_svg": "string",
+    "edited_svg": "string",
+    "preview_png": "string",
+    "edited_preview_png": "string",
+    "preview_pdf": "string",
+    "provenance": "string",
+    "render_report": "string",
+    "trace_report": "string",
+    "sources": "array",
+    "uncertainty": "array",
+    "change_records": "array",
+    "status": "string"
+  }
+}

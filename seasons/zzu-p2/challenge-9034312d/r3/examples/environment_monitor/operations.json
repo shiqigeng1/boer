@@ -1,0 +1,15 @@
+{
+  "case_id": "public-hmp60-cr1000-monitor-001",
+  "source_version": "hmp60-9-17-cr1000-5-13",
+  "operations": [
+    {
+      "op": "move_node",
+      "node": "hmp60",
+      "dx": 45,
+      "dy": 25,
+      "source_ref": {"document": "manual-evidence", "locator": "Reader audit question 4: requested probe movement"},
+      "reason": "Move the probe module without changing any documented port, wire type, or signal direction."
+    }
+  ],
+  "uncertainty": []
+}

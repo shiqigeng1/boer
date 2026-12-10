@@ -1,0 +1,221 @@
+{
+  "schema_version": "sourcebound-setup-route-job/v1",
+  "case_id": "synthetic-branch-merge-001",
+  "source_version": "synthetic-v1",
+  "title": "Synthetic apparatus: branch, merge and recycle",
+  "caption": "Synthetic interface fixture — not an experimental protocol or performance result.",
+  "output_stem": "diagram",
+  "style_path": "../../assets/style.example.json",
+  "canvas": {"width": 1400, "height": 900, "margin": 40, "background": "#FFFFFF"},
+  "export": {"dpi": 300, "renderer": "auto"},
+  "sources": [
+    {"id": "synthetic-note", "path": "source.md", "version": "synthetic-v1"}
+  ],
+  "groups": [
+    {
+      "id": "feed-stage",
+      "label": "A  Feed preparation",
+      "x": 40, "y": 82, "w": 430, "h": 570,
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds and main order"}
+    },
+    {
+      "id": "reaction-stage",
+      "label": "B  Mixing, reaction and separation",
+      "x": 500, "y": 238, "w": 860, "h": 244,
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation"}
+    },
+    {
+      "id": "collection-stage",
+      "label": "C  Collection and recycle",
+      "x": 500, "y": 510, "w": 860, "h": 300,
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle"}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n2", "label": "N₂ cylinder", "kind": "source", "shape": "cylinder",
+      "x": 70, "y": 135, "w": 150, "h": 82, "step": 1,
+      "ports": {"out": {"side": "E", "offset": 0.5, "label": "gas"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 1"}
+    },
+    {
+      "id": "regulator", "label": "Pressure\nregulator", "kind": "apparatus", "shape": "rounded",
+      "x": 280, "y": 140, "w": 150, "h": 74, "step": 2,
+      "ports": {"in": {"side": "W"}, "out": {"side": "E"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 1"}
+    },
+    {
+      "id": "tank_a", "label": "Reservoir A", "kind": "source", "shape": "cylinder",
+      "x": 70, "y": 305, "w": 150, "h": 82, "step": 1,
+      "ports": {"out": {"side": "E"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 2"}
+    },
+    {
+      "id": "pump_a", "label": "Pump A", "kind": "apparatus", "shape": "rounded",
+      "x": 280, "y": 310, "w": 150, "h": 72, "step": 2,
+      "ports": {"in": {"side": "W"}, "out": {"side": "E"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 2"}
+    },
+    {
+      "id": "tank_b", "label": "Reservoir B", "kind": "source", "shape": "cylinder",
+      "x": 70, "y": 490, "w": 150, "h": 82, "step": 1,
+      "ports": {"out": {"side": "E"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 2"}
+    },
+    {
+      "id": "pump_b", "label": "Pump B", "kind": "apparatus", "shape": "rounded",
+      "x": 280, "y": 495, "w": 150, "h": 72, "step": 2,
+      "ports": {"in": {"side": "W"}, "out": {"side": "E"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 2"}
+    },
+    {
+      "id": "mixer", "label": "Mixer", "kind": "join", "shape": "rounded",
+      "x": 545, "y": 290, "w": 170, "h": 110, "step": 3,
+      "ports": {
+        "in_gas": {"side": "N", "offset": 0.5, "label": "G"},
+        "in_a": {"side": "W", "offset": 0.28, "label": "A"},
+        "in_b": {"side": "W", "offset": 0.72, "label": "B"},
+        "in_recycle": {"side": "S", "offset": 0.5, "label": "R"},
+        "out": {"side": "E"}
+      },
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 3; Split, product, and recycle, sentence 2"}
+    },
+    {
+      "id": "reactor", "label": "Jacketed reactor", "kind": "apparatus", "shape": "rounded",
+      "x": 790, "y": 292, "w": 180, "h": 116, "step": 4,
+      "ports": {"in": {"side": "W"}, "out": {"side": "E"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentences 1–2"}
+    },
+    {
+      "id": "separator", "label": "Gas–liquid\nseparator", "kind": "apparatus", "shape": "rounded",
+      "x": 1060, "y": 292, "w": 160, "h": 116, "step": 5,
+      "ports": {
+        "in": {"side": "W"}, "gas_out": {"side": "E"}, "liquid_out": {"side": "S"}
+      },
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentences 3–4"}
+    },
+    {
+      "id": "vent", "label": "Vent", "kind": "sink", "shape": "terminator",
+      "x": 1250, "y": 321, "w": 100, "h": 58, "step": 6,
+      "ports": {"in": {"side": "W"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentence 4"}
+    },
+    {
+      "id": "liquid_split", "label": "split", "kind": "split", "shape": "junction",
+      "x": 1129, "y": 550, "w": 22, "h": 22, "step": 6,
+      "ports": {
+        "in": {"side": "N"}, "product": {"side": "S"}, "recycle": {"side": "W"}
+      },
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle, sentence 1"}
+    },
+    {
+      "id": "collector", "label": "Product\ncollector", "kind": "sink", "shape": "cylinder",
+      "x": 1020, "y": 690, "w": 180, "h": 92, "step": 7,
+      "ports": {"in": {"side": "N"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle, sentence 1"}
+    },
+    {
+      "id": "recycle_pump", "label": "Recycle pump", "kind": "apparatus", "shape": "rounded",
+      "x": 755, "y": 605, "w": 155, "h": 76, "step": 7,
+      "ports": {"in": {"side": "E"}, "out": {"side": "N"}},
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle, sentences 1–2"}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_n2_regulator", "source": "n2", "target": "regulator",
+      "source_port": "out", "target_port": "in", "kind": "material", "label": "N₂", "route": "direct",
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 1"}
+    },
+    {
+      "id": "e_regulator_mixer", "source": "regulator", "target": "mixer",
+      "source_port": "out", "target_port": "in_gas", "kind": "material", "label": "gas feed",
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentences 1 and 3"}
+    },
+    {
+      "id": "e_tank_a_pump", "source": "tank_a", "target": "pump_a",
+      "source_port": "out", "target_port": "in", "kind": "material", "label": "A", "route": "direct",
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 2"}
+    },
+    {
+      "id": "e_pump_a_mixer", "source": "pump_a", "target": "mixer",
+      "source_port": "out", "target_port": "in_a", "kind": "material", "label": "feed A",
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentences 2–3"}
+    },
+    {
+      "id": "e_tank_b_pump", "source": "tank_b", "target": "pump_b",
+      "source_port": "out", "target_port": "in", "kind": "material", "label": "B", "route": "direct",
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentence 2"}
+    },
+    {
+      "id": "e_pump_b_mixer", "source": "pump_b", "target": "mixer",
+      "source_port": "out", "target_port": "in_b", "kind": "material", "label": "feed B",
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentences 2–3"}
+    },
+    {
+      "id": "e_mixer_reactor", "source": "mixer", "target": "reactor",
+      "source_port": "out", "target_port": "in", "kind": "material", "label": "mixed feed",
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentence 1"}
+    },
+    {
+      "id": "e_reactor_separator", "source": "reactor", "target": "separator",
+      "source_port": "out", "target_port": "in", "kind": "material", "label": "reactor outlet",
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentence 3"}
+    },
+    {
+      "id": "e_separator_vent", "source": "separator", "target": "vent",
+      "source_port": "gas_out", "target_port": "in", "kind": "waste", "label": "gas", "route": "direct",
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentence 4"}
+    },
+    {
+      "id": "e_separator_split", "source": "separator", "target": "liquid_split",
+      "source_port": "liquid_out", "target_port": "in", "kind": "material", "label": "liquid",
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentence 4; Split, product, and recycle, sentence 1"}
+    },
+    {
+      "id": "e_split_collector", "source": "liquid_split", "target": "collector",
+      "source_port": "product", "target_port": "in", "kind": "material", "label": "product",
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle, sentence 1"}
+    },
+    {
+      "id": "e_split_recycle", "source": "liquid_split", "target": "recycle_pump",
+      "source_port": "recycle", "target_port": "in", "kind": "recycle", "label": "recycle branch",
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle, sentence 1"}
+    },
+    {
+      "id": "e_recycle_mixer", "source": "recycle_pump", "target": "mixer",
+      "source_port": "out", "target_port": "in_recycle", "kind": "recycle", "label": "return",
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle, sentence 2"}
+    }
+  ],
+  "annotations": [
+    {
+      "id": "reactor_conditions", "text": "80 °C; 1 atm\n(synthetic settings)",
+      "x": 820, "y": 105, "w": 240, "h": 62,
+      "anchor_node": "reactor", "follow_node": false,
+      "source_ref": {"document": "synthetic-note", "locator": "Reaction and separation, sentence 2"}
+    }
+  ],
+  "sequences": [
+    {
+      "id": "main_train", "nodes": ["mixer", "reactor", "separator", "liquid_split", "collector"],
+      "source_ref": {"document": "synthetic-note", "locator": "Split, product, and recycle, sentence 3"}
+    },
+    {
+      "id": "gas_train", "nodes": ["n2", "regulator", "mixer"],
+      "source_ref": {"document": "synthetic-note", "locator": "Feeds, sentences 1 and 3"}
+    }
+  ],
+  "legend": {
+    "title": "Flow legend", "x": 1090, "y": 64, "w": 270,
+    "items": [
+      {"kind": "material", "label": "process material"},
+      {"kind": "recycle", "label": "recycle return"},
+      {"kind": "waste", "label": "gas outlet"}
+    ]
+  },
+  "uncertainty": [
+    "Synthetic fixture only: valve details, operating safety, and experimental performance are unspecified."
+  ],
+  "change_records": []
+}
