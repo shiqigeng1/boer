@@ -1,0 +1,29 @@
+{
+  "case_id": "synthetic-relationship-interface-001",
+  "status": "illustrative_example_not_a_run_result",
+  "editable_svg": "edited.svg",
+  "export_png": "edited.png",
+  "export_pdf": "edited.pdf",
+  "provenance": "edited.edit_provenance.json",
+  "render_report": "edited.edit_report.json",
+  "sources": [
+    {
+      "id": "synthetic-notes",
+      "version": "synthetic-v1",
+      "locators": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6"
+      ]
+    }
+  ],
+  "uncertainty": [
+    "Synthetic interface example only; no biological or experimental claim is made."
+  ],
+  "change_records": [
+    "Illustrative operation: replace live SVG label Kinase A with Kinase A2, re-render PNG/PDF, and inspect the actual new label and unchanged relations. This JSON does not assert that a command was run."
+  ]
+}
