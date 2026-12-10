@@ -1,0 +1,365 @@
+{
+  "schema_version": "evidence-led-talk-plan/v1",
+  "case_id": "synthetic-two-version-001",
+  "evidence": [
+    {
+      "id": "E-Q",
+      "kind": "question",
+      "source_file": "source.md",
+      "locator": "§1 研究问题",
+      "source_excerpt": "本合成案例比较流程 A 与流程 B 在同一小型任务上的完成时间，研究问题是流程 B 是否缩短完成时间。",
+      "claim": "比较流程 A 与流程 B 在同一模拟任务上的完成时间。",
+      "qualifiers": "结局仅为完成时间；对象为合成流程和模拟样本。",
+      "core": true
+    },
+    {
+      "id": "E-M",
+      "kind": "method",
+      "source_file": "source.md",
+      "locator": "§2 方法",
+      "source_excerpt": "12 个模拟样本分别使用流程 A 和流程 B 处理相同输入，记录每个样本的完成时间（分钟）。该设计不包含随机分组、盲法或真实受试者。",
+      "claim": "12 个模拟样本以相同输入比较两种流程，设计不含随机分组、盲法或真实受试者。",
+      "qualifiers": "仅为模拟样本；不能据此推断真实受试者反应。",
+      "core": true
+    },
+    {
+      "id": "E-P",
+      "kind": "primary_result",
+      "source_file": "source.md",
+      "locator": "§3 主要结果",
+      "source_excerpt": "模拟数据中，流程 A 的平均完成时间为 20.0 分钟，流程 B 为 15.0 分钟，平均减少 5.0 分钟（25.0%）；12/12 个模拟样本使用流程 B 时完成时间较短。",
+      "claim": "流程 B 在这组模拟样本中平均减少 5.0 分钟（25.0%）。",
+      "qualifiers": "n = 12 个模拟样本；A = 20.0 分钟，B = 15.0 分钟；无显著性检验。",
+      "core": true,
+      "page_tokens": ["20.0 分钟", "15.0 分钟", "5.0 分钟", "25.0%", "12/12"]
+    },
+    {
+      "id": "E-S",
+      "kind": "secondary_result",
+      "source_file": "source.md",
+      "locator": "§4 次要结果",
+      "source_excerpt": "模拟数据中，流程 A 的完成时间中位数为 19.7 分钟，流程 B 为 14.8 分钟。该中位数仅用于描述本组合成样本。",
+      "claim": "中位数与平均值的下降方向一致，但仅用于描述本组合成样本。",
+      "qualifiers": "描述性次要结果，无统计推断。",
+      "core": false
+    },
+    {
+      "id": "E-L",
+      "kind": "limitation",
+      "source_file": "source.md",
+      "locator": "§5 限制",
+      "source_excerpt": "结果仅来自 12 个模拟样本，未进行真实实验、统计显著性检验或外部验证，因此不能推断真实场景中的有效性或普遍优越性。",
+      "claim": "结果未经过真实实验、显著性检验或外部验证，不能推断真实场景有效性或普遍优越性。",
+      "qualifiers": "适用于全部结果和结论，不得因汇报压缩而删除。",
+      "core": true,
+      "page_tokens": ["统计显著性检验", "外部验证"]
+    },
+    {
+      "id": "E-C",
+      "kind": "conclusion",
+      "source_file": "source.md",
+      "locator": "§6 源结论",
+      "source_excerpt": "在这组合成样本中，流程 B 的完成时间较短；该结果只支持后续真实实验的可行性假设，不支持因果或推广性结论。",
+      "claim": "结果只支持后续真实实验的可行性假设，不支持因果或推广性结论。",
+      "qualifiers": "结论范围严格限于这组合成样本。",
+      "core": true
+    }
+  ],
+  "versions": [
+    {
+      "version_id": "long-group",
+      "audience": {
+        "profile": "熟悉研究流程的组会合作者",
+        "prior_knowledge": "理解完成时间与描述性统计，不需要一般性统计科普。",
+        "decision": "判断当前模拟结果是否足以支持设计后续真实实验，并明确方法缺口。",
+        "concerns": ["样本与比较如何对应", "结果能否复现", "真实实验前必须补足哪些设计"]
+      },
+      "total_seconds": 900,
+      "qa_seconds": 180,
+      "buffer_seconds": 0,
+      "time_basis": "15 分钟总额：720 秒主讲 + 180 秒问答 + 0 秒缓冲。",
+      "slide_count": 7,
+      "compression_changes": [],
+      "slides": [
+        {
+          "id": "L1",
+          "kind": "title",
+          "title": "合成流程比较：从模拟证据到真实实验假设",
+          "claim": "合成流程比较：从模拟证据到真实实验假设",
+          "audience_purpose": "明确本次组会用于决定后续实验设计，而非汇报真实干预效果。",
+          "evidence_ids": [],
+          "on_slide_text": ["合成流程比较：从模拟证据到真实实验假设", "15 分钟组会版｜合成材料，非真实研究"],
+          "visual": {"kind": "none", "evidence_ids": []},
+          "speaker_notes": "先声明所有数字均为合成示例，本次讨论重点是证据组织、方法缺口与下一步实验，而不是评价现实流程。",
+          "transition": "先界定比较问题和唯一结局。",
+          "seconds": 20,
+          "layout": "Blank"
+        },
+        {
+          "id": "L2",
+          "kind": "background",
+          "title": "问题与比较对象",
+          "claim": "本案例只检验流程 B 是否缩短同一模拟任务的完成时间",
+          "audience_purpose": "让合作者对比较对象和结局形成一致理解，避免扩展到其他效果。",
+          "evidence_ids": ["E-Q"],
+          "on_slide_text": ["问题与比较对象", "本案例只检验流程 B 是否缩短同一模拟任务的完成时间", "比较对象：流程 A vs 流程 B；结局：完成时间（分钟）"],
+          "visual": {"kind": "text", "evidence_ids": ["E-Q"]},
+          "speaker_notes": "问题不涉及安全性、成本或真实受试者获益。把结局限定为完成时间，可防止后续把速度优势扩展为普遍优越性。",
+          "transition": "明确问题后，检查这 12 个样本如何产生比较。",
+          "seconds": 90,
+          "layout": "Blank"
+        },
+        {
+          "id": "L3",
+          "kind": "method",
+          "title": "方法及其可复现范围",
+          "claim": "12 个配对模拟样本比较两种流程，但设计不含随机分组或盲法",
+          "audience_purpose": "使合作者能复核输入一致性、配对结构和当前设计缺口。",
+          "evidence_ids": ["E-M"],
+          "on_slide_text": ["方法及其可复现范围", "12 个配对模拟样本比较两种流程，但设计不含随机分组或盲法", "相同输入；记录每个样本完成时间（分钟）；不含真实受试者"],
+          "visual": {"kind": "text", "evidence_ids": ["E-M"]},
+          "speaker_notes": "按相同样本、相同输入、两种流程的顺序解释比较。强调这里只有模拟样本，没有随机分组、盲法或真实受试者，因此后续只能作描述性陈述。",
+          "transition": "在这一设计边界内，先看主要平均结果。",
+          "seconds": 135,
+          "layout": "Blank"
+        },
+        {
+          "id": "L4",
+          "kind": "result",
+          "title": "主要结果：平均完成时间",
+          "claim": "流程 B 平均减少 5.0 分钟（25.0%），但该效应仅见于模拟数据",
+          "audience_purpose": "用完整数字和样本方向支撑后续实验价值，同时保留证据边界。",
+          "evidence_ids": ["E-P", "E-L"],
+          "on_slide_text": ["主要结果：平均完成时间", "流程 B 平均减少 5.0 分钟（25.0%），但该效应仅见于模拟数据", "20.0 分钟", "15.0 分钟", "12/12 个模拟样本使用流程 B 时完成时间较短", "n = 12；未进行统计显著性检验"],
+          "visual": {
+            "kind": "native_table",
+            "evidence_ids": ["E-P"],
+            "columns": ["流程", "平均完成时间"],
+            "rows": [["A", "20.0 分钟"], ["B", "15.0 分钟"]]
+          },
+          "speaker_notes": "先读 A 的 20.0 分钟，再读 B 的 15.0 分钟，得到 5.0 分钟和 25.0% 的平均下降；随后说明 12/12 个样本方向一致。最后明确没有显著性检验，不能把描述差值说成统计效应。",
+          "transition": "平均结果之后，用中位数检查描述方向是否一致。",
+          "seconds": 165,
+          "layout": "Blank"
+        },
+        {
+          "id": "L5",
+          "kind": "result",
+          "title": "次要结果：中位数",
+          "claim": "中位数结果与平均值的下降方向一致，但仅是描述性结果",
+          "audience_purpose": "为组会提供第二个描述视角，不把它升级为独立验证。",
+          "evidence_ids": ["E-S"],
+          "on_slide_text": ["次要结果：中位数", "中位数结果与平均值的下降方向一致，但仅是描述性结果", "19.7 分钟", "14.8 分钟", "该中位数仅用于描述本组合成样本"],
+          "visual": {
+            "kind": "native_table",
+            "evidence_ids": ["E-S"],
+            "columns": ["流程", "完成时间中位数"],
+            "rows": [["A", "19.7 分钟"], ["B", "14.8 分钟"]]
+          },
+          "speaker_notes": "中位数从 19.7 分钟降到 14.8 分钟，与平均值方向一致。它不增加样本量，也不构成独立重复或统计验证。",
+          "transition": "两个描述结果都不能越过下一页的设计限制。",
+          "seconds": 105,
+          "layout": "Blank"
+        },
+        {
+          "id": "L6",
+          "kind": "other",
+          "title": "限制与后续实验缺口",
+          "claim": "没有真实实验、显著性检验或外部验证，不能推断普遍优越性",
+          "audience_purpose": "把限制转化为后续真实实验需要解决的设计事项。",
+          "evidence_ids": ["E-L"],
+          "on_slide_text": ["限制与后续实验缺口", "没有真实实验、显著性检验或外部验证，不能推断普遍优越性", "仅 12 个模拟样本；不能推断真实场景有效性"],
+          "visual": {"kind": "text", "evidence_ids": ["E-L"]},
+          "speaker_notes": "区分三个缺口：真实实验回答现实有效性，统计检验回答不确定性，外部验证回答可推广性。本材料三者均未提供，因此不能用流程更快替代这些结论。",
+          "transition": "据此把最终结论限定为后续实验假设。",
+          "seconds": 120,
+          "layout": "Blank"
+        },
+        {
+          "id": "L7",
+          "kind": "conclusion",
+          "title": "结论与下一步",
+          "claim": "流程 B 仅在这组合成样本中更快，结论限于提出后续真实实验假设",
+          "audience_purpose": "让组会决定是否进入真实实验设计，而非接受一个已验证结论。",
+          "evidence_ids": ["E-C", "E-P", "E-L"],
+          "on_slide_text": ["结论与下一步", "流程 B 仅在这组合成样本中更快，结论限于提出后续真实实验假设", "不支持因果或推广性结论", "后续需真实实验、统计检验与外部验证"],
+          "visual": {"kind": "text", "evidence_ids": ["E-C", "E-L"]},
+          "speaker_notes": "收束为一句话：5.0 分钟的平均差值只存在于这组合成样本，足以提出后续实验假设，但不能支持因果或推广。问答可回到方法页和限制页讨论下一步设计。",
+          "transition": "进入问答，优先讨论真实实验设计与统计不确定性。",
+          "seconds": 85,
+          "layout": "Blank"
+        }
+      ],
+      "backup_slides": [],
+      "qa": [
+        {
+          "category": "method",
+          "question": "为什么称为配对模拟比较，而不是随机对照实验？",
+          "answer_points": ["同一批 12 个模拟样本分别使用 A 和 B 处理相同输入。", "源材料明确没有随机分组、盲法或真实受试者。"],
+          "evidence_ids": ["E-M"],
+          "backup_slide_ids": [],
+          "boundary": "只能确认模拟样本内的对应比较，不能声称随机对照设计。"
+        },
+        {
+          "category": "data",
+          "question": "平均减少 5.0 分钟是否具有统计显著性？",
+          "answer_points": ["20.0 与 15.0 分钟给出 5.0 分钟的描述性差值。", "材料未提供显著性检验、置信区间或真实实验。"],
+          "evidence_ids": ["E-P", "E-L"],
+          "backup_slide_ids": [],
+          "boundary": "不能判断统计显著性或现实效应。"
+        },
+        {
+          "category": "limitation",
+          "question": "这些结果能否推广到真实工作流程？",
+          "answer_points": ["结果仅来自 12 个模拟样本。", "只能用于提出后续真实实验的可行性假设。"],
+          "evidence_ids": ["E-L", "E-C"],
+          "backup_slide_ids": [],
+          "boundary": "没有外部验证，不能判断真实场景有效性或普遍优越性。"
+        }
+      ]
+    },
+    {
+      "version_id": "short-review",
+      "audience": {
+        "profile": "时间有限、关注证据强度的评审专家",
+        "prior_knowledge": "熟悉描述性统计和研究设计，无需解释平均值与中位数的基本定义。",
+        "decision": "快速判断主要数字是否支持结论，以及结论是否越出模拟材料边界。",
+        "concerns": ["主要效应是否有完整比较数字", "样本与设计是否足以支持结论", "压缩后是否仍保留限制"]
+      },
+      "total_seconds": 300,
+      "qa_seconds": 60,
+      "buffer_seconds": 0,
+      "time_basis": "5 分钟总额：240 秒主讲 + 60 秒问答 + 0 秒缓冲。",
+      "slide_count": 4,
+      "compression_of": "long-group",
+      "compression_changes": [
+        {"evidence_id": "E-S", "action": "backup", "reason": "评审主时间优先保留主要效应、样本量和限制；次要中位数仅在数据追问时展示。"}
+      ],
+      "slides": [
+        {
+          "id": "S1",
+          "kind": "title",
+          "title": "合成流程比较：主要效应与证据边界",
+          "claim": "合成流程比较：主要效应与证据边界",
+          "audience_purpose": "让评审判阅重点是主要数字和结论强度，而非完整方法过程。",
+          "evidence_ids": [],
+          "on_slide_text": ["合成流程比较：主要效应与证据边界", "5 分钟评审版｜合成材料，非真实研究"],
+          "visual": {"kind": "none", "evidence_ids": []},
+          "speaker_notes": "先声明合成属性，并说明本版只保留评审主要判断所需的问题、方法、主要结果和限制；次要中位数放入答问备用页。",
+          "transition": "用一页交代问题和足以解释结果的方法。",
+          "seconds": 15,
+          "layout": "Blank"
+        },
+        {
+          "id": "S2",
+          "kind": "method",
+          "title": "问题与关键方法",
+          "claim": "同一 12 个模拟样本比较 A/B；无随机分组、盲法或真实受试者",
+          "audience_purpose": "以最少背景交代比较来源和最关键设计边界。",
+          "evidence_ids": ["E-Q", "E-M"],
+          "on_slide_text": ["问题与关键方法", "同一 12 个模拟样本比较 A/B；无随机分组、盲法或真实受试者", "问题：流程 B 是否缩短同一模拟任务完成时间", "相同输入；结局为完成时间（分钟）"],
+          "visual": {"kind": "text", "evidence_ids": ["E-Q", "E-M"]},
+          "speaker_notes": "合并研究问题和方法，但保留样本量、相同输入、比较对象及设计缺口。这里不展开操作流程，因为评审判读主要结果只需这些关键条件。",
+          "transition": "在此设计边界内报告主要平均结果。",
+          "seconds": 45,
+          "layout": "Blank"
+        },
+        {
+          "id": "S3",
+          "kind": "result",
+          "title": "主要证据：完整比较数字",
+          "claim": "流程 B 平均减少 5.0 分钟（25.0%），但该效应仅见于模拟数据",
+          "audience_purpose": "让评审直接核验效应量、样本量和证据强度。",
+          "evidence_ids": ["E-P", "E-L"],
+          "on_slide_text": ["主要证据：完整比较数字", "流程 B 平均减少 5.0 分钟（25.0%），但该效应仅见于模拟数据", "20.0 分钟", "15.0 分钟", "12/12 个模拟样本使用流程 B 时完成时间较短", "n = 12；未进行统计显著性检验"],
+          "visual": {
+            "kind": "native_table",
+            "evidence_ids": ["E-P"],
+            "columns": ["流程", "平均完成时间"],
+            "rows": [["A", "20.0 分钟"], ["B", "15.0 分钟"]]
+          },
+          "speaker_notes": "完整保留 A=20.0、B=15.0、差值 5.0 分钟及 25.0%，并交代 12/12 个样本方向一致。强调没有显著性检验，不能将描述差值升级为统计效应。",
+          "transition": "最后用同一证据边界收束结论。",
+          "seconds": 100,
+          "layout": "Blank"
+        },
+        {
+          "id": "S4",
+          "kind": "conclusion",
+          "title": "结论限制",
+          "claim": "流程 B 仅在这组合成样本中更快，结论限于提出后续真实实验假设",
+          "audience_purpose": "使评审确认主要结论没有超过模拟数据，并保留外推限制。",
+          "evidence_ids": ["E-C", "E-P", "E-L"],
+          "on_slide_text": ["结论限制", "流程 B 仅在这组合成样本中更快，结论限于提出后续真实实验假设", "不支持因果或推广性结论", "无真实实验、显著性检验或外部验证"],
+          "visual": {"kind": "text", "evidence_ids": ["E-C", "E-L"]},
+          "speaker_notes": "不因时间缩短而省略限制：结果仅支持后续真实实验假设，不支持因果、真实有效性或普遍优越性。若被追问中位数，再打开备用页。",
+          "transition": "进入 60 秒问答，按方法、数据和限制对应证据回答。",
+          "seconds": 80,
+          "layout": "Blank"
+        }
+      ],
+      "backup_slides": [
+        {
+          "id": "B-S1",
+          "kind": "backup",
+          "title": "备用：次要中位数",
+          "claim": "中位数仅作合成样本描述，不能替代真实验证",
+          "audience_purpose": "仅在评审追问分布描述时提供次要证据，避免占用主汇报时间。",
+          "evidence_ids": ["E-S", "E-L"],
+          "on_slide_text": ["备用：次要中位数", "中位数仅作合成样本描述，不能替代真实验证", "19.7 分钟", "14.8 分钟", "仅 12 个模拟样本；无统计显著性检验"],
+          "visual": {
+            "kind": "native_table",
+            "evidence_ids": ["E-S"],
+            "columns": ["流程", "完成时间中位数"],
+            "rows": [["A", "19.7 分钟"], ["B", "14.8 分钟"]]
+          },
+          "speaker_notes": "A 的中位数为 19.7 分钟，B 为 14.8 分钟。该结果与平均差值方向一致，但仍是同一批模拟样本的描述，不构成独立验证。",
+          "transition": "回答后返回结论限制页。",
+          "seconds": 0,
+          "layout": "Blank"
+        }
+      ],
+      "qa": [
+        {
+          "category": "method",
+          "question": "为何不能把该比较称为随机对照实验？",
+          "answer_points": ["同一批 12 个模拟样本以相同输入比较 A/B。", "材料明确无随机分组、盲法或真实受试者。"],
+          "evidence_ids": ["E-M"],
+          "backup_slide_ids": [],
+          "boundary": "只能描述模拟样本内比较，不能声称随机对照证据。"
+        },
+        {
+          "category": "data",
+          "question": "除平均值外，中位数是否也支持下降方向？",
+          "answer_points": ["A 为 19.7 分钟，B 为 14.8 分钟，方向一致。", "这是同一批模拟样本的次要描述，不是独立验证。"],
+          "evidence_ids": ["E-S", "E-L"],
+          "backup_slide_ids": ["B-S1"],
+          "boundary": "中位数不能补足显著性检验或外部验证。"
+        },
+        {
+          "category": "limitation",
+          "question": "压缩到 5 分钟后，结论能否直接说流程 B 更优？",
+          "answer_points": ["只能说流程 B 在这组合成样本中完成时间较短。", "结论仅支持后续真实实验假设。"],
+          "evidence_ids": ["E-P", "E-L", "E-C"],
+          "backup_slide_ids": [],
+          "boundary": "不能推广为真实场景有效性、因果或普遍优越性。"
+        }
+      ]
+    }
+  ],
+  "uncertainties": [
+    "这是合成接口样例；没有真实实验、统计显著性检验或外部验证，不能作现实效果判断。"
+  ],
+  "change_records": [
+    {
+      "stage": "planning",
+      "change": "长版按组会的问题、方法、主要结果、次要结果、限制和结论展开；短版面向评审合并问题与方法，并将次要中位数移至备用页。",
+      "reason": "适配听众决策与 900/300 秒总时长，同时保留相同核心证据和结论限制。"
+    },
+    {
+      "stage": "timing",
+      "change": "长版主讲 720 秒加问答 180 秒；短版主讲 240 秒加问答 60 秒。",
+      "reason": "使逐页时长之和与各自总时长一致。"
+    }
+  ]
+}
