@@ -1,0 +1,21 @@
+{
+  "case_id": "synthetic-relationship-interface-001",
+  "source_version": "synthetic-v1",
+  "operations": [
+    {
+      "op": "set_text",
+      "match": {
+        "id": "node-kinase_a-label"
+      },
+      "value": "Kinase A2",
+      "source_ref": {
+        "document": "source.md",
+        "locator": "S6"
+      },
+      "reason": "Apply the explicit synthetic editorial correction while preserving all geometry and relationship semantics."
+    }
+  ],
+  "uncertainty": [
+    "This is an interface-test label correction, not a biological nomenclature update."
+  ]
+}
