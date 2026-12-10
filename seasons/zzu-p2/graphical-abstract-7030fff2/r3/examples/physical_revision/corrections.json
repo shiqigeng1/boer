@@ -1,0 +1,8 @@
+{
+  "case_id": "example-synthetic-physical-revision",
+  "reason": "Synthetic author request: show the ratio to one decimal place in the 8 x 4 cm graphic; the underlying synthetic mean and reference are unchanged.",
+  "source": {"document": "source.md", "locator": "source.md, paragraph 2", "version": "synthetic-physical-interface-v1"},
+  "text_file": "source.md",
+  "quote": "The synthetic site mean was 8.1 units and the synthetic reference value was 5 units in this fixture.",
+  "changes": [{"key": "RATIO", "value": 1.6, "format": "{:.1f}"}]
+}

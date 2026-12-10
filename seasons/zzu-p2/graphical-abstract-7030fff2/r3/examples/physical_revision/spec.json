@@ -1,0 +1,59 @@
+{
+  "schema_version": "editable-graphical-abstract/v1",
+  "case_id": "example-synthetic-physical-revision",
+  "source_version": "synthetic-physical-interface-v1",
+  "output_stem": "graphical_abstract",
+  "title": "Synthetic mean = {{RATIO}}× reference (example)",
+  "title_size": 62,
+  "title_role": "claim",
+  "title_evidence": ["E1"],
+  "summary": "Synthetic fixture: the mean {{OBSERVED}} is {{RATIO}} times the reference {{REF}}, a difference of {{DELTA}} units; no scientific claim is made.",
+  "toc_text": "Synthetic mean {{OBSERVED}} is {{RATIO}} times the synthetic reference {{REF}}; interface fixture only, no experimental conclusion.",
+  "toc_text_max_chars": 250,
+  "values": {
+    "OBSERVED": {"value": 8.1, "format": "{:.1f}", "evidence": "E1"},
+    "REF": {"value": 5, "format": "{:g}", "evidence": "E1"},
+    "DELTA": {"value": 3.1, "format": "{:.1f}", "evidence": "E1"},
+    "RATIO": {"value": 1.62, "format": "{:.2f}", "evidence": "E1"}
+  },
+  "data_axis": {"value_min": 0, "value_max": 10, "pixel_min": 80, "pixel_max": 780},
+  "canvas": {"width": 1890, "height": 945, "background": "#F7FAFC"},
+  "style": {"font_families": ["Arial", "DejaVu Sans", "Microsoft YaHei"]},
+  "export": {
+    "dpi": 96,
+    "shrink_scale": 0.5,
+    "min_font_px": 60,
+    "min_shrink_font_px": 30,
+    "physical": {"width_cm": 8.0, "height_cm": 4.0, "production_dpi": 600, "display_dpi": 96, "min_display_font_px": 9}
+  },
+  "panels": [
+    {"id": "main", "title": "MEAN VS REFERENCE (synthetic units)", "title_role": "claim", "title_evidence": ["E1"], "title_size": 60, "title_pad": 24, "x": 40, "y": 190, "width": 1810, "height": 500, "accent": "#007C83"}
+  ],
+  "elements": [
+    {"id": "context-line", "type": "text", "x": 48, "y": 112, "width": 1794, "size": 60, "fill": "#425466", "text": "Synthetic interface fixture — not an experimental result", "role": "limit", "evidence": ["E1"]},
+    {"id": "obs-bar", "type": "bar", "x": 80, "y": 300, "width": 700, "height": 70, "value": "{{OBSERVED}}", "max_value": 10, "fill": "#007C83", "role": "data", "evidence": ["E1"]},
+    {"id": "ref-line", "type": "line", "x1_data": "{{REF}}", "x2_data": "{{REF}}", "y1": 280, "y2": 390, "stroke": "#666666", "stroke_width": 6, "stroke_dasharray": "14 10", "role": "data", "evidence": ["E1"]},
+    {"id": "obs-label", "type": "text", "x": 80, "y": 400, "width": 800, "size": 64, "text": "Mean {{OBSERVED}}", "role": "data", "evidence": ["E1"]},
+    {"id": "ref-label", "type": "text", "x": 80, "y": 480, "width": 800, "size": 64, "text": "Reference {{REF}}", "role": "data", "evidence": ["E1"]},
+    {"id": "delta-label", "type": "text", "x": 80, "y": 545, "width": 800, "size": 64, "weight": "bold", "fill": "#B27B00", "text": "+{{DELTA}} ({{RATIO}}×)", "role": "data", "evidence": ["E1"]},
+    {"id": "ratio-bar", "type": "bar", "x": 80, "y": 630, "width": 420, "height": 36, "value": "{{RATIO}}", "max_value": 2, "fill": "#B27B00", "role": "data", "evidence": ["E1"]},
+    {"id": "ratio-scale", "type": "text", "x": 520, "y": 625, "width": 400, "size": 60, "fill": "#425466", "text": "0–2× ref", "role": "decorative"},
+    {"id": "legend-line", "type": "text", "x": 48, "y": 716, "width": 1794, "size": 60, "fill": "#425466", "text": "Bar = mean; dashed = reference {{REF}}; ratio {{RATIO}}×", "role": "data", "evidence": ["E1"]},
+    {"id": "limit-note", "type": "text", "x": 48, "y": 800, "width": 1794, "size": 60, "fill": "#425466", "text": "Example only — no experimental conclusion", "role": "limit", "evidence": ["E1"]}
+  ],
+  "probe": {"text_id": "obs-label", "value_id": "delta-label", "legend_id": "legend-line", "geometry_id": "ref-line"},
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "The synthetic fixture defines a mean of 8.1 units and a reference of 5 units; the difference 3.1 and ratio 1.62 are derived from them.",
+      "source": {"document": "source.md", "version": "synthetic-physical-interface-v1"},
+      "text_file": "source.md",
+      "locator": "source.md, paragraph 2",
+      "quote": "The synthetic site mean was 8.1 units and the synthetic reference value was 5 units in this fixture.",
+      "element_ids": ["main-title", "context-line", "panel-title-main", "obs-bar", "ref-line", "obs-label", "ref-label", "delta-label", "ratio-bar", "legend-line", "limit-note"],
+      "claim_type": "synthetic_interface"
+    }
+  ],
+  "uncertainty": ["The fixture is synthetic and contains no experimental data."],
+  "changes": ["Demonstrates the RSC 8 cm x 4 cm physical export, source-bound values and the revise correction route."]
+}
