@@ -1,0 +1,15 @@
+{
+  "case_id": "example-synthetic-ga-001",
+  "output_contract": {
+    "case_id": "",
+    "status": "",
+    "figure_svg": "",
+    "figure_png": "",
+    "figure_pdf": "",
+    "source_mapping": "",
+    "export_checks": "",
+    "sources": [],
+    "uncertainty": [],
+    "change_records": []
+  }
+}
