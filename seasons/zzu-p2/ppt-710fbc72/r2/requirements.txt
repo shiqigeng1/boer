@@ -1,0 +1,4 @@
+# Work-local Python dependencies; record resolved versions in each run manifest.
+python-pptx>=1.0,<2
+Pillow>=10,<13
+# Rendering also requires an available PowerPoint or LibreOffice renderer and pdftoppm.
