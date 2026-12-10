@@ -1,0 +1,69 @@
+{
+  "case_id": "example-plant-pif7-evidence-r2-001",
+  "example_context": "Illustrative result for the included public plant-light example only. It is not an organizer answer, official Harness execution, benchmark score, comprehensive PIF7 pathway, or prediction for an unseen case. Filenames refer to outputs produced by the documented local commands; generated binary artifacts are intentionally not bundled as Skill resources.",
+  "status": "completed_with_source_scope_and_visual_checks_for_this_example",
+  "editable_source": "plant-pif7.svg",
+  "exports": {"svg": "plant-pif7.svg", "png": "plant-pif7.png", "pdf": "plant-pif7.pdf"},
+  "evidence_sources": "plant-pif7.sources.tsv; plant-pif7.nodes.tsv; plant-pif7.edges.tsv; plant-pif7.provenance.json",
+  "uncertainty": [
+    "Conclusions are limited to retrieved PMC HTML Results/Discussion passages for Huang et al. (2018), DOI 10.7554/eLife.31636. Source-PDF downloads were unsuccessful and no PDF page inspection or page locator is claimed.",
+    "The shade-to-nuclear-GFP-PIF7 effect is scoped to the tagged experimental system and measured 5–45-minute interval; neither a direct import mechanism nor universal behavior across contexts is inferred.",
+    "The PIF7–14-3-3 lambda/kappa association was observed in the stated Y2H/BiFC experiments. This is not a directional activation claim, a universal in-vivo stoichiometric complex, or an inference of shared assay localization.",
+    "The proposed protective role during the white-light-to-shade transition is an author hypothesis. Its existence as a mechanism and directness are unresolved; the grey long-dashed open arrow retains only the proposed source-to-target direction.",
+    "The named paper does not identify a specific PIF7 kinase or phosphatase in the cited context. This is not a universal absence claim about later literature; examples assigned to other PIF proteins are not transferred here."
+  ],
+  "change_records": [
+    "Re-adjudicated every displayed edge and assigned explicit observed_association, supported_direction or author_hypothesis status while retaining original ordered endpoints, relations, directness and evidence references.",
+    "Changed only the proposed protective edge's definite wording and filled established-direction marker to an explicitly qualified author-hypothesis label and a grey long-dashed open arrow. The two non-hypothesis edges retained their prior semantic styles.",
+    "Generated a layered editable SVG, real PNG/PDF exports, complete source/node/edge/omission ledgers and provenance. Independently ran artifact verification and inspected both actual PNG and separately rasterized PDF at delivery size.",
+    "Preserved all source qualifiers while correcting multiline annotation wrapping and moving edge-label groups above entity fills in a dedicated SVG layer. No evidence, relation, ordered endpoint or geometry was changed by those rendering repairs.",
+    "In a separate source-preserving SVG edit, changed the nuclear-state qualifier to the evidenced 5–45-minute interval and inspected the actual edited PNG and separately rasterized PDF. All three edge labels and the hypothesis marker remained readable.",
+    "This is a locally checked illustrative result. The narrow lexical failure guard does not replace source-context adjudication and cannot infer the appropriate class for arbitrary scientific prose."
+  ],
+  "render_report": "plant-pif7.render_report.json",
+  "skill_artifacts": {
+    "svg": "plant-pif7.svg",
+    "png": "plant-pif7.png",
+    "pdf": "plant-pif7.pdf",
+    "provenance": "plant-pif7.provenance.json",
+    "reproduce": "plant-pif7.reproduce.job.json",
+    "sources": "plant-pif7.sources.tsv",
+    "nodes": "plant-pif7.nodes.tsv",
+    "edges": "plant-pif7.edges.tsv",
+    "mappings": "plant-pif7.data_mappings.tsv",
+    "omissions": "plant-pif7.omissions.tsv"
+  },
+  "skill_render_report": "plant-pif7.render_report.json",
+  "skill_run_status": "Local source/edge review, rendered-image inspection and independent file verification completed within the retrieved-HTML scope; no formal benchmark result is attached.",
+  "edge_review": [
+    {
+      "edge_id": "e_shade_nuclear",
+      "claim_status": "supported_direction",
+      "source_locator": "S1, sources.md E1; Results, timed nuclear/cytoplasmic-ratio observation",
+      "visual_semantics": "Shade-to-nuclear-GFP-PIF7 response in the tagged 5–45-minute context; direct molecular basis remains independently qualified."
+    },
+    {
+      "edge_id": "e_pif7_binding",
+      "claim_status": "observed_association",
+      "source_locator": "S1, sources.md E3; Y2H and BiFC Results paragraphs",
+      "visual_semantics": "Non-directional PIF7–14-3-3 lambda/kappa binding in the stated experimental systems; directness and common localization are not inferred."
+    },
+    {
+      "edge_id": "e_protection_proposal",
+      "claim_status": "author_hypothesis",
+      "source_locator": "S1, sources.md E4; Discussion, final sentence of the indicated paragraph",
+      "visual_semantics": "Possible protection of PIF7 from phosphatases during white-light-to-shade transition, with unresolved mechanism existence and directness. Proposed direction is grey, long-dashed and open, never an established filled arrow or T-bar."
+    }
+  ],
+  "mechanical_verification": "Passed the renderer and an independent verify invocation on the final generated artifacts; these checks do not independently establish biological correctness.",
+  "visual_verification": "The final PNG and independently rasterized PDF were opened and inspected: class prefixes, source IDs, non-directional binding, supported shade response, grey open hypothesis direction, legend and annotation text are readable without observed text clipping.",
+  "source_preserving_edit_check": {
+    "operation": "Replace the nuclear-node subtitle '(shade response)' with '(5–45 min shade)', using S1 E1 as the source reference and an exact-text selector with expected cardinality one.",
+    "geometry_unchanged": true,
+    "element_ids_unchanged": true,
+    "raster_node_count_unchanged": true,
+    "local_export_engine": "The editor's automatically selected available local renderer was used; its actual PNG/PDF exports were opened and separately inspected.",
+    "preserved_scientific_semantics": "The class-tagged gray open hypothesis arrow, undirected binding line, supported shade direction and all other source references remained present and readable."
+  },
+  "formal_score_or_hidden_case_claimed": false
+}

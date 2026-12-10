@@ -1,0 +1,55 @@
+{
+  "case_id": "example-literature-p53-mdm2-001",
+  "example_context": "Illustrative interface result for the included public-literature example only. It is not a formal organizer result, benchmark score, comprehensive p53 pathway, or answer to an unseen case. Artifact filenames refer to outputs produced by the documented commands; binary example artifacts are intentionally not bundled as Skill resources.",
+  "status": "completed_with_source_scope_and_visual_checks_for_this_example",
+  "editable_source": "pathway.svg",
+  "exports": {"svg": "pathway.svg", "png": "pathway.png", "pdf": "pathway.pdf"},
+  "evidence_sources": "pathway.sources.tsv; pathway.nodes.tsv; pathway.edges.tsv; pathway.provenance.json",
+  "uncertainty": [
+    "S1 and S3 are abstract-level evidence; S2 evidence is its abstract section on the PMC full-text page. A page-by-page full-text review is not claimed.",
+    "IR-to-ATM activation, p53-to-mdm2 expression and Mdm2-to-p53 degradation are functional relationships; their direct molecular bases are not established by the supplied excerpts and are marked accordingly.",
+    "ATM phosphorylation of p53 Ser15 is shown with immunoprecipitated ATM; the in-vivo relationship is an author suggestion, not a silently strengthened direct in-vivo claim.",
+    "No shared localization is established by the supplied excerpts. The common localization-unresolved band does not imply colocalization.",
+    "UV did not rapidly enhance the measured p53-directed ATM activity in the cited assay; no activation edge or universal inhibition claim is drawn.",
+    "The excerpts do not support drawing Mdm2-dependent p53 degradation specifically as ubiquitination in this example."
+  ],
+  "change_records": [
+    "Generated a live-text, layered SVG and separate PNG/PDF exports from job.json; source excerpts and original inputs were not modified.",
+    "Independently verified artifact files, signatures, dimensions/DPI, source hashes, ledger references, semantic SVG IDs/layers and original result fields.",
+    "Inspected the actual final PNG and separately rasterized final PDF: six source-linked edges, terminal inhibition marker, feedback curves, gene/protein labels, legend and all limitations/non-edge notes are visible without text clipping or overlap.",
+    "In a separate source-preserving edit test, changed only the IR node label to 'Ionizing radiation (IR)'. Source IDs, geometric attributes and raster-node count were unchanged; browser PNG/PDF exports were opened and the PDF was separately inspected."
+  ],
+  "render_report": "pathway.render_report.json",
+  "skill_artifacts": {
+    "svg": "pathway.svg",
+    "png": "pathway.png",
+    "pdf": "pathway.pdf",
+    "provenance": "pathway.provenance.json",
+    "reproduce": "pathway.reproduce.job.json",
+    "sources": "pathway.sources.tsv",
+    "nodes": "pathway.nodes.tsv",
+    "edges": "pathway.edges.tsv",
+    "mappings": "pathway.data_mappings.tsv",
+    "omissions": "pathway.omissions.tsv"
+  },
+  "skill_render_report": "pathway.render_report.json",
+  "skill_run_status": "example source/edge comparisons and actual PNG/PDF visual checks completed within abstract-limited scope",
+  "edge_review": [
+    {"edge_id": "e_ir_atm_kinase", "source_locator": "S1 abstract sentence 3", "visual_semantics": "Directed kinase-activity enhancement; direct molecular basis marked undetermined; no UV generalization."},
+    {"edge_id": "e_atm_p53_s15", "source_locator": "S1 abstract sentences 2 and 4", "visual_semantics": "ATM-to-p53 Ser15 phosphorylation with immunoprecipitated-ATM scope and retained separate in-vivo suggestion."},
+    {"edge_id": "e_p53_mdm2_transcription", "source_locator": "S2 abstract sentences 3–4 and S3 sentence 3", "visual_semantics": "p53-to-mdm2 expression induction; direct promoter-level role not promoted beyond the authors' suggestion."},
+    {"edge_id": "e_mdm2_p53_binding", "source_locator": "S3 abstract sentence 2", "visual_semantics": "Binding of Mdm2 to the p53 transcriptional-activation domain; undirected, no activation head, no unresolved marker."},
+    {"edge_id": "e_mdm2_p53_inhibition", "source_locator": "S3 abstract sentence 2", "visual_semantics": "Mdm2-to-p53 terminal inhibition bar explicitly limited to target-gene regulation."},
+    {"edge_id": "e_mdm2_p53_degradation", "source_locator": "S3 abstract sentences 4–5", "visual_semantics": "Directed degradation-promoting effect; direct molecular basis marked undetermined; no unsupported ubiquitination annotation."}
+  ],
+  "mechanical_verification": "passed by renderer and a separate verify invocation",
+  "source_preserving_edit_check": {
+    "operation_file": "edit.operations.json",
+    "old_label": "Ionizing radiation",
+    "new_label": "Ionizing radiation (IR)",
+    "geometry_unchanged": true,
+    "element_ids_unchanged": true,
+    "raster_node_count_unchanged": true,
+    "local_export_engine": "headless Chrome; runtime must discover its own supported renderer"
+  }
+}

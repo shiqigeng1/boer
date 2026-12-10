@@ -1,0 +1,19 @@
+{
+  "case_id": "example-plant-pif7-evidence-r2-001",
+  "resource_role": "public-literature-evidence-classification-example-not-an-organizer-case",
+  "materials": ["task.md", "sources.md"],
+  "output_contract": {
+    "case_id": "identifier supplied by this case",
+    "status": "honest execution status including pending inspection",
+    "editable_source": "relative path to editable SVG",
+    "exports": {
+      "svg": "relative path to SVG",
+      "png": "relative path to rendered PNG",
+      "pdf": "relative path to rendered PDF"
+    },
+    "evidence_sources": "relative paths to source and edge ledgers",
+    "uncertainty": "material limitations and unresolved relations",
+    "change_records": "actual changes and checks",
+    "render_report": "relative path to mechanical render report"
+  }
+}

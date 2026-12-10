@@ -1,0 +1,120 @@
+{
+  "schema_version": "evidencebound-pathway-job/v2",
+  "case_id": "example-plant-pif7-evidence-r2-001",
+  "output_stem": "plant-pif7",
+  "source_case": "case.json",
+  "source_task": "task.md",
+  "original_output_contract": {
+    "case_id": "identifier supplied by this case",
+    "status": "honest execution status including pending inspection",
+    "editable_source": "relative path to editable SVG",
+    "exports": {
+      "svg": "relative path to SVG",
+      "png": "relative path to rendered PNG",
+      "pdf": "relative path to rendered PDF"
+    },
+    "evidence_sources": "relative paths to source and edge ledgers",
+    "uncertainty": "material limitations and unresolved relations",
+    "change_records": "actual changes and checks",
+    "render_report": "relative path to mechanical render report"
+  },
+  "required_result_fields": [
+    "case_id", "status", "editable_source", "exports.svg", "exports.png", "exports.pdf",
+    "evidence_sources", "uncertainty", "change_records", "render_report"
+  ],
+  "figure": {"title": "PIF7 light responses: observed association, supported direction and an author hypothesis"},
+  "style": {"dpi": 160, "font_size_pt": 9},
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Shade-induced nuclear localization of PIF7 is regulated by phosphorylation and 14-3-3 proteins in Arabidopsis — Huang et al., eLife (2018)",
+      "doi": "10.7554/elife.31636",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6037483/",
+      "version": "PMC full-article HTML, selected Results/Discussion passages retrieved 2026-12-10; local snapshot measured by SHA-256; not a PDF-page claim",
+      "path": "sources.md",
+      "required_local_file": true
+    }
+  ],
+  "compartments": [
+    {
+      "id": "c_light", "label": "Experimental light condition — not a cellular compartment", "kind": "region", "order": 0,
+      "evidence": [{"source_id": "S1", "locator": "sources.md E1; Results, first paragraph", "excerpt": "white-light-grown seedlings before and after shade treatment"}]
+    },
+    {
+      "id": "c_unresolved", "label": "Unresolved localization; no colocalization implied", "kind": "unresolved", "order": 1, "generated_from_missing_evidence": true
+    },
+    {
+      "id": "c_nucleus", "label": "Nucleus — only in the indicated GFP–PIF7/cell-fraction context", "kind": "region", "order": 2,
+      "evidence": [{"source_id": "S1", "locator": "sources.md E1; Results, first paragraph", "excerpt": "the nuclear/cytoplasmic ratio of GFP-PIF7 increased within 5 min of moving the plants into shade and continued to increase for 45 min"}]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_shade", "label": "Shade treatment", "entity_type": "process", "compartment": "c_light", "rank": 0,
+      "localization_evidence": [{"source_id": "S1", "locator": "sources.md E1; study-condition statement", "excerpt": "white-light-grown seedlings before and after shade treatment"}],
+      "evidence": [{"source_id": "S1", "locator": "sources.md E1; Results, first paragraph", "excerpt": "GFP-PIF7 rapidly accumulated in the nucleus when plants were placed in the shade"}]
+    },
+    {
+      "id": "n_pif7", "label": "Phosphorylated PIF7 (S139/S141)", "entity_type": "protein", "compartment": "c_unresolved", "rank": 1, "state": "Phosphorylation state from the PIF7-Flash LC-MS/MS assay; no spatial colocalization asserted",
+      "localization": "not_determined",
+      "evidence": [{"source_id": "S1", "locator": "sources.md E2; LC-MS/MS Results paragraph", "excerpt": "PIF7 was phosphorylated at S139 and S141 in seedlings grown under while light and in seedlings treated with 5 min of shade, but not in seedlings treated with 1 hr of shade"}]
+    },
+    {
+      "id": "n_1433", "label": "14-3-3 λ / κ proteins", "entity_type": "family", "compartment": "c_unresolved", "rank": 2, "state": "Assayed λ and κ examples; no expansion to an inferred stoichiometric complex or every isoform",
+      "localization": "not_determined",
+      "evidence": [{"source_id": "S1", "locator": "sources.md E3; first Results paragraph of the interaction section", "excerpt": "14-3-3 λ and 14-3-3 κ can interact with PIF7 when co-expressed in the yeast system"}]
+    },
+    {
+      "id": "n_nuclear_pif7", "label": "Nuclear GFP–PIF7 (shade response)", "entity_type": "protein", "compartment": "c_nucleus", "rank": 3,
+      "localization_evidence": [{"source_id": "S1", "locator": "sources.md E1; top-of-hypocotyl time course", "excerpt": "the nuclear/cytoplasmic ratio of GFP-PIF7 increased within 5 min of moving the plants into shade and continued to increase for 45 min"}],
+      "evidence": [{"source_id": "S1", "locator": "sources.md E1; transgenic GFP-tagged plant observation", "excerpt": "GFP-PIF7 rapidly accumulated in the nucleus when plants were placed in the shade"}]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_shade_nuclear", "source": "n_shade", "target": "n_nuclear_pif7", "relation": "activation", "direction": "source_to_target", "claim_status": "supported_direction", "directness": "not_determined", "unresolved_aspects": ["directness"],
+      "label": "shade increases nuclear GFP-PIF7 (5–45 min)",
+      "uncertainty": "The observed nuclear/cytoplasmic-ratio change supports this directional light-treatment effect in the tagged system; it does not identify the molecular import mechanism.",
+      "evidence": [{"source_id": "S1", "locator": "sources.md E1; Results, timed nuclear/cytoplasmic-ratio observation", "excerpt": "the nuclear/cytoplasmic ratio of GFP-PIF7 increased within 5 min of moving the plants into shade and continued to increase for 45 min"}]
+    },
+    {
+      "id": "e_pif7_binding", "source": "n_pif7", "target": "n_1433", "relation": "binding", "direction": "undirected", "claim_status": "observed_association", "directness": "not_determined", "unresolved_aspects": ["directness"],
+      "label": "PIF7–14-3-3 λ/κ interaction (Y2H/BiFC)",
+      "uncertainty": "The association is supported in Y2H and BiFC systems; the selected statement is not a directional activation claim or a stoichiometric in-vivo complex determination.",
+      "evidence": [{"source_id": "S1", "locator": "sources.md E3; Y2H and BiFC Results paragraph", "excerpt": "A bimolecular fluorescence complementation (BiFC) assay in Nicotiana benthamiana cells also supported the interaction between PIF7 and 14-3-3 λ/κ."}]
+    },
+    {
+      "id": "e_protection_proposal", "source": "n_1433", "target": "n_pif7", "relation": "other", "direction": "source_to_target", "claim_status": "author_hypothesis", "directness": "not_determined", "unresolved_aspects": ["existence", "directness"],
+      "label": "possible PIF7 protection from phosphatases (white light → shade)",
+      "uncertainty": "The authors state that this protective mechanism is possible during the white-light-to-shade transition; they have not demonstrated direct phosphatase protection. The proposed source-to-target direction is not experimental confirmation of this mechanism.",
+      "evidence": [{"source_id": "S1", "locator": "sources.md E4; Discussion, final sentence of the indicated paragraph", "excerpt": "It is possible that 14-3-3 proteins sequester phosphorylated PIF7 in cytoplasm by protecting the PIF7 proteins from phosphatases during the transition from white light to shade."}]
+    }
+  ],
+  "data_mappings": [],
+  "omissions": [
+    {
+      "id": "o_pif7_kinase_phosphatase", "candidate": "Specific PIF7 kinase/phosphatase → PIF7",
+      "reason": "The named study does not identify these enzymes for PIF7; examples assigned to other PIF proteins are not transferred here.",
+      "evidence": {"source_id": "S1", "locator": "sources.md E5; Discussion, paragraph on upstream enzymes", "excerpt": "however, no specific kinase or phosphatase of PIF7 has yet been identified"}
+    }
+  ],
+  "uncertainty": [
+    "This is a selected three-edge public-literature example, not a complete pathway or an organizer case.",
+    "The PMC HTML was used; failed source-PDF downloads are not reported as successful PDF inspection. No invented PDF page locators are supplied.",
+    "Shared localization across different assay systems is not established; the unresolved band does not imply colocalization.",
+    "The selected protective mechanism is stated by the authors as possible. It must not be read as a demonstrated direct phosphatase interaction.",
+    "The absence of identified PIF7 kinases/phosphatases is reported only within the supplied paper and its publication context, not as a claim about all later literature."
+  ],
+  "change_records": [
+    "Retained the non-hypothesis edges, all node identities, and all source locators/excerpts while explicitly adding per-edge claim_status during source re-adjudication.",
+    "Corrected the definite protection wording and added the white-light-to-shade condition for the author possibility; preserved its proposed 14-3-3-to-PIF7 direction. Figure and independently rasterized preview checks are pending."
+  ],
+  "result": {
+    "case_id": "example-plant-pif7-evidence-r2-001", "status": "partial", "editable_source": "plant-pif7.svg",
+    "exports": {"svg": "plant-pif7.svg", "png": "plant-pif7.png", "pdf": "plant-pif7.pdf"},
+    "evidence_sources": "plant-pif7.sources.tsv; plant-pif7.nodes.tsv; plant-pif7.edges.tsv; plant-pif7.provenance.json",
+    "uncertainty": "The protective mechanism is explicitly classified as an author_hypothesis with unresolved existence; actual image and source-to-edge review remain pending in this template.",
+    "change_records": "Public example initialized with claim classes and the proposed mechanism qualification; no completed scientific validation is implied by this initialized job.",
+    "render_report": "plant-pif7.render_report.json"
+  }
+}
