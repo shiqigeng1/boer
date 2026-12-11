@@ -1,0 +1,75 @@
+{
+  "case_id": "example-plant-pif7-evidence-r2-001",
+  "example_context": "Illustrative result for the included public plant-light example only. It is not an organizer answer, official Harness execution, benchmark score, comprehensive PIF7 pathway, or prediction for an unseen case. Filenames refer to outputs produced by the documented local commands; generated binary artifacts are intentionally not bundled as Skill resources.",
+  "status": "completed_with_source_scope_and_visual_checks_for_this_example",
+  "editable_source": "plant-pif7.svg",
+  "exports": {"svg": "plant-pif7.svg", "png": "plant-pif7.png", "pdf": "plant-pif7.pdf"},
+  "evidence_sources": "plant-pif7.sources.tsv; plant-pif7.nodes.tsv; plant-pif7.edges.tsv; plant-pif7.provenance.json",
+  "uncertainty": [
+    "Conclusions are limited to retrieved PMC HTML Results/Discussion and the relevant Figure 1/2 captions for Huang et al. (2018), DOI 10.7554/eLife.31636. Source PDF and supplementary-file inspection is not claimed, and no PDF page locator is invented.",
+    "The shade effect is a nuclear/cytoplasmic GFP-PIF7 fluorescence ratio from the top of hypocotyls of 5-day white-light-grown transgenic Arabidopsis, measured over the reported 5–45-minute course using confocal imaging/ImageJ. Neither a direct import mechanism nor universal behavior across contexts is inferred.",
+    "The separate PIF7-Flash whole-seedling fractionation observation (Fig. 1c) is not reassigned to the GFP-PIF7 hypocotyl time course. The shared PIF7 protein node does not claim the same S139/S141-phosphorylated species was directly measured in every interaction assay.",
+    "The PIF7–14-3-3 association remains one common, non-directional relationship with two independently sourced contexts: yeast Y2H, Fig. 2a, and split-YFP BiFC in Nicotiana benthamiana leaf cells, Fig. 2b. Neither a universal stoichiometric complex nor shared intracellular localization is inferred.",
+    "The proposed protective role during the white-light-to-shade transition is an author hypothesis. Its existence as a mechanism and directness are unresolved; the grey long-dashed open arrow retains only the proposed source-to-target direction.",
+    "The absence of an identified PIF7 kinase/phosphatase is limited to the cited paper and its publication context. Examples for other PIF proteins and later literature are not converted into universal absence claims.",
+    "The dense example's observed-association label overlaps part of the shared protein box border. The text remained readable in the inspected exports, but the checks do not guarantee non-intersection of every edge label with every node shape. Such residual layout limitations must be inspected rather than inferred from a passed report."
+  ],
+  "change_records": [
+    "Re-adjudicated the selected source propositions and retained observed_association, supported_direction and author_hypothesis as separate edge classes, with their ordered endpoints, directness and evidence references.",
+    "Replaced the over-composite shared phospho-state node presentation with assay-neutral shared PIF7. Retained the broad interaction but distinguished the gray hypothesis involving phosphorylated PIF7 from the basic association observations; this does not negate the paper's separate phosphorylation-site or mutant evidence.",
+    "Added four figure-local structured condition records: the GFP-PIF7 hypocotyl time course, separate yeast Y2H and split-YFP BiFC conditions, and the Discussion protection proposal. Each carries a short original paragraph/panel locator and bound evidence; the underlying node/edge evidence and full excerpts remain in the ledgers.",
+    "Generated a layered editable SVG with live condition groups, real PNG/PDF exports and complete evidence ledgers. Independently verified the artifacts, opened the actual PNG and separately rasterized PDF, and checked the revised entity state, condition/source rows, relation classes and readout description.",
+    "Added the scoped set_scope_label editor operation and its paired public operations file. Source lookup accepts an already registered DOI and its doi.org URL/case-equivalent identifier without relaxing source_id, evidence or edge/context checks.",
+    "Applied the scoped label edit only to e_pif7_binding/scope_yeast_y2h, changing the isoform spelling to the source's Greek λ/κ typography. The second assay context, other edges, source bindings, element IDs and geometry were preserved; the actual edited PNG and separately rasterized edited PDF were inspected.",
+    "Re-rendered the edited.job.json and independently verified the replay. A separate field comparison confirmed that only that one context label changed among scientific binding fields; nodes, ordered endpoints, claim statuses, all other contexts and the original output contract were retained, while the source/case/task bytes still matched.",
+    "Negative checks rejected a missing required context, an unregistered context source, a blank locator, a duplicate context ID, a wrong edge/context pair and a wrong editor source. Removing only one of two contexts on a common relation can still pass structural validation and was explicitly rejected on scientific review: the checks cannot infer semantic completeness."
+  ],
+  "render_report": "plant-pif7.render_report.json",
+  "skill_artifacts": {
+    "svg": "plant-pif7.svg",
+    "png": "plant-pif7.png",
+    "pdf": "plant-pif7.pdf",
+    "provenance": "plant-pif7.provenance.json",
+    "reproduce": "plant-pif7.reproduce.job.json",
+    "sources": "plant-pif7.sources.tsv",
+    "nodes": "plant-pif7.nodes.tsv",
+    "edges": "plant-pif7.edges.tsv",
+    "mappings": "plant-pif7.data_mappings.tsv",
+    "omissions": "plant-pif7.omissions.tsv"
+  },
+  "skill_render_report": "plant-pif7.render_report.json",
+  "skill_run_status": "Local source/edge adjudication, condition-boundary review, scoped-edit replay, rendered-image inspection and independent file verification were completed within the retrieved-HTML scope. This is a local illustrative result, not a formal benchmark result.",
+  "edge_review": [
+    {
+      "edge_id": "e_shade_nuclear",
+      "claim_status": "supported_direction",
+      "source_locator": "S1, sources.md E1/E6; Results nuclear-localization first paragraph; Fig. 1a,b",
+      "visual_semantics": "The specified transgenic GFP-PIF7 hypocotyl-tip confocal/ImageJ ratio response over the reported 5–45-minute course; direct molecular import and the separate Flash construct evidence are not inferred."
+    },
+    {
+      "edge_id": "e_pif7_binding",
+      "claim_status": "observed_association",
+      "source_locator": "S1, sources.md E3/E8; Results first PIF7-interaction paragraph; Fig. 2a (Y2H) and Fig. 2b (split-YFP BiFC), with distinct context IDs",
+      "visual_semantics": "One non-directional PIF7–14-3-3 association retained across two separately qualified experimental systems; no general phospho-state or common cellular compartment is inferred."
+    },
+    {
+      "edge_id": "e_protection_proposal",
+      "claim_status": "author_hypothesis",
+      "source_locator": "S1, sources.md E4; Discussion cytoplasmic-sequestration paragraph, final sentence",
+      "visual_semantics": "Possible protection of phosphorylated PIF7 during white-light-to-shade, with unresolved existence and directness. The proposed direction is grey, long-dashed and open, not an established filled arrow or T-bar."
+    }
+  ],
+  "mechanical_verification": "Passed the renderer and independent verify on the final generated and replayed scoped artifacts. These checks do not establish biological correctness, source completeness or every shape-spacing outcome.",
+  "visual_verification": "The final PNG and independently rasterized PDF were opened and inspected. Class prefixes, source IDs, all four condition/source rows, undirected binding, supported shade direction, hypothesis marker, legend and annotation text were readable without observed text clipping in those exports. The separate node-border spacing limitation is recorded above.",
+  "source_preserving_edit_check": {
+    "operation": "set_scope_label on e_pif7_binding/scope_yeast_y2h: retain the same yeast AD/BD condition while changing 'lambda or kappa' to the source's 'λ or κ' typography.",
+    "geometry_unchanged": true,
+    "element_ids_unchanged": true,
+    "raster_node_count_unchanged": true,
+    "local_export_engine": "The editor's automatically selected available local renderer was used; the actual edited PNG and separately rasterized edited PDF were inspected.",
+    "preserved_scientific_semantics": "All four context/source records, the class-tagged grey hypothesis arrow, undirected binding and supported shade direction remained present; the edited job replayed successfully and noncontext scientific fields/contract fields were compared unchanged.",
+    "source_id_references_hash_checked": "The registered DOI was matched in its alternative case form; no unregistered source was accepted. Source/case/task bytes and original SVG hash were preserved.",
+    "negative_checks": "Wrong edge/context and wrong source both exited nonzero without an accepted replacement SVG."
+  },
+  "formal_score_or_hidden_case_claimed": false
+}
