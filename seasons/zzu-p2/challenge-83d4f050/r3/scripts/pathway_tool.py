@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import io
 import csv
 import hashlib
 import json
@@ -859,7 +860,7 @@ def arrow_style(edge: dict) -> tuple[str, str, str, bool]:
     return "-|>", color, linestyle, False
 
 
-def render_figure(job: dict, validated: dict, paths: dict, work_dir: Path) -> tuple[dict, list[str]]:
+def render_figure(job: dict, validated: dict, paths: dict) -> tuple[dict, list[str]]:
     layout_info = calculate_layout(job, validated)
     positions, width, height = layout_info["positions"], layout_info["width"], layout_info["height"]
     layout_warnings, footer_height = layout_info["warnings"], layout_info["footer_height"]
@@ -1097,14 +1098,15 @@ def render_figure(job: dict, validated: dict, paths: dict, work_dir: Path) -> tu
                         f"Route {edge_id} intersects visible text: {text.get_gid() or text.get_text()[:40]}.")
     require(not collisions, "Visible text collisions detected; split a dense figure or adjust layout without deleting evidence: "
                             + json.dumps(collisions[:20], ensure_ascii=False))
-    temporary_svg = work_dir / f"{job.get('output_stem', 'pathway')}.unlayered.svg"
-    require(not temporary_svg.exists(), f"Temporary render already exists: {temporary_svg}")
-    fig.savefig(temporary_svg, format="svg", metadata={"Date": None, "Creator": "pathway_tool.py"})
-    fig.savefig(paths["png"], format="png", dpi=dpi, facecolor="white")
-    fig.savefig(paths["pdf"], format="pdf", metadata={"Creator": "pathway_tool.py", "Title": title})
-    plt.close(fig)
-    layerize_svg(temporary_svg, paths["svg"], layout_info["scope_rows"], font_size)
-    temporary_svg.unlink()
+    with io.BytesIO() as raw_svg:
+        try:
+            fig.savefig(raw_svg, format="svg", metadata={"Date": None, "Creator": "pathway_tool.py"})
+            fig.savefig(paths["png"], format="png", dpi=dpi, facecolor="white")
+            fig.savefig(paths["pdf"], format="pdf", metadata={"Creator": "pathway_tool.py", "Title": title})
+        finally:
+            plt.close(fig)
+        raw_svg.seek(0)
+        layerize_svg(raw_svg, paths["svg"], layout_info["scope_rows"], font_size)
     details = png_details(paths["png"])
     require(details["nonwhite_fraction"] > 0.001 and details["pixel_std"] > 0.1, "PNG preview is blank or nearly blank.")
     layout = {node_id: {key: value for key, value in position.items()} for node_id, position in positions.items()}
@@ -1116,7 +1118,7 @@ def render_figure(job: dict, validated: dict, paths: dict, work_dir: Path) -> tu
             "dpi": dpi, "png": details, "warnings": layout_warnings}, expected_ids
 
 
-def layerize_svg(source: Path, destination: Path, scope_rows: list[dict] | None = None,
+def layerize_svg(source: io.BytesIO, destination: Path, scope_rows: list[dict] | None = None,
                  base_font_size: float = 10.0) -> None:
     """Add layers and explicit scope bindings without changing artist geometry."""
     namespaces = []
@@ -1126,6 +1128,7 @@ def layerize_svg(source: Path, destination: Path, scope_rows: list[dict] | None 
     for prefix, uri in namespaces:
         ET.register_namespace(prefix, uri)
     ET.register_namespace("inkscape", "http://www.inkscape.org/namespaces/inkscape")
+    source.seek(0)
     tree = ET.parse(source)
     root = tree.getroot()
     by_id = defaultdict(list)
@@ -1380,8 +1383,6 @@ def render(job_path: Path, out_dir: Path, overwrite: bool) -> None:
     require(isinstance(result, dict), "Populate job.result using all actual output_contract fields before rendering.")
     check_result_contract(job, result)
     out_dir.mkdir(parents=True, exist_ok=True)
-    work_dir = out_dir.parent / "work"
-    work_dir.mkdir(parents=True, exist_ok=True)
     stem = job.get("output_stem", "pathway")
     paths = artifact_paths(out_dir, stem)
     require(all(path.is_absolute() for path in paths.values()), "Output paths must resolve to an explicit directory.")
@@ -1389,7 +1390,7 @@ def render(job_path: Path, out_dir: Path, overwrite: bool) -> None:
         existing = [path.name for path in paths.values() if path.exists()]
         require(not existing, "Refusing to overwrite current work products: " + ", ".join(existing))
     source_records = source_hashes(validated["sources"], job_path.parent)
-    exports, _expected_ids = render_figure(job, validated, paths, work_dir)
+    exports, _expected_ids = render_figure(job, validated, paths)
     write_ledgers(job, validated, paths, source_records)
     reproduce = copy.deepcopy(job)
     write_json(paths["reproduce"], reproduce)
