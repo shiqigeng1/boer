@@ -1,0 +1,24 @@
+{
+  "case_id": "example-plant-pif7-evidence-r2-001",
+  "example_context": "Illustrative result for the included public plant-light example only. It is not an organizer answer, official Harness execution, benchmark score, comprehensive PIF7 pathway, or prediction for an unseen case. Filenames refer to outputs produced by the documented local commands; generated binary artifacts are intentionally not bundled as Skill resources.",
+  "editable_source": "plant-pif7.svg",
+  "exports": {
+    "svg": "plant-pif7.svg",
+    "png": "plant-pif7.png",
+    "pdf": "plant-pif7.pdf"
+  },
+  "evidence_sources": "plant-pif7.sources.tsv; plant-pif7.nodes.tsv; plant-pif7.edges.tsv; plant-pif7.provenance.json",
+  "status": "partial",
+  "uncertainty": [
+    "Example only. Check actual source excerpts and every view after rendering."
+  ],
+  "change_records": [
+    "Generated separate views for the cited claims. Visual review pending."
+  ],
+  "render_report": "plant-pif7.render_report.json",
+  "relation_detail": [
+    "plant-pif7.85mm-1.svg",
+    "plant-pif7.178mm-1.svg"
+  ],
+  "bindings": "plant-pif7.bindings.json"
+}

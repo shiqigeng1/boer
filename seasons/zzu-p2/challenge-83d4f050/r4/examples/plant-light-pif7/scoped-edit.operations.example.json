@@ -1,0 +1,23 @@
+{
+  "case_id": "example-plant-pif7-evidence-r2-001",
+  "operations": [
+    {
+      "op": "set_scope_label",
+      "match": {
+        "scope_context": {
+          "edge_id": "e_pif7_binding",
+          "context_id": "scope_yeast_y2h"
+        }
+      },
+      "old_value": "Y2H in yeast; AD-PIF7 with BD-14-3-3 lambda or kappa",
+      "value": "Y2H in yeast; AD-PIF7 with BD-14-3-3 λ or κ",
+      "source_ref": {
+        "document": "10.7554/eLife.31636",
+        "source_id": "S1",
+        "locator": "Results first PIF7-interaction paragraph; Fig. 2a",
+        "excerpt": "14-3-3 λ and 14-3-3 κ can interact with PIF7 when co-expressed in the yeast system"
+      },
+      "reason": "Match the primary source's Greek 14-3-3 isoform typography while retaining exactly the same yeast assay and AD/BD construct condition; do not change the shared relation, its class, source binding or the separate BiFC context."
+    }
+  ]
+}
