@@ -1,0 +1,199 @@
+{
+  "schema_version": "sourcebound-relationship-schematic/v1",
+  "case_id": "synthetic-relationship-interface-001",
+  "title": "Synthetic pathway — interface test only",
+  "output_stem": "figure",
+  "canvas": {
+    "width": 1200,
+    "height": 780,
+    "font_family": "sans-serif",
+    "background": "#FFFFFF"
+  },
+  "sources": [
+    {
+      "id": "synthetic-notes",
+      "document": "source.md",
+      "version": "synthetic-v1",
+      "path": "source.md"
+    }
+  ],
+  "groups": [
+    {
+      "id": "cell",
+      "label": "Cell",
+      "x": 280,
+      "y": 80,
+      "width": 860,
+      "height": 540,
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S5",
+        "evidence": "The Cell contains the Nucleus compartment."
+      }
+    },
+    {
+      "id": "nucleus",
+      "label": "Nucleus",
+      "x": 850,
+      "y": 320,
+      "width": 250,
+      "height": 230,
+      "parent": "cell",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S5",
+        "evidence": "The Cell contains the Nucleus compartment."
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ligand_l",
+      "label": "Ligand L",
+      "x": 40,
+      "y": 150,
+      "width": 190,
+      "height": 70,
+      "fill": "#FDEBD0",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S1",
+        "evidence": "Ligand L binds Receptor R."
+      }
+    },
+    {
+      "id": "receptor_r",
+      "label": "Receptor R",
+      "x": 320,
+      "y": 150,
+      "width": 190,
+      "height": 70,
+      "parent": "cell",
+      "fill": "#D6EAF8",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S1",
+        "evidence": "Ligand L binds Receptor R."
+      }
+    },
+    {
+      "id": "kinase_a",
+      "label": "Kinase A",
+      "x": 590,
+      "y": 150,
+      "width": 190,
+      "height": 70,
+      "parent": "cell",
+      "fill": "#D5F5E3",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S2; pre-correction label revised by S6",
+        "evidence": "Receptor R activates Kinase A; S6 supplies the later Kinase A2 correction."
+      }
+    },
+    {
+      "id": "protein_b",
+      "label": "Protein B",
+      "x": 880,
+      "y": 150,
+      "width": 190,
+      "height": 70,
+      "parent": "cell",
+      "fill": "#F5B7B1",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S3",
+        "evidence": "Kinase A inhibits Protein B."
+      }
+    },
+    {
+      "id": "protein_c",
+      "label": "Protein C",
+      "x": 590,
+      "y": 380,
+      "width": 190,
+      "height": 70,
+      "parent": "cell",
+      "fill": "#E8DAEF",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S4",
+        "evidence": "Protein C translocates into the nucleus as Nuclear C."
+      }
+    },
+    {
+      "id": "nuclear_c",
+      "label": "Nuclear C",
+      "x": 890,
+      "y": 405,
+      "width": 170,
+      "height": 70,
+      "parent": "nucleus",
+      "shape": "ellipse",
+      "fill": "#E8DAEF",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S4",
+        "evidence": "Protein C translocates into the nucleus as Nuclear C."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_binding",
+      "source": "ligand_l",
+      "target": "receptor_r",
+      "relation": "binding",
+      "direction": "undirected",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S1",
+        "evidence": "Ligand L binds Receptor R."
+      }
+    },
+    {
+      "id": "e_activation",
+      "source": "receptor_r",
+      "target": "kinase_a",
+      "relation": "activation",
+      "direction": "source_to_target",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S2",
+        "evidence": "Receptor R activates Kinase A."
+      }
+    },
+    {
+      "id": "e_inhibition",
+      "source": "protein_b",
+      "target": "kinase_a",
+      "relation": "inhibition",
+      "direction": "target_to_source",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S3",
+        "evidence": "Kinase A inhibits Protein B; target_to_source makes Kinase A the acting entity and places the T-bar at Protein B."
+      }
+    },
+    {
+      "id": "e_translocation",
+      "source": "protein_c",
+      "target": "nuclear_c",
+      "relation": "translocation",
+      "direction": "source_to_target",
+      "line_style": "dashed",
+      "source_ref": {
+        "source_id": "synthetic-notes",
+        "locator": "S4",
+        "evidence": "Protein C translocates into the nucleus as Nuclear C."
+      }
+    }
+  ],
+  "legend": {
+    "show": true,
+    "columns": 2
+  },
+  "uncertainty": [
+    "Synthetic interface fixture only; no experimental meaning. The initial Kinase A label is intentionally pre-correction so the edit entry point can be tested against S6."
+  ]
+}
