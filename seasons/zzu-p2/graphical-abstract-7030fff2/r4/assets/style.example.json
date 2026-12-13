@@ -1,0 +1,30 @@
+{
+  "width_mm": 180,
+  "height_mm": 110,
+  "dpi": 300,
+  "font_size_pt": 8,
+  "title_size_pt": 9,
+  "axis_label_size_pt": 8,
+  "tick_size_pt": 8,
+  "legend_size_pt": 8,
+  "font_families": [
+    "Noto Sans CJK SC",
+    "Source Han Sans SC",
+    "Microsoft YaHei",
+    "SimHei",
+    "Arial",
+    "DejaVu Sans"
+  ],
+  "palette": [
+    "#0072B2",
+    "#D55E00",
+    "#009E73",
+    "#CC79A7",
+    "#E69F00",
+    "#56B4E9"
+  ],
+  "legend_loc": "best",
+  "hide_top_right": true,
+  "transparent": false,
+  "constrained_layout": true
+}

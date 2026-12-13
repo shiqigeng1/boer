@@ -1,0 +1,9 @@
+{
+  "case_file":"../minimal/case.json", "source":"source.md","version":"synthetic v1",
+  "context":{"text":"Which filter passes more water?", "locator":"L1","quote":"Two filter designs on one bench."},
+  "method":{"symbols":["none","membrane","vessel"],"steps":["Water","Test filter","Collector"],"locator":"L2","quote":"Water crosses a test filter and enters the collector."},
+  "metric":"Bench flow", "unit":"mL/min","range":[4,12],"width":1920,"target":480,
+  "focus":{"label":"Mesh B","value":"8.26","locator":"L4","quote":"Mesh B  8.26"},
+  "reference":{"label":"Mesh A","value":"6.0","locator":"L5","quote":"Mesh A  6.0"},
+  "scope":{"text":"Bench only  ·  Synthetic teaching example","locator":"L3","quote":"Measured flow in mL/min, bench only"}
+}

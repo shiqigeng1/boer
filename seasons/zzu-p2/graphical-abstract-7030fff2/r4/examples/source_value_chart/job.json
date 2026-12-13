@@ -1,0 +1,41 @@
+{
+  "schema_version": "sourcebound-scientific-figure-job/v1",
+  "case_id": "example-synthetic-001",
+  "source_version": "synthetic-v1",
+  "source_description": "Entirely synthetic interface example; not experimental evidence.",
+  "data": {
+    "path": "data.csv"
+  },
+  "style_path": "../../assets/style.example.json",
+  "output_stem": "figure",
+  "chart": {
+    "kind": "grouped_bar",
+    "title": "Synthetic relative response (example)",
+    "x_field": "condition",
+    "x_label": "Condition",
+    "y_label": "Relative response (a.u.)",
+    "series": [
+      {
+        "field": "control",
+        "label": "Control",
+        "error_field": "control_sem"
+      },
+      {
+        "field": "treatment",
+        "label": "Treatment",
+        "error_field": "treatment_sem"
+      }
+    ],
+    "error_meaning": "SEM of synthetic input values; no significance test was performed",
+    "y_limits": [
+      0,
+      null
+    ],
+    "grid": true,
+    "show_legend": true
+  },
+  "manual_changes": [],
+  "uncertainty": [
+    "The sample size and experimental meaning are intentionally unspecified in this synthetic interface example."
+  ]
+}
