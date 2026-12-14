@@ -1,0 +1,44 @@
+{
+  "schema_version": "paper-deck-plan/v1",
+  "case_id": "example-public-unet-cover-v1",
+  "example_only": true,
+  "base_mode": "plain",
+  "slide_count_limit": 1,
+  "timing_plan": {"limit_seconds": 60, "allocations": {"example_cover": 40}},
+  "design": {"title_font_size": 28, "body_font_size": 20, "citation_font_size": 9.5},
+  "result_fields": {
+    "presentation": "presentation.pptx",
+    "evidence_map": "evidence_map.json",
+    "rendered_pdf": "presentation.pdf",
+    "visual_review": "visual_review.json"
+  },
+  "result_metadata": {
+    "sources": [{"source_id": "src_02_unet", "source_role": "primary_public_paper"}],
+    "uncertainties": ["Illustrative interface example only: a cover is not a complete paper presentation. No formal case or baseline comparison is implied."]
+  },
+  "slides": [
+    {
+      "slide_id": "example_cover",
+      "layout_index": 0,
+      "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+      "claim_id": "example_c01",
+      "claim": "",
+      "bullets": [],
+      "evidence": [
+        {
+          "evidence_id": "example_e01",
+          "source_id": "src_02_unet",
+          "pdf_page": 1,
+          "locator": "Title and author block",
+          "locator_kind": "page",
+          "role": "metadata",
+          "quote": "U-Net: Convolutional Networks for Biomedical Image Segmentation Olaf Ronneberger, Philipp Fischer, and Thomas Brox",
+          "verification_mode": "text"
+        }
+      ],
+      "citations": ["unet.pdf, PDF p. 1, title and author block (illustrative example only)."],
+      "elements": [],
+      "notes": "Illustrative example only. This single cover exercises the interface, metadata evidence and notes path; it deliberately does not attempt to summarize the study. In a complete presentation, the next claim would introduce the design problem supported by the paper."
+    }
+  ]
+}
