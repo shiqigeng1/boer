@@ -1,0 +1,17 @@
+{
+  "example": true,
+  "description": "Illustrative interface output for the synthetic fixture, not an organizer case or an experimental result.",
+  "case_id": "example-synthetic-ga-001",
+  "status": "awaiting_visual_review",
+  "figure_svg": "graphical_abstract.svg",
+  "figure_png": "graphical_abstract.png",
+  "figure_pdf": "graphical_abstract.pdf",
+  "small_png": "graphical_abstract.small.png",
+  "target_png": "graphical_abstract.target.png",
+  "reader_review": "reader-review.json (agent-authored after a real independent reduced-size reader test)",
+  "comprehension_status": "awaiting_visual_review",
+  "source_mapping": "graphical_abstract.provenance.json",
+  "export_checks": "graphical_abstract.validation.json",
+  "editability_checks": "graphical_abstract.editability.json",
+  "uncertainty": ["The fixture is synthetic and contains no experimental data."]
+}
