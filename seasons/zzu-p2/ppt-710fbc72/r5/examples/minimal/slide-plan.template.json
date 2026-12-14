@@ -1,0 +1,138 @@
+{
+  "case_id": "synthetic-academic-layout-v1",
+  "template": "__FIXTURE_DIR__/target-template.pptx",
+  "slide_count": 4,
+  "defaults": {
+    "title_font_size": 28,
+    "body_font_size": 20,
+    "subtitle_font_size": 20,
+    "footnote_font_size": 11,
+    "figure_label_font_size": 14,
+    "font_family": null,
+    "text_color": "172B4D",
+    "accent_color": "2A6F97"
+  },
+  "slides": [
+    {
+      "id": "s01",
+      "layout": "Title Slide",
+      "title": "Longitudinal evaluation of an evidence-preserving academic slide adaptation workflow under constrained title, figure, legend, and footnote geometry: a synthetic methods demonstration",
+      "title_font_size": 30,
+      "subtitle": "Synthetic fixture for methods review · 8 minutes · no empirical claims",
+      "body": [],
+      "elements": [],
+      "footnote": "Fixture source: source.md, Formal title. All values and entities are synthetic.",
+      "footnote_box": [0.65, 6.84, 11.6, 0.42],
+      "page_number": true,
+      "notes": "Introduce this as an explicitly synthetic software fixture, not a scientific study training set or benchmark response. Preserve the complete formal title. Source: source.md, Formal title. Transition to the four-stage adaptation workflow.",
+      "evidence": [
+        {"source": "source.md", "locator": "Formal title", "kind": "observation", "claims": ["The full formal title and synthetic status are reproduced exactly."]}
+      ]
+    },
+    {
+      "id": "s02",
+      "layout": "Title and Content",
+      "title": "Four ordered stages connect source claims\nto an inspectable target-layout deck",
+      "title_font_size": 28,
+      "body_box": [0.65, 1.75, 5.65, 4.55],
+      "body": [
+        {"text": "Structure the source claims before positioning objects.", "level": 0, "bullet": true},
+        {"text": "Bind every slide to a real target master/layout pair.", "level": 0, "bullet": true},
+        {"text": "Audit editable content and geometry before export.", "level": 0, "bullet": true},
+        {"text": "Inspect every rendered page, including notes readback.", "level": 0, "bullet": true}
+      ],
+      "elements": [
+        {
+          "id": "allocation-table",
+          "type": "table",
+          "box": [6.55, 1.85, 6.05, 3.25],
+          "columns": ["Group", "Allocation", "Follow-up"],
+          "rows": [["Control", "20 units", "12 units"], ["Treatment", "22 units", "12 units"]],
+          "column_widths": [0.40, 0.28, 0.32],
+          "font_size": 16,
+          "source": "source.md, Workflow"
+        }
+      ],
+      "footnote": "Source: source.md, Workflow. Allocations are synthetic and do not describe participants.",
+      "footnote_box": [0.55, 6.84, 11.6, 0.42],
+      "page_number": true,
+      "notes": "Describe the dependencies between the four stages. The table tests native editing only; allocations are arbitrary fixture values. Source: source.md, Workflow. Transition to the fixed chart input.",
+      "evidence": [
+        {"source": "source.md", "locator": "Workflow", "kind": "observation", "claims": ["The workflow has four ordered stages.", "The synthetic table contains 20 and 22 allocation units and 12-unit follow-up intervals."]}
+      ]
+    },
+    {
+      "id": "s03",
+      "layout": "Title and Content",
+      "title": "The fixed Treatment series separates from Control at Cycles 2 and 3",
+      "title_font_size": 28,
+      "body_box": [0.65, 1.75, 4.0, 3.60],
+      "body": [
+        {"text": "Cycle 3 values are 1.58 versus 1.03 a.u.", "level": 0, "bullet": true},
+        {"text": "The arithmetic difference is 0.55 a.u.; no variance is defined.", "level": 0, "bullet": true},
+        {"text": "These fixed values cannot support a causal or statistical claim.", "level": 0, "bullet": true}
+      ],
+      "elements": [
+        {
+          "id": "native-results-chart",
+          "type": "chart",
+          "chart_type": "line",
+          "box": [4.85, 1.65, 7.75, 4.75],
+          "categories": ["0", "1", "2", "3"],
+          "series": [
+            {"name": "Control", "values": [1.00, 1.02, 1.01, 1.03]},
+            {"name": "Treatment", "values": [1.00, 1.12, 1.36, 1.58]}
+          ],
+          "title": "Synthetic fixed values — illustrative only",
+          "legend": true,
+          "legend_position": "bottom",
+          "category_axis_title": "Cycle",
+          "value_axis_title": "Synthetic endpoint (a.u.)",
+          "font_size": 14,
+          "source": "source.md, Fixed chart values"
+        }
+      ],
+      "footnote": "Source: source.md, Fixed chart values. Difference computed as 1.58 − 1.03 = 0.55 a.u.",
+      "footnote_box": [0.55, 6.84, 11.6, 0.42],
+      "page_number": true,
+      "notes": "Read the two series without implying empirical efficacy. The 0.55 a.u. difference is a recomputation from the fixed table; the absence of variance is a fixture limitation. Source: source.md, Fixed chart values and Limits. Transition to the rendered figure and overall limits.",
+      "evidence": [
+        {"source": "source.md", "locator": "Fixed chart values table", "kind": "observation", "claims": ["Control is 1.00, 1.02, 1.01, 1.03; Treatment is 1.00, 1.12, 1.36, 1.58."]},
+        {"source": "source.md", "locator": "Fixed chart values, Cycle 3 difference", "kind": "computed", "claims": ["1.58 minus 1.03 equals 0.55 a.u."]}
+      ]
+    },
+    {
+      "id": "s04",
+      "layout": "Title and Content",
+      "title": "The fixture tests rendering limits but cannot support\nclinical or statistical conclusions",
+      "title_font_size": 28,
+      "body_box": [0.65, 1.75, 4.45, 4.40],
+      "body": [
+        {"text": "The source figure must retain axes, markers, and both legend entries.", "level": 0, "bullet": true},
+        {"text": "Proportional scaling protects geometry; native tables and charts retain data editing.", "level": 0, "bullet": true},
+        {"text": "No variance, causal effect, biological interpretation, or clinical claim is defined.", "level": 0, "bullet": true}
+      ],
+      "elements": [
+        {
+          "id": "source-line-figure",
+          "type": "image",
+          "path": "__FIXTURE_DIR__/figure.png",
+          "box": [5.25, 1.65, 7.35, 4.75],
+          "fit": "contain",
+          "alt": "Synthetic line plot with Cycle and Synthetic endpoint axes and a two-entry Control/Treatment legend.",
+          "caption": "Synthetic Fig. 1. Fixed input values; no uncertainty is defined.",
+          "caption_font_size": 12,
+          "source": "figure.png generated from source.md"
+        }
+      ],
+      "footnote": "Source: source.md, Rendered source figure and Limits. Synthetic Fig. 1 preserves all labels.",
+      "footnote_box": [0.55, 6.84, 11.6, 0.42],
+      "page_number": true,
+      "notes": "Confirm that the rendered source image retains both axes and both legend entries. Close with the scope boundary: this is a formatting fixture with fixed values, not evidence of statistical precision or clinical benefit. Sources: source.md, Rendered source figure and Limits.",
+      "evidence": [
+        {"source": "source.md", "locator": "Rendered source figure", "kind": "observation", "claims": ["figure.png contains the same two series, labeled axes, markers, and a two-entry legend."]},
+        {"source": "source.md", "locator": "Limits", "kind": "uncertainty", "claims": ["Fixed synthetic values cannot support statistical or clinical conclusions."]}
+      ]
+    }
+  ]
+}

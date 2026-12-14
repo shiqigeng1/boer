@@ -1,0 +1,17 @@
+{
+  "case_id": "synthetic-academic-layout-v1",
+  "title": "Synthetic academic template adaptation fixture",
+  "slide_count": 4,
+  "audience": "Research methods reviewers",
+  "duration_minutes": 8,
+  "output_contract": {
+    "case_id": "string",
+    "status": "complete|partial|failed",
+    "artifacts": "relative paths to deliverables",
+    "sources": "input identifiers and hashes",
+    "uncertainty": "specific limitations",
+    "changes": "adaptation change records"
+  },
+  "synthetic": true,
+  "formal_organizer_case": false
+}
